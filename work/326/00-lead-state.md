@@ -2,7 +2,7 @@
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhMyvYE
 - run ticket: #325 (direct route)
-- next step: 6, Tests stage running (QA #328); then Build
+- next step: 6, architect rework #329 on the walk size guards; then QA re-checks its pins, then Build
 - open questions: none
 - frozen on: factory 3.12.0
 - ADR number: none (no one-way door expected)
@@ -10,7 +10,7 @@
 
 ## Running agents
 
-- role task #328: qa-engineer a0108896a415a2dfc (architect #327 done: afafbb454b655fb15)
+- role task #329: architect ad18628811ac8ebe4 (rework 1; done: #327 architect afafbb454b655fb15, #328 qa-engineer a0108896a415a2dfc)
 
 ## Shared resources
 
@@ -41,3 +41,4 @@ none
 |---|---|---|---|---|---|
 | A1 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983536 |
 | A2 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983832 |
+| A3 | 1 blocked-input | qa-engineer | 2026-11-29T11:36Z | 2026-11-29T11:38Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7255226459 |

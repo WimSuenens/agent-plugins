@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, amended by 0029
 ---
 
 # Each role task is a sub-issue: the brief is its body, the result its closing comment

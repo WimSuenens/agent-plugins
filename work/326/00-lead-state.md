@@ -2,7 +2,7 @@
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhMyvYE
 - run ticket: #325 (direct route)
-- next step: 6, Build running (#331); then breadth check, Open PR, QA + security + code review
+- next step: 8.7 merge train (approved 2026-11-29T13:01Z), then resurvey and measure 7
 - open questions: none
 - frozen on: factory 3.12.0
 - ADR number: none (no one-way door expected)
@@ -10,7 +10,7 @@
 
 ## Running agents
 
-- role task #331: developer a40a451ecdc6c216d (done: #330 qa-engineer a0108896a415a2dfc peak 223396, done: #329 architect ad18628811ac8ebe4, done: #327 architect afafbb454b655fb15, #328 qa-engineer a0108896a415a2dfc)
+- none
 
 ## Shared resources
 
@@ -42,3 +42,4 @@ none
 | A1 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983536 |
 | A2 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983832 |
 | A3 | 1 blocked-input | qa-engineer | 2026-11-29T11:36Z | 2026-11-29T11:38Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7255226459 |
+| A4 | 7 other | architect | 2026-11-29T11:47Z | 2026-11-29T11:48Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7255305092 |

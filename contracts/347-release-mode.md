@@ -319,7 +319,7 @@ The sentences other tests pin stay as they are (`never merge a slice the lead di
   ```
 
   The *Release hook* paragraph's phase list becomes `` `check`, `resolve`, `prepare`, `tag`, `cut` `` and gains one sentence: `Under release: per-run the factory runs check and prepare at no merge, and cut at the run close.` (with the code spans the file's style gives). `No line means no release step` and `` `release-hook: <path of a script in this repository>` `` stay word for word (pinned).
-- **`board.sh finish`**: adds the `## Release mode` section with `release: per-run` when the file has no `^release:` line; an existing line is kept; the section is never written twice (the rule it follows for `## Run budget`). Its header says so.
+- **`board.sh finish`**: adds the `## Release mode` section with `release: per-run` when the file has no `^release:` line; an existing line is kept; the section is never written twice (the rule it follows for `## Run budget`). **Where:** directly before the `## Tracker` heading, as `## Run budget` is placed (`board.sh` line 545 today); when `finish` writes both, `## Run budget` comes first and `## Release mode` second, then `## Tracker`. Never at the end of a file that has a `## Tracker` heading: `test_board_script.sh` `ac41` compares the file from `## Overrides` to its end (QA measured this on #347). Only a file without a `## Tracker` heading gets the section at its end, the fallback `## Run budget` already has (line 556). Its header says so.
 - **Setup skill** (`skills/setup-factory-skill/SKILL.md`): the two sentences that list what `board.sh finish` adds (the 1.x bullet and step 6) name the `## Release mode` section with `release: per-run`, an existing value kept. One added sentence where the skill speaks of the release hook, or after step 6 when it has no such place: `When the project declares a release-hook:, tell the person that its hook needs a cut phase under release: per-run, or that release: per-item keeps one release per merge.`
 
 ## 10. This repository (`docs/agents/factory.md`, docs-writer)
@@ -387,7 +387,7 @@ Each scenario runs on fixture repositories with a bare `origin` and a fake `gh` 
 | S6 | `cut` under `per-item` | `release: per-item (every merge was released; nothing to cut)`, then S5's last two lines, exit 0 |
 | S7 | Refusals | §2's exit 5 cases; §4's exit 2 cases; §5's exit 4 cases (no tag, no unreleased entry) with nothing pushed |
 | S8 | The interim seam | §7's example and one bad entry (exit 2, entry number named, no echo) |
-| S9 | Setup | the template's `release: per-run` read by `factory-config.sh release`; `board.sh finish` on a file without the line adds it once and keeps an existing `release: per-item` |
+| S9 | Setup | the template's `release: per-run` read by `factory-config.sh release`; `board.sh finish` on a file without the line adds it once, directly before `## Tracker` (after `## Run budget` when it adds both), and keeps an existing `release: per-item` |
 | S10 | The protocol (§11) | the *Shell* section equals its fence fixture (§11.1's line in it); `protocol.md` holds `The one exception to never the map is the integrator's role task for a release of the run`; the template's `T-link` bullet holds `the run ticket for the integrator's release task` |
 
 The text rules (§6.2, §8, §9, §10, §11) are tested with one key phrase per rule, as the research on #343 recommends; exact pins only for the grammars a script reads (§2, §3's lines, §4's lines, §5's heading and lines, §7's entry).

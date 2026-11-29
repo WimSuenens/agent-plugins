@@ -99,8 +99,14 @@ git -C "$M" worktree remove --force "$W4"; git -C "$M" branch -D item/4 >/dev/nu
 W5="$(slice 5 five)"
 echo "branch side" >"$W5/README.md"; git -C "$W5" add -A; git -C "$W5" commit -qm "#5 readme"
 ( cd "$M" && git pull -q && echo "main side" >README.md && git commit -qam "main readme" && git push -q origin main )
-out="$(bash "$MT" run "$W5" 5 --approved now 2>&1)"; rc=$?
+out="$(bash "$MT" run "$W5" 5 --approved now 2>"$T/w5.err")"; rc=$?
 ck conflict-exit-3 3 "$rc"
+# #323 (contracts/326-standard.md section 8.2): the failed call's output on stderr, after its header line; stdout and the exit as before
+ck conflict-stdout-line-unchanged "conflict in: README.md -- rebase aborted, worktree kept: $W5" "$(printf '%s\n' "$out" | grep '^conflict in:')"
+ck conflict-stderr-header "merge-train: output of git rebase origin/main:" "$(grep -m1 '^merge-train: output of ' "$T/w5.err")"
+ck conflict-stderr-has-git-conflict-line 1 "$(grep -c '^CONFLICT (content): Merge conflict in README.md$' "$T/w5.err")"
+ck conflict-stderr-conflict-after-header yes "$(awk '/^merge-train: output of git rebase origin\/main:$/{h=NR} /^CONFLICT \(content\)/{c=NR} END{print (h && c > h) ? "yes" : "no"}' "$T/w5.err")"
+ck conflict-stdout-has-no-git-output 0 "$(printf '%s\n' "$out" | grep -c '^CONFLICT\|^merge-train: output of')"
 ck conflict-names-file "yes" "$(printf '%s\n' "$out" | grep -q '^conflict in: README.md' && echo yes || echo no)"
 ck conflict-worktree-kept "yes" "$([ -e "$W5" ] && echo yes || echo no)"
 ck conflict-rebase-aborted "no" "$([ -d "$(git -C "$W5" rev-parse --git-path rebase-merge)" ] && echo yes || echo no)"
@@ -109,8 +115,11 @@ git -C "$M" worktree remove --force "$W5"; git -C "$M" branch -D item/5 >/dev/nu
 # --- a failed merge keeps the worktree and reports it
 ( cd "$M" && git pull -q )
 W6="$(slice 6 six)"
-out="$(FAKE_GH_FAIL=1 bash "$MT" run "$W6" 6 --approved now 2>&1)"; rc=$?
+out="$(FAKE_GH_FAIL=1 bash "$MT" run "$W6" 6 --approved now 2>"$T/w6.err")"; rc=$?
 ck failed-merge-exit-5 5 "$rc"
+# #323: the refused gh call's output on stderr, after its header line
+ck failed-merge-stderr-header-and-output "merge-train: output of gh pr merge item/6 --merge:
+refused" "$(grep -A1 '^merge-train: output of ' "$T/w6.err")"
 ck failed-merge-reported "yes" "$(printf '%s\n' "$out" | grep -q '^merge failed:' && echo yes || echo no)"
 ck failed-merge-worktree-kept "yes" "$([ -e "$W6" ] && echo yes || echo no)"
 ck failed-merge-branch-kept "item/6" "$(git -C "$M" branch --list item/6 | tr -d ' *+')"
@@ -128,6 +137,18 @@ ck nohook-no-release-words "0" "$(printf '%s\n' "$out" | grep -ciE 'bump|changel
 ck nohook-no-new-tag "$tags_before" "$(git -C "$ORIGIN" tag -l | wc -l | tr -d ' ')"
 ck nohook-version-as-the-branch-had-it "9.9.9" "$(git -C "$ORIGIN" show main:plugins/factory/.claude-plugin/plugin.json | jq -r .version)"
 ck nohook-worktree-removed "no" "$([ -e "$W7" ] && echo yes || echo no)"
+
+# #323: a successful run prints what it printed before: stdout line for line, stderr empty (the stamped fields, the worktree path and the
+# approval time, are pinned by --approved and left out by comparing chosen lines)
+W8="$(NOCL=1 slice 8 eight)"
+out="$(bash "$MT" run "$W8" 8 --approved 2026-11-29T12:00Z 2>"$T/w8.err")"; rc=$?
+ck success-exit-0 0 "$rc"
+ck success-stderr-empty "" "$(cat "$T/w8.err")"
+ck success-stdout-lines "rebase ok: item/8 on origin/main
+adr 0002 -> 0005 docs/adr/0005-s8.md
+merged 8: PR of item/8 (approved 2026-11-29T12:00Z)
+cleaned 8: worktree and branch item/8 removed
+done 8 -- the lead sets the card Done" "$out"
 
 # --- standard-text seam: who owns the steps
 has agent-runs-train "$AG" 'scripts/merge-train.sh'

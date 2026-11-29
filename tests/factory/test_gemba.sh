@@ -614,4 +614,24 @@ sha="$(git -C "$X" rev-parse --short HEAD)"
 ck n1-safe-form-shows-the-file 1 "$(git -C "$X" show --unified=0 --format= "$sha" -- "ok.md" | grep -c '^+hi')"
 ck n1-safe-form-with-option-like-name-is-a-file-not-an-option 1 "$(git -C "$X" show --unified=0 --format= "$sha" -- "-n" | grep -c '^+hi')"
 ck n1-grep-form-after-double-dash-reads-file 1 "$(printf 'one\nplugins/x/a.md\n' > "$T/v.txt"; grep -n -F -- "plugins/x/a.md" "$T/v.txt" | wc -l | tr -d ' ')"
+# ---------- #318 (contracts/326-standard.md section 5): the view keeps a shell call's input whole and cuts any other call at 300 ----------
+python3 -I - "$T/long.jsonl" <<'PYT'
+import json, sys
+bash_in = {'command': 'echo start ' + 'x' * 500 + ' TAIL-MARK', 'description': 'long'}
+edit_in = {'file_path': 'plugins/x/a.md', 'old_string': 'a' * 150, 'new_string': 'b' * 150 + ' EDIT-TAIL'}
+L = []
+for i, (name, inp) in enumerate([('Bash', bash_in), ('Edit', edit_in)]):
+    L.append({'type': 'assistant', 'message': {'id': 'msg_%d' % i, 'role': 'assistant', 'content': [{'type': 'tool_use', 'id': 'toolu_%d' % i, 'name': name, 'input': inp}]}})
+    L.append({'type': 'user', 'message': {'role': 'user', 'content': [{'type': 'tool_result', 'tool_use_id': 'toolu_%d' % i, 'content': 'ok'}]}})
+L.append({'type': 'assistant', 'message': {'id': 'msg_9', 'role': 'assistant', 'content': [{'type': 'text', 'text': 'Done.'}]}})
+open(sys.argv[1], 'w').write('\n'.join(json.dumps(x) for x in L) + '\n')
+PYT
+ck t318-fixture-bash-input-over-300 1 "$([ "$(jq -c 'select(.type=="assistant") | .message.content[] | select(.name=="Bash") | .input' "$T/long.jsonl" | tr -d '\n' | wc -c)" -gt 300 ] && echo 1 || echo 0)"
+ck t318-fixture-edit-input-over-300 1 "$([ "$(jq -c 'select(.type=="assistant") | .message.content[] | select(.name=="Edit") | .input' "$T/long.jsonl" | tr -d '\n' | wc -c)" -gt 300 ] && echo 1 || echo 0)"
+walk "$T/brief3.md" 29000 "$T/long.jsonl"
+ck t318-view-exit-0 0 "$(sed -n 's/^view exit \([0-9]*\),.*/\1/p' "$T/w.out")"
+ck t318-bash-call-line-whole "CALL Bash $(jq -c 'select(.type=="assistant") | .message.content[] | select(.name=="Bash") | .input' "$T/long.jsonl")" "$(grep '^CALL Bash ' "$T/w.out")"
+ck t318-bash-tail-in-the-view 1 "$(grep '^CALL Bash ' "$T/w.out" | grep -c 'TAIL-MARK","description":"long"}$')"
+ck t318-edit-call-cut-at-300 300 "$(grep '^CALL Edit ' "$T/w.out" | sed 's/^CALL Edit //' | tr -d '\n' | wc -c | tr -d ' ')"
+ck t318-edit-tail-not-in-the-view 0 "$(grep -c 'EDIT-TAIL' "$T/w.out")"
 done_

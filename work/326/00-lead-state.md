@@ -2,17 +2,19 @@
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhMyvYE
 - run ticket: #325 (direct route)
-- next step: 6, architect stage (contracts)
+- next step: 6, Tests stage (QA), after the path list is posted on #325
 - open questions: none
 - frozen on: factory 3.12.0
 - ADR number: none (no one-way door expected)
-- code review: pending the architect stage
+- code review: yes — trigger: shared protocols or approval/state rules
 
 ## Running agents
 
+- none (architect #327 done: afafbb454b655fb15)
+
 ## Shared resources
 
-none yet
+none (no real infrastructure; the suite runs on fixtures)
 
 ## Interrupted
 
@@ -31,4 +33,11 @@ none
 
 ## Findings
 
+- architect: run-split pins forbid edits in step 6 and The integrator of the run skill; rules moved to step 5 and run-parallel.md
+
 ## Abnormalities
+
+| A | Kind | Raised by | Since | Carried on | Comment |
+|---|---|---|---|---|---|
+| A1 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983536 |
+| A2 | 7 other | architect | 2026-11-29T11:14Z | 2026-11-29T11:16Z | https://github.com/WimSuenens/agent-plugins/issues/326#issuecomment-7254983832 |

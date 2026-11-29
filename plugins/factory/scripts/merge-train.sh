@@ -20,11 +20,16 @@
 #          removes the worktree and the branch (local and remote). The board and the tracker are the lead's: this prints
 #          `done <id>` and the lead sets the card Done.
 # cut:     only with `--approved <time>` (the person's yes to the run's release, from the lead), in the run close's worktree on
-#          settle/<run>; <run> is the run ticket's number, <tickets> the tickets the run closed, numbers separated by commas.
+#          settle/<run>; <run> is the run ticket's number, <tickets> the tickets the run closed, numbers separated by commas
+#          (empty when every ticket went out in an interim release: nothing is cut, the hook is not run).
 #          Rebases, runs the hook's phase `cut` (one commit: the version and one changelog entry naming the tickets), and when
-#          the branch then holds a commit, pushes it, opens and merges its PR, runs the hook's phase `tag` and cleans up; prints
+#          the branch then holds that commit, pushes it, opens and merges its PR, runs the hook's phase `tag` and cleans up; prints
 #          `done release <run> -- the lead reports the release`. Nothing to release (no change, per-item, or no hook): the
-#          worktree and the branch are removed and the last line is `done release <run> -- nothing to release`.
+#          worktree and the local branch are removed, never a remote branch, and the last line is
+#          `done release <run> -- nothing to release`. Refused with exit 4, nothing pushed, the worktree kept: a settle/<run>
+#          that holds commits beyond origin/main before the hook runs (the release is cut only on a fresh settle worktree), and
+#          a hook that made more than one commit. After exit 5 a re-run on the same worktree is refused (it holds the release
+#          commit): the release is redone from a fresh settle worktree (references/release.md).
 # Exit: 0 ok; 2 usage or not a git repository; 3 a rebase clash the hook did not resolve (rebase aborted, worktree kept);
 #       4 a release-hook problem (reported, nothing merged); 5 the merge failed (worktree and branch kept);
 #       6 merged, but the hook's `tag` or the clean-up did not finish (the lead reports it).
@@ -61,7 +66,7 @@ fi
 tickets=""
 if [ "$cmd" = cut ]; then
   tickets="$4"
-  printf '%s\n' "$tickets" | grep -Eqx '[0-9]+(,[0-9]+)*' && [ "$(printf '%s\n' "$tickets" | wc -l)" -eq 1 ] \
+  [ -z "$tickets" ] || printf '%s\n' "$tickets" | grep -Eqx '[0-9]+(,[0-9]+)*' && [ "$(printf '%s\n' "$tickets" | wc -l)" -eq 1 ] \
     || { echo "merge-train: the tickets must be numbers separated by commas" >&2; exit 2; }
 fi
 base="origin/main"
@@ -175,15 +180,32 @@ do_clean() {
 
 # do_cut: the run's release (contract 347-release-mode section 4). The hook's check and prepare are not called here.
 do_cut() {
-  bash "$hook" cut "$w" "$id" "$base" "$tickets"; rc=$?
-  [ "$rc" = 0 ] || { [ "$rc" = 4 ] || echo "release: the release hook stopped with exit $rc"; exit 4; }
   main="$(git -C "$w" worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}')"
+  # the branch must be empty: only the hook's one commit is ever pushed (security M1)
+  n="$(git -C "$w" rev-list --count "$base..HEAD")"
+  if [ "$n" != 0 ]; then
+    echo "release refused: $branch holds $n commits beyond $base; the release is cut only on a fresh settle worktree -- worktree kept: $w"
+    exit 4
+  fi
+  if [ -z "$tickets" ]; then
+    echo "cut: no ticket left after the interim releases; nothing to cut"
+  else
+    bash "$hook" cut "$w" "$id" "$base" "$tickets"; rc=$?
+    [ "$rc" = 0 ] || { [ "$rc" = 4 ] || echo "release: the release hook stopped with exit $rc"; exit 4; }
+  fi
   cd "$main" || exit 2
-  if [ "$(git -C "$w" rev-list --count "$base..HEAD")" = 0 ]; then
+  n="$(git -C "$w" rev-list --count "$base..HEAD")"
+  if [ "$n" -gt 1 ]; then
+    echo "release refused: the release hook made $n commits; one release commit is allowed -- worktree kept: $w"
+    exit 4
+  fi
+  if [ "$n" = 0 ]; then
+    # nothing was pushed on this path, so a remote settle/<run> is not the cut's: only the worktree and the local branch go (M2)
     echo "nothing to release for run #$id"
     fail=0
-    do_clean >/dev/null
-    [ "$clean" = 1 ] || echo "clean-up of $id did not finish: worktree $w or branch $branch is left; the lead reports it"
+    git -C "$main" worktree remove "$w" || fail=1
+    bout="$(git -C "$main" branch -D "$branch" 2>&1)" || { fail=1; show "git branch -D $branch" "$bout"; }
+    [ "$fail" = 0 ] || echo "clean-up of $id did not finish: worktree $w or branch $branch is left; the lead reports it"
     echo "done release $id -- nothing to release"
     [ "$fail" = 0 ] || exit 6
     exit 0

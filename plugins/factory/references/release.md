@@ -13,6 +13,7 @@ Say the reason in one line in the report of 9.5, and cut nothing:
 - **`per-item`**: every merge was released by the release hook in the merge train. The report says `release: per-item (every merge was released)`.
 - **No release hook** (`bash "${CLAUDE_PLUGIN_ROOT}/scripts/release-hook.sh" declared <main checkout>` exits 1): there is nothing to release. The report says `release: no release hook`.
 - **The run closed no item** (`run-state.sh items` prints nothing): the report says `release: nothing merged in this run`. A release the person declined, or the work of a run that closed none, goes with the next run that closes an item.
+- **No ticket left** after the interim releases are taken off (step 2 below leaves none): ask no question, make no worktree, cut nothing. The report says `release: every ticket went out in an interim release`. Should a cut still get an empty list, it prints `cut: no ticket left after the interim releases; nothing to cut` and exits 0.
 
 ## The run's release (step 9.3a)
 
@@ -22,6 +23,7 @@ Say the reason in one line in the report of 9.5, and cut nothing:
 4. **On no**: the report says `release: declined by the person`; nothing is cut.
 5. **On yes**: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.sh" add settle <run>` (the run close's worktree; after the settle merge its branch is gone, so the same name is free). Then a role task for the integrator, with `Approved: <time>` (the person's yes), the run ticket's number (`run-state.sh ticket`), that worktree and the tickets. The task is a sub-issue of the run ticket: the map in the map route, the destination ticket in the direct route (protocol *Messages*).
 6. The integrator runs `merge-train.sh cut <worktree> <run> <tickets> --approved <time>`. On `done release <run>`, write the hook's `cut:` line and its tag line in the report of 9.5. On any other exit the worktree stays, and you put the script's line to the person.
+7. **After a failed release** (exit 4 or 5), the same worktree is never cut again: a re-run there is refused, because it holds commits. To redo the release, remove the worktree (`git worktree remove <worktree>`) and the local branch (`git branch -D settle/<run>`). Remove the remote branch (`git push origin --delete settle/<run>`, which closes its open pull request) only when the failed call was `gh pr create` or `gh pr merge`, so the cut itself pushed it; after a failed push a remote `settle/<run>` is not the cut's, so leave it and name it to the person. Then ask the person the release question again, and on yes start over with a fresh settle worktree (`worktree.sh add settle <run>`). A refusal because the branch already held commits goes to the person as it is: those commits are not the release's.
 
 The release PR holds only the version and the changelog the hook wrote. It has no QA or security stage, like the version bump the merge train adds after an item's approval.
 

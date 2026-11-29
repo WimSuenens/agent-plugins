@@ -35,7 +35,9 @@ shared: none
 
 Owners: `plugins/` is the developer's; `tests/` and `reviews/qa-*` QA's; `reviews/security-*` the security reviewer's; `contracts/` mine. This item runs on the frozen 3.12.0 plugin, whose check line still ignores only the verdict files, so QA and security keep their proof inside `reviews/qa-326.md` and `reviews/security-326.md` here, as today; the prefix ignores of §4 apply from the first item that runs on 3.13.0. `tests/factory/test_bundle_326.sh` is the one new test file: QA puts the new checks of this slice there or in the existing files listed, as it judges. A role's own role file is not listed (protocol, *Role knowledge*): QA's lesson in `docs/agents/roles/qa-engineer.md` that this slice makes stale is QA's to change (§4, and [326-release](326-release.md) §3).
 
-**Where the run-skill rules go, and why not in step 6.** `tests/factory/test_run_split.sh` pins step 6 (*Run the stages*, with its subsections), *The integrator*, *Role tasks* and five other router sections word for word against the 3.0.0 skill (`f-section-unchanged-in-router`), because step 6 carries fence F3 and step 7 F2. So no rule of this slice is added there: the brief rules (#316, #319) and the CI-dependency question (#320) go in step 5 (*Start the item*), whose paragraphs already say what to do before briefing; the rebase rule (#323) and the CI dependency go in `references/run-parallel.md` (part of the run skill, read after each merge and at the start gate), reached from the router's *Parallel slices* pointer. Nothing in a pinned router section changes.
+**Where the run-skill rules go, and why not in step 6.** `tests/factory/test_run_split.sh` pins step 6 (*Run the stages*, with its subsections), *The integrator*, *Role tasks* and five other router sections word for word against the 3.0.0 skill (`f-section-unchanged-in-router`), because step 6 carries fence F3 and step 7 F2. So no rule of this slice is added there: the CI-dependency question (#320) goes in step 5 (*Start the item*) as a pointer line, and the pointer to the brief rules (#316, #319, #323) extends step 5's existing `run-roles.md` line. Nothing in a pinned router section changes.
+
+**Where the run-skill rules go, and the walk's byte budget (rework, task #329).** `tests/factory/test_slice4_text.sh` holds #207 slice 4's claim that a Light item reads fewer bytes than at 3.1.0, counting the router and seven references (`run-andon-detect`, `run-improve`, `run-intake`, `run-overrides`, `run-close-item`, `run-parallel`, `run-route`), and a Heavy limit that counts the same references beside the 3.1.0 ones (§11). A build of the first version of this contract broke both. So only what an Agent Brief places in the router or in `run-parallel.md` stays there, shortened: #320's question (the start step and the parallel-run reference, #320 criterion 1) and #317's check line (it lives in `run-parallel.md`). The brief rule of #316 and the rebase rule of #323 go in `references/run-roles.md`, the run skill's reference on briefs, which the router already sends the lead to before every role task; the router's 3.3 pointer is dropped, and the *Parallel slices* pointer is not changed.
 
 ## 0. Rules for every text line of this slice
 
@@ -96,33 +98,29 @@ A script you save in your skills folder is checked with the repository's own lin
 
 ## 3. The run skill, router (#316, #319, #320, #323)
 
-**Seam:** `plugins/factory/skills/run/SKILL.md`. Three new lines in step 5 and one changed pointer line in *Parallel slices*. No other line changes; the router stays at most 70,000 bytes (67,432 today; the four changes add about 900).
+**Seam:** `plugins/factory/skills/run/SKILL.md`, step 5. One new line and one extended line; no other line changes (the *Parallel slices* pointer stays as it is). The router stays at most 70,000 bytes (67,432 today; the two changes add 346 bytes, §11).
 
 **3.1 #320, the question at slice start.** A new paragraph directly after list item 4 of step 5 (the line that starts `4. Write \`work/<id>/00-lead-state.md\``) and before `**Worktrees at the old location.**`, word for word:
 
 ```
-**A CI dependency between slices.** At the start gate (5.0), before you run `start-gate.sh`, ask whether this slice's CI proof needs a fix from another slice in flight. When it does, give this slice `"depends_on": ["<that slice's id>"]` in that board snapshot and in every later one until that slice is `Done`, and say so on the slice ticket: the start order and the merge train then follow it (`references/run-parallel.md`, *A CI dependency*).
+**A CI dependency.** At the start gate, ask whether this slice's CI proof needs a fix from another slice in flight; when it does, give it `depends_on` on that slice in the board snapshot: read `references/run-parallel.md` (*A CI dependency*).
 ```
 
-**3.2 #316, the brief rule.** A new paragraph directly after the paragraph that starts `Before you create a role task, read \`references/run-roles.md\`` and before `On a resumed item, keep what exists`, word for word:
+**3.2 #316, #319, #323, the pointer to the brief rules.** The step-5 line that today reads
 
 ```
-**A long-running process in a brief.** A brief that asks a role to start a long-running process (a local stack, a dev server) names the command that stops it.
+Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new slice gets a fresh agent, and a resume has a context limit.
 ```
 
-**3.3 #319, the pointer for test commands.** A new paragraph directly after 3.2, word for word:
+becomes, word for word:
 
 ```
-A brief that names a test command takes it, with its working directory, from the output of `scripts/ci-steps.sh`: read `references/run-roles.md` (*Briefs take test commands from the CI steps*) before you write it.
+Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new slice gets a fresh agent, and a resume has a context limit. The same file holds the brief rules (a test command, a long-running process, a conflict with `main`).
 ```
 
-**3.4 #320 and #323, the pointer of *Parallel slices*.** The one line under `## Parallel slices` becomes, word for word:
+The rules themselves are in `run-roles.md` (§6.2, §6.3). A brief for a conflict with `main` is a role task too, so the lead reads the rebase rule at that moment.
 
-```
-After the architect's result is read (the path comparison), when another slice could start (the start gate), when you brief QA or security (the diff against the list), after each merge (the resurvey pause) and when an item branch conflicts with `main`: read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, a CI dependency, the ADR number, the resurvey pause, a conflict with main).
-```
-
-**Expected behaviour:** the four lines are present once each; 3.1, 3.3 and 3.4 are pointer lines (they name `references/run-…`), 3.2 is the one plain added line of the router; the router's headings are the pinned list (`h1`); the five scenario phrase sets of `test_run_split.sh` part D give the same files as today (3.1 to 3.4 hold none of their phrases except 3.4, which keeps `after each merge (the resurvey pause)` and `when you brief QA or security` and names only `run-parallel.md`, as today); every `f-section-unchanged-in-router` check and `f1-step-8-1` still pass with no change to their fixtures.
+**Expected behaviour:** both lines are present once each in step 5 and in no reference; both name `references/run-…`, so the split proof reads them as pointer lines and the router adds no plain line; `test_bundle_b_text.sh` `b251-router-points-to-rule` (the substring ``read `references/run-roles.md` (*Fresh or resumed*)``) still passes; the router's headings are the pinned list (`h1`); the five scenario phrase sets of `test_run_split.sh` part D give the same files as today (neither line holds one of their phrases); every `f-section-unchanged-in-router` check and `f1-step-8-1` still pass with no change to their fixtures. The line under `## Parallel slices` is byte-identical to `origin/main`.
 
 ## 4. The path check line (#317)
 
@@ -302,8 +300,8 @@ prints exactly
 
 **Seam:** the section today headed `## The QA brief carries the CI steps`, and the header's line 3.
 
-- Line 3: in the first sentence, `when you brief QA or read its verdict,` becomes `when you brief QA or read its verdict, when a brief names a test command,`. The rest of line 3 stays (it holds `is not substituted` and `Plugin root:`).
-- The heading becomes, word for word, `## Briefs take test commands from the CI steps` (3.3 names it).
+- Line 3: in the first sentence, `when you brief QA or read its verdict,` becomes, word for word, ``when you brief QA or read its verdict, when a brief names a test command, when a brief starts a long-running process, when an item branch conflicts with `main`,``. The rest of line 3 stays (it holds `is not substituted` and `Plugin root:`).
+- The heading becomes, word for word, `## Briefs take test commands from the CI steps` (the router's 3.2 line says the file holds the rule for a test command).
 - The section's first sentence becomes, word for word: ``Before you brief QA, and before any brief that names a test command, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ci-steps.sh"` in the item worktree: it reads the workflow the project's `ci:` line names and prints the `run:` steps of the jobs a pull request runs, each with its working directory when the workflow gives it one (`[working-directory: <dir>] <command>`), or `none`.`` The sentences after it (`Paste the output into QA's \`Inputs\` as it is.` to the end of the paragraph) stay as they are.
 - A new paragraph line after that paragraph, word for word:
 
@@ -313,15 +311,33 @@ A brief that names a test command takes the command and its working directory fr
 
 **Not changed:** `agents/qa-engineer.md` (*Done*, the CI-steps item) says QA runs each step named in the brief's `Inputs`; with the directory now on the step's line it stays true. Step 6 item 1 of the router (a role whose *Inputs needed* lists the test command gets it on its own line) stays true and is pinned (§0, §3).
 
+### 6.3 `references/run-roles.md`, *Brief rules* (#316, #323)
+
+**Seam:** a new section at the end of the file, after the last line of `## Fresh or resumed` (the line that starts `The first task of a role in a new slice`): one blank line, the heading, one blank line, then two paragraph lines separated by one blank line, the file ending in one newline. Word for word:
+
+```
+## Brief rules
+
+**A long-running process in a brief.** A brief that asks a role to start a long-running process (a local stack, a dev server) names the command that stops it.
+
+**A conflict with main.** An item branch that conflicts with `main` during the item is rebased onto `origin/main`, never merged with it, by the owner of the conflicting file, so the merge train's rebase replays cleanly. Brief that role for it while no other role of the item is running (one worktree, one index). An owner whose shell runs no rebase (architect, product-owner: protocol *Shell*) resolves and stages its file while you run `git rebase origin/main` and `git rebase --continue`. Then scan each file the rebase resolved (`post-text.sh scan`) and push the branch with `git push --force-with-lease`: a plain push is refused after a rebase.
+```
+
+The two paragraphs are the lines of the first version of this contract (its §3.2 and §8.1), unchanged; only their file moves. `## Brief rules` is a heading no other run-skill file holds (searched), so `run_section "Brief rules"` finds it in `run-roles.md`. Why the push is in the rebase rule: §8.1.
+
+**Expected behaviour:** each of the three lines is present once in `run-roles.md` and in no other file of the run skill; the section is the file's last; `## Fresh or resumed` keeps its text, and `test_bundle_b_text.sh` `b251-revisit-trigger` still passes.
+
 ## 7. A CI dependency between slices (#320)
 
 ### 7.1 `references/run-parallel.md`
 
-**Seam:** *Parallel slices*. Line 3's first sentence becomes `Read this when the architect's result is read, another slice could start, you brief QA or security, a merge has happened, or an item branch conflicts with \`main\`.` (the rest of line 3 stays). A new paragraph directly after the paragraph that starts `**The gate is a script.**`, word for word:
+**Seam:** *Parallel slices*. Line 3 does not change (its moment `another slice could start` is the start gate, where the question is asked). A new paragraph directly after the paragraph that starts `**The gate is a script.**`, word for word:
 
 ```
-**A CI dependency.** At slice start, before the gate, ask whether the slice's CI proof needs a fix from another slice in flight (a flaky test or a broken CI step that the other slice repairs). When it does, the slice gets `"depends_on": ["<that slice's id>"]` in the board snapshot of this gate and of every later event until that slice is `Done`, and you say so on the slice ticket (scanned first): the integrator then pauses the slice until that slice is done, and prints its `merge` line only after that slice's `merge` line, never before.
+**A CI dependency.** At slice start, ask whether the slice's CI proof needs a fix from another slice in flight. When it does, give it `"depends_on": ["<that slice's id>"]` in every board snapshot until that slice is `Done`, and say so on the slice ticket: the integrator then pauses it until that slice is done and merges it only after that slice.
 ```
+
+The paragraph is the one plain line this slice adds to a reference the split proof reads (`fixtures/split/slice326-added.txt`, [326-release](326-release.md) §4). Text that goes on the slice ticket is scanned like every tracker text (router step 6), so the paragraph does not repeat it.
 
 ### 7.2 `scripts/integrator.sh` and `agents/integrator.md`: the merge order follows `depends_on`
 
@@ -358,13 +374,9 @@ and in the next bullet `` - `start` and `pause` lines: one per Ready slice. `` b
 
 ## 8. A conflict with main, and the merge train's error output (#323)
 
-### 8.1 The rebase rule, `references/run-parallel.md`
+### 8.1 The rebase rule, `references/run-roles.md`
 
-A new paragraph after the paragraph that starts `**ADR number.**` and before `**The resurvey pause.**`, word for word:
-
-```
-**A conflict with main.** An item branch that conflicts with `main` during the item is rebased onto `origin/main`, never merged with it, by the owner of the conflicting file, so the merge train's rebase replays cleanly. Brief that role for it while no other role of the item is running (one worktree, one index). An owner whose shell runs no rebase (architect, product-owner: protocol *Shell*) resolves and stages its file while you run `git rebase origin/main` and `git rebase --continue`. Then scan each file the rebase resolved (`post-text.sh scan`) and push the branch with `git push --force-with-lease`: a plain push is refused after a rebase.
-```
+The rule is the second paragraph of *Brief rules* (§6.3), word for word as given there; `run-parallel.md` gets no line for it (its line 3 and its *ADR number* and *The resurvey pause* paragraphs stay as they are). #323 asks that "the run skill has the rebase rule": `run-roles.md` is part of the run skill, and the router's 3.2 line names it for the moment a conflict is briefed.
 
 Why the push is in the rule: after a rebase the branch on the remote is not an ancestor of the local one, so the plain push of `stage-publish.sh push` fails (exit 4) until the branch is pushed with a lease, and the PR, its CI and the merge gate would read the old head. The scan stands in for the one `stage-publish.sh` makes before it pushes. `stage-publish.sh` is not changed.
 
@@ -398,12 +410,12 @@ The header line is printed even when the call printed nothing. A rebase clash th
 |---|---|---|
 | 1 | `agents/architect.md` *Done* | the three lines of §1, in order, between the two named items |
 | 2 | protocol *Your place*, *Processes and ports*, *Role knowledge* | the three lines of §2 at their places; both fence fixtures updated; every other fence fixture unchanged |
-| 3 | `skills/run/SKILL.md` | the four lines of §3; split proof, headings, scenario sets and pinned sections pass |
+| 3 | `skills/run/SKILL.md` | the two lines of §3 in step 5, the *Parallel slices* line unchanged; split proof, headings, scenario sets and pinned sections pass |
 | 4 | the check line, three files | §4 string in each, byte-identical; the worked example's two `off-list:` lines exactly |
 | 5 | `hansei.md` section 6 | §5 lines; a `Bash` input over 300 characters shows its tail; another call's input is cut at 300 |
 | 6 | `ci-steps.sh` | fixtures A, B, C exactly; old cases unchanged |
-| 7 | `run-roles.md` | §6.2 heading, sentences and line 3 |
-| 8 | `run-parallel.md` | §7.1 and §8.1 paragraphs, line 3 |
+| 7 | `run-roles.md` | §6.2 heading, sentences and line 3; §6.3 section, last in the file |
+| 8 | `run-parallel.md` | §7.1 paragraph; line 3 unchanged; no `A conflict with main` paragraph |
 | 9 | `integrator.sh` | the five rows of §7.2 exactly; old cases unchanged |
 | 10 | `agents/integrator.md` | §7.2 bullet and changed bullet |
 | 11 | `merge-train.sh` | clash: exit 3, `CONFLICT` line on stderr after `merge-train: output of git rebase origin/main:`, stdout line unchanged; a successful run's stderr empty |
@@ -414,4 +426,29 @@ The header line is printed even when the call printed nothing. A rebase clash th
 - bash 3.2 for every script changed (`#!/bin/bash` or the existing shebang kept, no `mapfile`, `declare -A`, `${v,,}`, `&>>`; `${arr[@]+"${arr[@]}"}` for a possibly empty array); `ci-steps.sh` keeps needing only `awk`; a `--name-only` diff anywhere in `plugins/` keeps the form `git -c core.quotePath=false diff --no-renames --name-only` (`test_round2_64.sh`).
 - No network and no tracker call is added to any script; no data leaves the project.
 - Maintainability: each new rule is its own line, in the plain style around it; no rule is written twice except the #317 check line.
+- Read cost: the walk checks of `test_slice4_text.sh` hold with at least 500 bytes of margin on a build of this contract's words (§11).
 - No network operation is defined by this contract, so no authentication statement applies.
+
+## 11. The walk's byte budget (`test_slice4_text.sh`)
+
+**Seam:** two checks of `tests/factory/test_slice4_text.sh` that sum the bytes of the router and of the `references/run-*.md` files its walk names (the file list is fixed in the test; `run-roles.md` is not on it). Let `rb` be the router's bytes, `refs` the bytes of the six references `run-andon-detect`, `run-improve`, `run-intake`, `run-overrides`, `run-close-item`, `run-parallel`, `ROUTE` the bytes of `run-route.md`, `WAY` those of the two wayfinding skills, and `TODAY` the 3.1.0 figure of `fixtures/slice4/sizes-3.1.0.txt` (129,587 = router 62,272 + those six references 45,608 + `WAY` 21,707).
+
+- `walk-light-item-reads-fewer-bytes-than-today`: `rb + refs + ROUTE < TODAY`.
+- `walk-heavy-item-reads-at-most-run-route-more-than-today`: `rb + refs + ROUTE + WAY <= TODAY + ROUTE + (rb - 62,272) + slack`; `rb` and `ROUTE` cancel, so it reads `refs <= 45,608 + slack`. Only the six references count; the router does not.
+
+**Figures** (byte counts of `origin/main` at 3.12.0 and of this contract's lines; the two checks themselves not run by me):
+
+| | `origin/main` | this contract's build | limit | margin |
+|---|---|---|---|---|
+| router `rb` | 67,432 | 67,778 (+243 and one blank line for §3.1, +102 for §3.2) | | |
+| `run-parallel.md` | 6,332 | 6,739 (+58 for the §4 check line, +348 and one blank line for §7.1) | | |
+| `refs` | 50,198 | 50,605 | 50,608 with slack 5,000; 51,608 with 6,000 | 3; 1,003 |
+| Light walk `rb + refs + ROUTE` | 128,131 | 128,884 | below 129,587 | 703 |
+
+The first version of this contract built to 130,324 (Light) and 152,031 against 151,151 (Heavy), as QA measured.
+
+**Light.** Held as it is: the claim of #207 slice 4 stands, with 703 bytes of margin. Text a Light item does not need at every item moved to `run-roles.md`, which the walk does not count (§6.3).
+
+**Heavy.** Cannot reach 500 bytes of margin by shortening. Today `refs` has 410 bytes of slack left; #317 must change the check line in `run-parallel.md` (+58) and #320 must name the question and `depends_on` in the parallel-run reference (#320 criterion 1), so `refs` grows by at least about 200 bytes even with the shortest wording. 500 bytes of margin would need `run-parallel.md` to shrink by 90 bytes, and that means cutting a rule no Agent Brief of this slice touches. So QA raises the check's slack from 5,000 to 6,000, as #230 and slice 7 raised it before ([326-release](326-release.md) §4, pin row 10): margin 1,003.
+
+**Expected behaviour:** on the build, `bash tests/factory/test_slice4_text.sh` passes both checks, and its printed walkthrough line for the small destination reads about 128,884 bytes (a developer's build may differ by a few bytes).

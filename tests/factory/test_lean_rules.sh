@@ -165,11 +165,16 @@ if grep -q '^## factory 2.3.0 (#94)' "$REPO/CHANGELOG.md"; then
   ck ac19-changelog-release-line 1 "$([ "$(printf '%s\n' "$CE" | grep -c 'Release: `2.3.0`')" -ge 1 ] && echo 1 || echo 0)"
   ck ac19-changelog-says-minor 1 "$([ "$(printf '%s\n' "$CE" | grep -ci 'minor')" -ge 1 ] && echo 1 || echo 0)"
   ck ac19-changelog-says-unverified 1 "$([ "$(printf '%s\n' "$CE" | grep -ci 'unverified')" -ge 1 ] && echo 1 || echo 0)"
-  # the fingerprints are the plugin's now, so they sit in the newest entry (the newest entry, whatever its version); the 2.3.0 entry keeps the ones it had
-  CE="$(awk '/^## factory /{n++} n==1' "$REPO/CHANGELOG.md")"
-  fpout="$(bash "$PLUGIN/scripts/fingerprint.sh" "$PLUGIN" 2>/dev/null)"
-  ck ac19-changelog-has-the-standard-fingerprint 1 "$(printf '%s\n' "$CE" | grep -c "$(printf '%s\n' "$fpout" | sed -n 's/^standard: //p')")"
-  ck ac19-changelog-has-the-tooling-fingerprint 1 "$(printf '%s\n' "$CE" | grep -c "$(printf '%s\n' "$fpout" | sed -n 's/^tooling: //p')")"
+  # the fingerprints are the plugin's now, so they sit in the newest released entry (the first `## factory <version>`); the 2.3.0 entry keeps
+  # the ones it had. Under release: per-run (#347) an unreleased entry means the plugin has moved on since that release: then this waits.
+  if grep -q '^## factory unreleased ' "$REPO/CHANGELOG.md"; then
+    skip ac19-changelog-has-the-fingerprints "unreleased entries wait for the run's release"
+  else
+    CE="$(awk '/^## /{ if (f) exit; if ($0 ~ /^## factory [0-9]/) f = 1 } f' "$REPO/CHANGELOG.md")"
+    fpout="$(bash "$PLUGIN/scripts/fingerprint.sh" "$PLUGIN" 2>/dev/null)"
+    ck ac19-changelog-has-the-standard-fingerprint 1 "$(printf '%s\n' "$CE" | grep -c "$(printf '%s\n' "$fpout" | sed -n 's/^standard: //p')")"
+    ck ac19-changelog-has-the-tooling-fingerprint 1 "$(printf '%s\n' "$CE" | grep -c "$(printf '%s\n' "$fpout" | sed -n 's/^tooling: //p')")"
+  fi
 else skip ac19-changelog-2.3.0 "CHANGELOG.md has no '## factory 2.3.0 (#94)' entry yet (docs-writer, after QA); QA's verification pass requires it"; fi
 RB="$REPO/docs/factory/release-runbook.md"
 if grep -q '2\.3\.0' "$RB"; then ck ac19-runbook-note-says-no-migration 1 "$([ "$(grep -i '2\.3\.0' "$RB" | grep -ci 'migrat')" -ge 1 ] && echo 1 || echo 0)"

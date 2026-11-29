@@ -54,7 +54,8 @@ printf '# Factory\n\n  release-hook: scripts/h.sh\n' >"$T/p0/docs/agents/factory
 bash "$RH" declared "$T/p0" >/dev/null 2>&1; ck indented-line-is-no-declaration 1 "$?"
 
 # a declared hook is run with the phase, the worktree, the id, the base and the extra argument, in the worktree
-printf '# Factory\n\nrelease-hook: scripts/h.sh\n' >"$T/p1/docs/agents/factory.md"
+# (`release: per-item`: a check reaches the hook in that mode only; #347, contract 347-release section 4 row 2)
+printf '# Factory\n\nrelease-hook: scripts/h.sh\nrelease: per-item\n' >"$T/p1/docs/agents/factory.md"
 printf 'echo "phase=$1 id=$3 base=$4 extra=$5 cwd=$(basename "$PWD")"\nexit "${HOOK_RC:-0}"\n' >"$T/p1/scripts/h.sh"
 ck declared-prints-the-path "scripts/h.sh" "$(bash "$RH" declared "$T/p1")"
 ck hook-gets-its-arguments "phase=check id=7 base=origin/main extra= cwd=p1" "$(bash "$RH" check "$T/p1" 7 origin/main)"
@@ -66,10 +67,10 @@ printf '# Factory\n\nrelease-hook: scripts/none.sh\n' >"$T/p1/docs/agents/factor
 bash "$RH" check "$T/p1" 7 origin/main >/dev/null 2>&1; ck declared-but-missing-exit-2 2 "$?"
 
 # the declaration on the base wins: a branch cannot drop the line that judges it; where the base has none, the branch's own line counts
-rm -rf "$T/p3"; mkdir -p "$T/p3/docs/agents" "$T/p3/scripts"; ( cd "$T/p3" && git init -q -b main && printf 'release-hook: scripts/h.sh\n' >docs/agents/factory.md && printf 'echo ran\n' >scripts/h.sh && git add -A && git -c user.name=t -c user.email=t@t commit -qm a && git update-ref refs/remotes/origin/main HEAD && rm docs/agents/factory.md )
+rm -rf "$T/p3"; mkdir -p "$T/p3/docs/agents" "$T/p3/scripts"; ( cd "$T/p3" && git init -q -b main && printf 'release-hook: scripts/h.sh\nrelease: per-item\n' >docs/agents/factory.md && printf 'echo ran\n' >scripts/h.sh && git add -A && git -c user.name=t -c user.email=t@t commit -qm a && git update-ref refs/remotes/origin/main HEAD && rm docs/agents/factory.md )
 ck base-declaration-wins-over-a-branch-that-drops-it "scripts/h.sh" "$(bash "$RH" declared "$T/p3")"
 ck base-declaration-runs-the-hook "ran" "$(bash "$RH" check "$T/p3" 7 origin/main)"
-rm -rf "$T/p4"; mkdir -p "$T/p4/docs/agents" "$T/p4/scripts"; ( cd "$T/p4" && git init -q -b main && printf 'measurement: full\n' >docs/agents/factory.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm a && git update-ref refs/remotes/origin/main HEAD && printf 'release-hook: scripts/h.sh\n' >docs/agents/factory.md && printf 'echo ran\n' >scripts/h.sh )
+rm -rf "$T/p4"; mkdir -p "$T/p4/docs/agents" "$T/p4/scripts"; ( cd "$T/p4" && git init -q -b main && printf 'measurement: full\n' >docs/agents/factory.md && git add -A && git -c user.name=t -c user.email=t@t commit -qm a && git update-ref refs/remotes/origin/main HEAD && printf 'release-hook: scripts/h.sh\nrelease: per-item\n' >docs/agents/factory.md && printf 'echo ran\n' >scripts/h.sh )
 ck branch-line-counts-where-the-base-has-none "ran" "$(bash "$RH" check "$T/p4" 7 origin/main)"
 printf 'release-hook: scripts/link.sh\n' >"$T/p4/docs/agents/factory.md"; ln -sf h.sh "$T/p4/scripts/link.sh"
 bash "$RH" check "$T/p4" 7 origin/main >/dev/null 2>&1; ck symlinked-hook-refused 2 "$?"
@@ -89,10 +90,11 @@ has check-bump-sources-the-lib "$REPO/scripts/check-bump.sh" 'release-lib.sh'
 has release-class-sources-the-lib "$REPO/scripts/release-class.sh" 'release-lib.sh'
 ck one-classification "1" "$(grep -lE 'plugins/factory/(skills/run/SKILL.md|references/\*\.md)' "$REPO"/scripts/*.sh | wc -l | tr -d ' ')"
 
-# --- the architect's shell scope (protocol, ## Shell) is unchanged by this issue
+# --- the architect's shell scope (protocol, ## Shell) is unchanged by this issue; the integrator's line is left out on both sides
+# (#347 names the run's release in it, decision B; contract 347-release section 4 row 8): the check guards the architect's scope
 OLD=bb3107c
 if git -C "$REPO" cat-file -e "$OLD" 2>/dev/null; then
-  shell() { awk '/^## Shell$/ {f=1; next} /^## / {f=0} f'; }
+  shell() { awk '/^## Shell$/ {f=1; next} /^## / {f=0} f' | grep -v '^- \*\*integrator\*\*'; }
   ck architect-shell-scope-unchanged "$(git -C "$REPO" show "$OLD:plugins/factory/references/protocol.md" | shell | shasum -a 256)" "$(shell <"$PLUGIN/references/protocol.md" | shasum -a 256)"
 
   # --- the baseline exclusion rule means the same: the runs it excludes are the same ones, only the reason is worded generically

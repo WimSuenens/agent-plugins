@@ -160,6 +160,8 @@ settle() { (cd "$M" && bash "$WT" add settle "$1" 2>/dev/null); }
 # ---------------------------------------------------------------- fixture A: no release: line (per-run by default)
 mkrepo a 'factory-state: 2\n\nrelease-hook: scripts/release.sh\n'
 W2="$(item 2 agents/two.md 'two.md is new.')"
+W3="$(item 3 scripts/s3.sh 's3.sh prints its lines in order.')"   # made before #2 merges: its changelog entry clashes with #2's
+W4="$(item 4 scripts/s4.sh 's4.sh is new.')"
 out="$(bash "$MT" run "$W2" 2 --approved 2026-12-01T09:00Z 2>&1)"; rc=$?
 ck s1-item-merges-exit-0 0 "$rc"
 ck s1-item-merged yes "$(merged item/2)"
@@ -169,11 +171,9 @@ ck s1-main-version-unchanged 1.0.0 "$(mainv)"
 ck s1-no-new-tag factory-v1.0.0 "$(tags)"
 ck s1-unreleased-entry-on-main 1 "$(git -C "$ORIGIN" show main:CHANGELOG.md | grep -c '^## factory unreleased (#2)$')"
 ck s1-done-line "done 2 -- the lead sets the card Done" "$(printf '%s\n' "$out" | tail -n1)"
-W3="$(item 3 scripts/s3.sh 's3.sh prints its lines in order.')"
 out="$(bash "$MT" run "$W3" 3 --approved 2026-12-01T09:10Z 2>&1)"; rc=$?
 ck s1-second-item-exit-0 0 "$rc"
 ck s1-second-item-changelog-clash-resolved yes "$(printf '%s\n' "$out" | grep -q '^resolved CHANGELOG.md: kept both' && echo yes || echo no)"
-W4="$(item 4 scripts/s4.sh 's4.sh is new.')"
 bash "$MT" run "$W4" 4 --approved 2026-12-01T09:20Z >/dev/null 2>&1; ck s1-third-item-exit-0 0 "$?"
 ck s3-three-unreleased-entries-before-the-cut "#4 #3 #2" "$(git -C "$ORIGIN" show main:CHANGELOG.md | sed -n 's/^## factory unreleased (\(#[0-9]*\))$/\1/p' | tr '\n' ' ' | sed 's/ $//')"
 ck s3-still-one-tag-before-the-cut factory-v1.0.0 "$(tags)"
@@ -196,7 +196,7 @@ bash "$MT" cut "$M" 9 2,3,4 --approved t >/dev/null 2>&1; ck s7-cut-main-checkou
 bash "$MT" cut "$WS" 8 2,3,4 --approved t >/dev/null 2>&1; ck s7-cut-other-settle-branch-exit-2 2 "$?"
 bash "$MT" cut "$W5" 5 2,3,4 --approved t >/dev/null 2>&1; ck s7-cut-item-branch-exit-2 2 "$?"
 ck s7-refusals-pushed-nothing "" "$(git -C "$ORIGIN" branch --list 'settle/*')"
-ck s7-refusals-opened-no-pr 0 "$(grep -c '^pr ' "$GHLOG")"
+ck s7-refusals-opened-no-pr 0 "$(grep -c 'settle/' "$GHLOG")"
 ck s7-refusals-kept-the-worktree yes "$([ -d "$WS" ] && echo yes || echo no)"
 
 # S3: three merged items, one release
@@ -216,12 +216,13 @@ CL="$(git -C "$ORIGIN" show main:CHANGELOG.md)"
 ck s3-one-entry-naming-all-three 1 "$(printf '%s\n' "$CL" | grep -c '^## factory 1\.1\.0 (#2, #3, #4)$')"
 ck s3-no-unreleased-heading-left 0 "$(printf '%s\n' "$CL" | grep -c '^## factory unreleased')"
 ck s3-two-entries-in-all "## factory 1.1.0 (#2, #3, #4)|## factory 1.0.0 (#1)" "$(printf '%s\n' "$CL" | grep '^## ' | tr '\n' '|' | sed 's/|$//')"
-ck s3-intro-kept "# Changelog||intro|" "$(printf '%s\n' "$CL" | sed -n 1,4p | tr '\n' '|')"
+ck s3-intro-kept "# Changelog||intro||" "$(printf '%s\n' "$CL" | sed -n 1,4p | tr '\n' '|')"
 E1="$(printf '%s\n' "$CL" | awk '/^## factory 1\.1\.0 /{f=1;next} /^## /{f=0} f')"
 ck s3-release-line 'Release: `1.1.0`, a **minor** release cut at the close of run #9 (standard work changed).' "$(printf '%s\n' "$E1" | grep '^Release:')"
 ck s3-ticket-parts-in-file-order "### #4|### #3|### #2" "$(printf '%s\n' "$E1" | grep '^### ' | tr '\n' '|' | sed 's/|$//')"
+body_of() { case "$1" in 2) echo 'two.md is new.' ;; 3) echo 's3.sh prints its lines in order.' ;; 4) echo 's4.sh is new.' ;; esac; }
 for n in 2 3 4; do
-  want="$(case $n in 2) echo 'two.md is new.' ;; 3) echo 's3.sh prints its lines in order.' ;; 4) echo 's4.sh is new.' ;; esac)"
+  want="$(body_of $n)"
   ck "s3-part-#$n-keeps-its-body" "$want" "$(printf '%s\n' "$E1" | awk -v h="### #$n" '$0==h{f=1;next} /^### /{f=0} f&&NF' | grep -v '^Fingerprints')"
 done
 ck s3-old-entry-unchanged "old" "$(printf '%s\n' "$CL" | awk '/^## factory 1\.0\.0 /{f=1;next} f&&NF')"
@@ -236,7 +237,7 @@ ck s3-release-commit-holds-manifest-and-changelog "CHANGELOG.md plugins/factory/
 ck s3-one-pr-created 1 "$(grep -c '^pr create' "$GHLOG")"
 ck s3-pr-base-and-head yes "$(grep '^pr create' "$GHLOG" | grep -F -- '--base main' | grep -qF -- '--head settle/9' && echo yes || echo no)"
 ck s3-pr-title yes "$(grep '^pr create' "$GHLOG" | grep -qF '#9 release' && echo yes || echo no)"
-ck s3-pr-merged "pr merge settle/9 --merge" "$(grep '^pr merge' "$GHLOG")"
+ck s3-pr-merged "pr merge settle/9 --merge" "$(grep '^pr merge settle/' "$GHLOG")"
 ck s3-worktree-removed no "$([ -e "$WS" ] && echo yes || echo no)"
 ck s3-branch-removed-local "" "$(git -C "$M" branch --list settle/9)"
 ck s3-branch-removed-remote "" "$(git -C "$ORIGIN" branch --list settle/9)"

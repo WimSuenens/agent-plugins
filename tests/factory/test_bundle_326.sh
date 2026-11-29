@@ -193,7 +193,7 @@ ck a322-no-plain-commit-example-in-agents 0 "$(grep -hE 'git commit' "$PLUGIN"/a
 
 # ============================================================ the release (326-release sections 1 and 2)
 entry="$(awk '/^## factory 3\.13\.0 \(#326\)$/{f=1;next} f&&/^## /{exit} f' "$CL")"
-ck rel-changelog-entry-is-newest "## factory 3.13.0 (#326)" "$(grep -m1 '^## factory' "$CL")"
+ck rel-changelog-entry-once 1 "$(grep -c '^## factory 3\.13\.0 (#326)$' "$CL")"   # #347: no longer the newest entry
 for n in 313 314 315 316 317 318 319 320 321 322 323; do
   ck "rel-changelog-names-#$n-once" 1 "$(printf '%s\n' "$entry" | grep -oE '#3(1[3-9]|2[0-3])' | grep -cx "#$n")"
 done

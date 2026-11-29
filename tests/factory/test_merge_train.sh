@@ -28,9 +28,10 @@ M="$T/m"; git clone -q "$ORIGIN" "$M" 2>/dev/null; cd "$M" || exit 1; git checko
 mkdir -p plugins/factory/.claude-plugin plugins/factory/agents docs/adr
 printf '{\n  "name": "factory",\n  "version": "1.0.0"\n}\n' >plugins/factory/.claude-plugin/plugin.json
 printf '# Changelog\n\nintro\n\n## factory 1.0.0 (#1)\n\nold\n' >CHANGELOG.md
-# this repository's release tooling and the one line that switches it on (#210): the merge train itself knows no release step
+# this repository's release tooling and the one line that switches it on (#210): the merge train itself knows no release step.
+# `release: per-item` keeps a release per merge (#347, contract 347-release section 4 row 1); the per-run cases are in test_release_mode_347.sh
 mkdir -p scripts docs/agents; cp "$REPO"/scripts/release.sh "$REPO"/scripts/release-lib.sh "$REPO"/scripts/check-bump.sh scripts/
-printf 'release-hook: scripts/release.sh\n' >docs/agents/factory.md
+printf 'release-hook: scripts/release.sh\nrelease: per-item\n' >docs/agents/factory.md
 echo a >docs/adr/0001-a.md; touch plugins/factory/agents/.gitkeep; echo r >README.md; printf '/.claude/worktrees/\n' >.gitignore
 git add -A && git commit -qm init && git push -q origin main
 git branch --set-upstream-to=origin/main main >/dev/null 2>&1

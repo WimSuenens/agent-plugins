@@ -16,15 +16,17 @@ Paths:
 - plugins/factory/agents/integrator.md
 - plugins/factory/skills/setup-factory-skill/assets/factory.md
 - plugins/factory/skills/setup-factory-skill/SKILL.md
+- plugins/factory/skills/setup-factory-skill/references/issue-tracker-github.factory.md
 - scripts/release.sh
 - docs/agents/factory.md
+- docs/agents/issue-tracker.md
 - docs/adr/0027-a-project-releases-once-per-run-by-default.md
 - CONTEXT.md
 - tests/factory/test_release_mode_347.sh
 - contracts/347-release-mode.md
 shared: CONTEXT.md
 
-Owners: everything under `plugins/` and `scripts/release.sh` is the developer's (the ownership table has no row for the root `scripts/`; the open question in the result asks the lead to confirm); `docs/agents/factory.md` outside `## Overrides` is the docs-writer's; `tests/` is QA's; the ADR, `CONTEXT.md` and the contracts are the architect's. `plugins/factory/references/protocol.md` is on the list only for §11, which waits for the answer to the question on the integrator's fenced *Shell* line; with any answer but B it leaves the list. No new ADR: `adr-number` is not on the `shared:` line. No new package, no lockfile. No network operation is defined here: no operation is public, so no authentication statement applies.
+Owners: everything under `plugins/` and `scripts/release.sh` is the developer's (the ownership table has no row for the root `scripts/`; the lead confirmed the developer, as in #207 and #210); `docs/agents/factory.md` outside `## Overrides` and `docs/agents/issue-tracker.md` are the docs-writer's; `tests/` is QA's; the ADR, `CONTEXT.md` and the contracts are the architect's. `plugins/factory/references/protocol.md` changes in two places (§11): the integrator's fenced *Shell* line (the person chose B on the decision card of #347, recorded in ADR 0027) and one added sentence in *Messages*. No new ADR: `adr-number` is not on the `shared:` line. No new package, no lockfile. No network operation is defined here: no operation is public, so no authentication statement applies.
 
 **Words the shipped plugin may not hold.** `tests/factory/test_release_split.sh` (`no-release-step-in-the-shipped-plugin`) refuses any new line under `plugins/factory/` holding `plugins/factory`, `plugin.json`, `CHANGELOG.md`, `factory-v`, `check-bump` or `release-class`. Every new plugin text and script line of this contract says "the project's changelog", "the version", "the tag": the names of this repository's files stay in `scripts/release.sh` and `docs/agents/factory.md`.
 
@@ -41,6 +43,7 @@ Owners: everything under `plugins/` and `scripts/release.sh` is the developer's 
 | The Lead may cut an interim release during a run, says so in one line; the run close names the reason (the A3 line is slice #348's) | §7 |
 | This repository's release rules support the run-close release, and this repository sets `release: per-run` | §5, §10 |
 | ADR 0027's status becomes `accepted` | §12 |
+| The person's decision B on #347: the integrator's fenced shell line names the run's release; the release task's parent is the run ticket | §11 |
 | Under test 1: no `release:` line releases once per run; `per-item` releases on every merge | §13, scenarios S1, S2 |
 | Under test 2: three merged items end with one version, one entry naming all three, one tag | §13, scenario S3 |
 | Under test 3: a stopped run still releases what merged | §13, scenario S4 |
@@ -255,7 +258,7 @@ A reference of the run skill outside the `run-*.md` set, so the split proof and 
 | The tickets: `run-state.sh items` minus every `#<n>` of the run's interim releases (`run-state.sh interim-releases`, §7) | `minus the tickets of the interim releases` |
 | The person's yes first, asked in the session: `Release what this run merged (#<a>, #<b>) as one version: cut, merge and tag it?` Silence, a timeout or a default is no answer (F1). The question is a `person` row of the Run waits table, written with `run-state.sh add-run-wait` when the answer is read | `cut, merge and tag it?` |
 | On no: the report says `release: declined by the person`; nothing is cut | `declined by the person` |
-| On yes: `worktree.sh add settle <run>` (the run close's worktree, protocol *Your place*; after the settle merge its branch is gone, so the same name is free), then a role task for the integrator with `Approved: <time>`, the run ticket's number, that worktree and the tickets; the task is a sub-issue of the run ticket | `a role task for the integrator` |
+| On yes: `worktree.sh add settle <run>` (the run close's worktree, protocol *Your place*; after the settle merge its branch is gone, so the same name is free), then a role task for the integrator with `Approved: <time>`, the run ticket's number, that worktree and the tickets; the task is a sub-issue of the run ticket (the map in the map route; protocol *Messages*, §11.2) | `a role task for the integrator` |
 | The integrator runs `merge-train.sh cut`; on `done release <run>` the lead writes the hook's `cut:` and tag lines in the report of 9.5; on any other exit the worktree stays and the lead puts the line to the person | `done release` |
 | The release PR holds only the version and the changelog the hook wrote; it has no QA or security stage, like the version bump the merge train adds after an item's approval | `only the version and the changelog` |
 | A stopped run: on yes at 9.0 the close runs 9.3a like any close; on no nothing is written and the release waits for the close that follows | `A stopped run releases` |
@@ -331,20 +334,44 @@ The sentences other tests pin stay as they are (`never merge a slice the lead di
   - **A run frozen on a release before 3.14.0** merges per item whatever this file says (its merge train knows no mode); its `prepare` still turns an `unreleased` heading into the version (it matches `## factory <anything> (#<id>)`).
   - The fixed-scheme bullet (tag scheme, fingerprint label, andon kind 6, the hansei `release` field) is unchanged.
 
-## 11. The protocol's *Shell* line for the integrator (waits for the question)
+## 11. The protocol: the integrator's *Shell* line, the parent of the release task
 
-The integrator's shell (protocol *Shell*, fence F6) reads `for a slice the lead marks approved, run scripts/merge-train.sh … it rebases, bumps, merges, tags and cleans up that slice`. The run's release is not a slice, and loosening a fenced shell line is the person's decision: the question in the result offers A (no text change; the run's release read as approved like a slice), B (the line names the run's release, the fixture and the shell-scope check follow, the person approves the fence change on a decision card) and C (the lead cuts the release itself, which reopens ADR 0027). Leaning B. With B the line becomes, word for word:
+The person chose B on the decision card of [#347](https://github.com/WimSuenens/agent-plugins/issues/347#issuecomment-7263086407): the integrator's fenced shell line (F6) names the run's release, always after the person's yes (F1 unchanged). ADR 0027 records it in its section *The integrator's shell line for the run's release*. Two places of `plugins/factory/references/protocol.md` change; no other line of the file does.
+
+### 11.1 *Shell*: the integrator's line
+
+**Seam:** the `- **integrator**` bullet of `## Shell` (line 45 today). It becomes, word for word:
 
 ```
 - **integrator**: read the tracker and git, run `scripts/integrator.sh plan` on a board snapshot, and, for a slice or the run's release the lead marks approved, run `scripts/merge-train.sh` (the lead decides approval with `scripts/merge-gate.sh`, and asks the person for the run's release; it rebases, bumps, merges, tags and cleans up that slice, or cuts that release). Nothing else: no tracker writes (the lead sets the card Done), no processes started, and no file but your result.
 ```
 
-No other line of `protocol.md` changes. With A or C this section and `protocol.md` leave the slice.
+**Behaviour:** the integrator may run `merge-train.sh cut` (§4) for the run's release, on the lead's role task that carries `Approved: <time>`; everything else of its shell is as before. The fence fixture of the *Shell* section and the shell-scope check follow ([347-release](347-release.md) §4, rows 7 and 8).
+
+### 11.2 *Messages*: the parent of the release task
+
+**Seam:** the first paragraph of `## Messages` (line 62 today, `A **role task** is one spawn …`). After its second sentence (`… and the rest is the brief or the feedback below.`), this one sentence is added, word for word, separated by one space; the rest of the paragraph is unchanged:
+
+```
+The one exception to never the map is the integrator's role task for a release of the run (at the run close, or an interim release): it is a sub-issue of the run ticket, which is the map in the map route and the destination ticket in the direct route.
+```
+
+**Behaviour:** the lead links the integrator's release task (§6.2, §7) to the run ticket (`run-state.sh ticket`); every other role task keeps its parent (the slice ticket, or the frontier ticket in a frontier round). The test copy of the protocol without *Tests* moves with it ([347-release](347-release.md) §4, row 9).
+
+### 11.3 The tracker operation *Link role task*
+
+**Seam:** the `T-link` bullet of `## Factory operations` in `plugins/factory/skills/setup-factory-skill/references/issue-tracker-github.factory.md` (line 23, developer) and in this repository's `docs/agents/issue-tracker.md` (line 63, docs-writer). Its last sentence becomes, word for word, in both files:
+
+```
+The parent is the slice ticket (the frontier ticket in a frontier round, never the map; the run ticket for the integrator's release task, protocol *Messages*).
+```
+
+The two files keep the same bullet (the setup copies the template's section). The command is unchanged.
 
 ## 12. ADR 0027 and the glossary (architect)
 
-- `docs/adr/0027-a-project-releases-once-per-run-by-default.md`: `status: proposed` becomes `status: accepted`, once the question of §11 has its answer (with C the ADR's decision 2 changes first).
-- `CONTEXT.md`, *Worktree folder*: the settle-round worktree is also where the run's release is cut (one clause). *Release mode*, *Release* and *Integrator* already state this slice's rules.
+- `docs/adr/0027-a-project-releases-once-per-run-by-default.md`: `status: accepted`, with the section *The integrator's shell line for the run's release* (the person's choice B, citing the decision comment on #347; the options A and C rejected). Decisions 1 to 4 and the considered options are unchanged. Done in this contract's round 2.
+- `CONTEXT.md`, *Worktree folder*: the settle-round worktree is also where the run's release is cut (one clause). *Role task*: the integrator's release task is the one role task under the run ticket (one sentence). *Release mode*, *Release* and *Integrator* already state this slice's rules.
 
 ## 13. What QA tests (scenarios)
 
@@ -361,5 +388,6 @@ Each scenario runs on fixture repositories with a bare `origin` and a fake `gh` 
 | S7 | Refusals | §2's exit 5 cases; §4's exit 2 cases; §5's exit 4 cases (no tag, no unreleased entry) with nothing pushed |
 | S8 | The interim seam | §7's example and one bad entry (exit 2, entry number named, no echo) |
 | S9 | Setup | the template's `release: per-run` read by `factory-config.sh release`; `board.sh finish` on a file without the line adds it once and keeps an existing `release: per-item` |
+| S10 | The protocol (§11) | the *Shell* section equals its fence fixture (§11.1's line in it); `protocol.md` holds `The one exception to never the map is the integrator's role task for a release of the run`; the template's `T-link` bullet holds `the run ticket for the integrator's release task` |
 
-The text rules (§6.2, §8, §9, §10) are tested with one key phrase per rule, as the research on #343 recommends; exact pins only for the grammars a script reads (§2, §3's lines, §4's lines, §5's heading and lines, §7's entry).
+The text rules (§6.2, §8, §9, §10, §11) are tested with one key phrase per rule, as the research on #343 recommends; exact pins only for the grammars a script reads (§2, §3's lines, §4's lines, §5's heading and lines, §7's entry).

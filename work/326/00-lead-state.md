@@ -2,7 +2,7 @@
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhMyvYE
 - run ticket: #325 (direct route)
-- next step: 6, architect rework #329 on the walk size guards; then QA re-checks its pins, then Build
+- next step: 6, QA rework #330 on the pins; then Build
 - open questions: none
 - frozen on: factory 3.12.0
 - ADR number: none (no one-way door expected)
@@ -10,7 +10,7 @@
 
 ## Running agents
 
-- role task #329: architect ad18628811ac8ebe4 (rework 1; done: #327 architect afafbb454b655fb15, #328 qa-engineer a0108896a415a2dfc)
+- role task #330: qa-engineer a0108896a415a2dfc (rework 2, resumed; done: #329 architect ad18628811ac8ebe4, done: #327 architect afafbb454b655fb15, #328 qa-engineer a0108896a415a2dfc)
 
 ## Shared resources
 

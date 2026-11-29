@@ -11,13 +11,20 @@
 #            changelog entry `## factory <version> (#<id>)` follows. A missing entry, or two entries for one version, is reported,
 #            never dropped. Exit 0, or 4 a bump or changelog problem.
 #   tag      <branch>: after the merge, tags `factory-v<version>` on the merge commit when the version changed and pushes the tag.
-#            Exit 0, or 1 when the tag failed (the lead reports it).
+#            Exit 0, or 1 when the tag failed (the lead reports it). After an item's merge under release: per-run no version
+#            changed, so it tags nothing.
+#   cut      <tickets>: the run's release at the run close (release: per-run; the plugin runs it in the run close's worktree, the
+#            id is the run ticket's number, <tickets> numbers separated by commas). The last release is the tag
+#            `factory-v<version at base>`; check-bump.sh against that tag names the level; the manifest version is raised once and
+#            the `## factory unreleased (#<id>)` entries become one `## factory <version> (#<a>, #<b>)` entry with its `Release:`
+#            line and the fingerprints, in one commit. Exit 0 (also when nothing changed since the tag: no commit), 2 usage, 4 a
+#            release problem (nothing committed that the plugin pushes). Contract 347-release-mode section 5.
 # See contracts/113-merge-train.md in this repository.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 . "$here/release-lib.sh"
 phase="${1:-}"; w="${2:-}"; id="${3:-}"; base="${4:-}"; extra="${5:-}"
-[ -n "$phase" ] && [ -d "$w" ] && [ -n "$base" ] || { echo "usage: release.sh <check|resolve|prepare|tag> <worktree> <id> <base> [<extra>]" >&2; exit 2; }
+[ -n "$phase" ] && [ -d "$w" ] && [ -n "$base" ] || { echo "usage: release.sh <check|resolve|prepare|tag|cut> <worktree> <id> <base> [<extra>]" >&2; exit 2; }
 pj="$rel_pj"
 cl="CHANGELOG.md"
 semver_re='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
@@ -117,10 +124,75 @@ do_tag() {
   fi
 }
 
+# do_cut: the run's release over everything merged since the last release's tag
+do_cut() {
+  case "$id" in '' | *[!0-9]*) echo "usage: release.sh cut <worktree> <run> <base> <tickets>   (run: a number)" >&2; exit 2 ;; esac
+  printf '%s\n' "$extra" | grep -Eqx '[0-9]+(,[0-9]+)*' && [ "$(printf '%s\n' "$extra" | wc -l)" -eq 1 ] \
+    || { echo "usage: release.sh cut <worktree> <run> <base> <tickets>   (tickets: numbers separated by commas)" >&2; exit 2; }
+  old="$(git -C "$w" show "$base:$pj" 2>/dev/null | version_in)"
+  printf '%s' "$old" | grep -Eq "$semver_re" || { echo "cut: the version at $base is not MAJOR.MINOR.PATCH"; exit 4; }
+  last="factory-v$old"
+  if ! git -C "$w" rev-parse -q --verify "refs/tags/$last" >/dev/null; then
+    git -C "$w" fetch -q origin "refs/tags/$last:refs/tags/$last" >/dev/null 2>&1
+    git -C "$w" rev-parse -q --verify "refs/tags/$last" >/dev/null || { echo "cut: no tag $last; cannot tell what is unreleased"; exit 4; }
+  fi
+  out="$(cd "$w" && bash "$here/check-bump.sh" "$last" 2>&1)"; rc=$?
+  first="$(printf '%s\n' "$out" | head -n1)"
+  if [ "$rc" = 0 ] && [ "$first" = "pass: no factory paths changed" ]; then
+    echo "cut: no factory change since $last; nothing to release"; return 0
+  fi
+  new="$(printf '%s\n' "$first" | sed -n 's/^refuse: .*; needs at least a [a-z]* bump (\([0-9.]*\))$/\1/p')"
+  level="$(printf '%s\n' "$first" | sed -n 's/^refuse: .*; needs at least a \([a-z]*\) bump ([0-9.]*)$/\1/p')"
+  what="$(printf '%s\n' "$first" | sed -n 's/^refuse: \(.*\); plugin\.json version .*$/\1/p')"
+  if [ "$rc" != 1 ] || [ -z "$what" ] || [ -z "$level" ] || ! printf '%s' "$new" | grep -Eq "$semver_re"; then
+    echo "cut: check-bump failed: $first"; exit 4
+  fi
+  ids="$(sed -n 's/^## factory unreleased (#\([0-9][0-9]*\))$/\1/p' "$w/$cl" 2>/dev/null)"
+  [ -n "$ids" ] || { echo "changelog: no '## factory unreleased (#<id>)' entry in $cl; the docs-writer adds one per item"; exit 4; }
+  names="$( { printf '%s\n' "$ids"; printf '%s\n' "$extra" | tr ',' '\n'; } | sed 's/^0*\([0-9]\)/\1/' | sort -n -u)"
+  heading="## factory $new ($(printf '%s\n' "$names" | sed 's/^/#/' | paste -sd, - | sed 's/,/, /g'))"
+  # the manifest first: the fingerprints are those of the released plugin
+  sed "s/\"version\"\([[:space:]]*\):\([[:space:]]*\)\"[^\"]*\"/\"version\"\1:\2\"$new\"/" "$w/$pj" >"$w/$pj.release" && mv "$w/$pj.release" "$w/$pj"
+  fp="$(bash "$w/plugins/factory/scripts/fingerprint.sh" "$w/plugins/factory" 2>/dev/null)" || { echo "cut: fingerprint failed"; exit 4; }
+  std="$(printf '%s\n' "$fp" | sed -n 's/^standard: //p')"; tool="$(printf '%s\n' "$fp" | sed -n 's/^tooling: //p')"
+  [ -n "$std" ] && [ -n "$tool" ] || { echo "cut: fingerprint failed"; exit 4; }
+  REL_HEAD="$heading" \
+  REL_LINE="Release: \`$new\`, a **$level** release cut at the close of run #$id ($what)." \
+  REL_FP="Fingerprints for this release, from \`plugins/factory/scripts/fingerprint.sh plugins/factory\` on $(date -u +%F): standard \`$std\`, tooling \`$tool\`." \
+  awk '
+    function flush() { if (cur != "") { sub(/^\n+/, "", body); sub(/\n+$/, "", body); parts = parts "### #" cur "\n\n" body "\n\n" } cur = ""; body = "" }
+    /^## / {
+      if ($0 ~ /^## factory unreleased \(#[0-9]+\)$/) {
+        flush(); cur = substr($0, 25, length($0) - 25)
+        if (!placed) { placed = 1; n++; out[n] = "\001" }
+        inside = 1; next
+      }
+      flush(); inside = 0
+    }
+    inside { body = body $0 "\n"; next }
+    { n++; out[n] = $0 }
+    END {
+      flush()
+      for (i = 1; i <= n; i++) {
+        if (out[i] == "\001") {
+          printf "%s\n\n%s\n\n%s%s\n", ENVIRON["REL_HEAD"], ENVIRON["REL_LINE"], parts, ENVIRON["REL_FP"]
+          if (i < n) print ""
+        } else print out[i]
+      }
+    }' "$w/$cl" >"$w/$cl.release" && mv "$w/$cl.release" "$w/$cl"
+  git -C "$w" add -- "$pj" "$cl" && git -C "$w" commit -q -m "#$id factory: release $new (run #$id)" -- "$pj" "$cl" || { echo "cut: the release does not check after the commit"; exit 4; }
+  if ! (cd "$w" && bash "$here/check-bump.sh" "$last" >/dev/null 2>&1) || [ "$(grep -c "^## factory $new " "$w/$cl")" != 1 ] \
+    || grep -q '^## factory unreleased' "$w/$cl"; then
+    echo "cut: the release does not check after the commit"; exit 4
+  fi
+  echo "cut: $old -> $new ($what), tickets $(printf '%s\n' "$names" | sed 's/^/#/' | paste -sd' ' -)"
+}
+
 case "$phase" in
   check) do_check ;;
   resolve) do_resolve ;;
   prepare) do_prepare ;;
   tag) do_tag ;;
+  cut) do_cut ;;
   *) echo "release.sh: unknown phase '$phase'" >&2; exit 2 ;;
 esac

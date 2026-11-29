@@ -11,7 +11,7 @@ Summary:
 - `bash tests/run.sh`: 78 files, 6959 ok; red only rel-changelog-* (15) and test_lean_rules ac19 (2), the docs-writer's.
 - CI step 1 passes (same tool versions; BSD sed has no --version, allowed); no step needs a secret or network.
 - Path check: no output, exit 0. shellcheck still not installed, not run.
-- Low observation, not blocking: the `~` rewrite matches HOME without a trailing `/` (HOME=/home/al turns /home/alice/q into ~ice/q); it hides, never leaks, a path.
+- Low observation, not blocking: the `~` rewrite matches HOME without a trailing `/` (a HOME that is a prefix of another user's home without a following slash prints a garbled path starting with `~`); it hides, never leaks, a path.
 Artifacts: reviews/qa-326.md
 Decisions:
   - The HOME-prefix-without-slash case is a low observation in the verdict, not a block / rejected: a new finding and test / cost to undo: one test and one finding line

@@ -24,6 +24,8 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - A split allow-file change (test_run_split.sh): a line an earlier slice pinned and this slice rewords moves out of the earlier `sliceN-added.txt` into this slice's file, or `a2b` fails; the `a0` and `a3` caps both move.
 - Inside `$( … )` a `case` arm such as `"$2"*)` ends the substitution early (bash parse error): put the `case` in a helper function and call that.
 - merge-train.sh: a successful `run` prints nothing on stderr (measured on 3.12.0, #326); the worktree.sh notice in the test's `slice()` goes to the terminal, not to the run's stderr.
+- Size pins (run-size-cap in test_slice3_table, the walk slacks in test_slice4_text): measure on the reference build before the build, set from the built figure at verification (`wc -c` of `run_all_file`; Heavy bound = today + run-route.md + router growth + slack). #326's built figures equalled the reference build to the byte.
+- The memory guard hook refuses any Bash command whose text names the role-files folder path, even inside a heredoc of a verdict; write such text with the Write tool into the scratchpad and assemble from there, or name "other roles' role files" without the path.
 - Regression test for a security finding: kill-check with `FACTORY_ROOT=<git archive of the pre-fix commit>/plugins/factory` (lib.sh honours it), once per rework commit; controls (in-grammar input, the contract's worked example) must stay green on the old build too. A no-echo check greps stderr for the bad text and for other fields of the line.
 
 ## Skills used

@@ -42,7 +42,7 @@ Owners: `plugins/` is the developer's; `tests/` and `reviews/qa-*` QA's; `review
 ## 0. Rules for every text line of this slice
 
 - Each new rule is its own line (a list item, a bullet or a paragraph), in the plain style of the text around it. Where this contract gives a line **word for word**, the developer writes exactly that line; QA may pin it.
-- A rule this contract places in one file is not copied into another, except the #317 check line, which is the same in its three files (§4).
+- A rule this contract places in one file is not copied into another, except the #317 check line, which is the same in its three files (§4), and #320's question, which the router asks in one pointer line and `run-parallel.md` states in full (§3.1, §7.1).
 - No new line in `plugins/factory/agents/*.md` or `references/protocol.md` names `post-file.sh` or `stage-publish.sh` (`test_work_content_231.sh` `leadonly-*`), and no new line in the protocol, the QA or architect agent, or the run skill says a QA verdict, a security review or the bump check is optional (`test_ownership_tdd.sh` `ac4-no-added-line-…`).
 - No line of a `references/run-*.md` file names another reference as `references/run-…` (`test_run_split.sh` `b4`); headers keep `is not substituted` and `Plugin root:` on line 3 (`g1`).
 
@@ -425,7 +425,7 @@ The header line is printed even when the call printed nothing. A rebase clash th
 - The suite stays green: `bash tests/run.sh` ends `ALL PASSED`.
 - bash 3.2 for every script changed (`#!/bin/bash` or the existing shebang kept, no `mapfile`, `declare -A`, `${v,,}`, `&>>`; `${arr[@]+"${arr[@]}"}` for a possibly empty array); `ci-steps.sh` keeps needing only `awk`; a `--name-only` diff anywhere in `plugins/` keeps the form `git -c core.quotePath=false diff --no-renames --name-only` (`test_round2_64.sh`).
 - No network and no tracker call is added to any script; no data leaves the project.
-- Maintainability: each new rule is its own line, in the plain style around it; no rule is written twice except the #317 check line.
+- Maintainability: each new rule is its own line, in the plain style around it; no rule is written twice except the #317 check line and #320's question, which #320 criterion 1 puts in both the start step and the parallel-run reference (the router's §3.1 line asks it and points to §7.1, which says how long `depends_on` stays and what the integrator does; checked for contradiction: none).
 - Read cost: the walk checks of `test_slice4_text.sh` hold with at least 500 bytes of margin on a build of this contract's words (§11).
 - No network operation is defined by this contract, so no authentication statement applies.
 

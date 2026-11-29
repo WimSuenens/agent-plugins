@@ -112,20 +112,41 @@ With `release: per-item` on that base, `check` prints `phase=check id=7 base=ori
 
 ## 4. The merge train cuts the run's release (`merge-train.sh cut`)
 
-**Seam:** `bash plugins/factory/scripts/merge-train.sh cut <worktree> <run> <tickets> --approved <time>`. `<run>` is the run ticket's number (`run-state.sh ticket`: the map, or the destination ticket in the direct route). `<tickets>` matches `^[0-9]+(,[0-9]+)*$`. The header's usage list and the `usage:` line gain the form; the header says what it does in the style of the other steps. The other subcommands are unchanged.
+**Seam:** `bash plugins/factory/scripts/merge-train.sh cut <worktree> <run> <tickets> --approved <time>`. `<run>` is the run ticket's number (`run-state.sh ticket`: the map, or the destination ticket in the direct route). `<tickets>` matches `^[0-9]+(,[0-9]+)*$`, or is the empty string (every ticket the run closed went out in interim releases, step 2a). The header's usage list and the `usage:` line gain the form; the header says what it does in the style of the other steps, including the two refusals of exit 4 below and the recovery after exit 5. The other subcommands are unchanged.
 
-**Refusals (exit 2, nothing done):** wrong argument count, no `--approved <time>`, `<run>` not a number, `<tickets>` not in its grammar (stderr `merge-train: the tickets must be numbers separated by commas`), the main checkout, a branch other than `settle/<run>`.
+**Refusals (exit 2, nothing done):** wrong argument count, no `--approved <time>`, `<run>` not a number, `<tickets>` neither empty nor in its grammar (stderr `merge-train: the tickets must be numbers separated by commas`), the main checkout, a branch other than `settle/<run>`.
 
 **Steps, in order:**
 
 1. Rebase on `origin/main` (the existing step; the worktree was made from `origin/main`, so it is normally a no-op). A clash: exit 3, as today.
-2. `release-hook.sh cut <worktree> <run> origin/main <tickets>`; its lines pass through. A non-zero exit: `release: the release hook stopped with exit <rc>` unless the hook's exit was 4, then exit 4; nothing pushed, the worktree kept.
-3. When the branch holds no commit beyond `origin/main` (nothing to release, per-item, or no hook): `nothing to release for run #<run>`, the worktree and the local branch removed, `done release <run> -- nothing to release`, exit 0.
-4. Push the branch (`git push -u`), create its pull request with `gh pr create --base main --head settle/<run>` (title `#<run> release`, a body made of fixed words and numbers only: the run and the tickets), and merge it with `gh pr merge settle/<run> --merge`. A failed push, create or merge: `merge failed: …` and the failed call's output on stderr under its header (the #323 form), worktree and branch kept, exit 5.
-5. `released <run>: PR of settle/<run> (approved <time>)`; then `release-hook.sh tag <worktree> <run> origin/main settle/<run>` (its lines pass through); then the clean-up of the worktree and the branch, local and remote, with today's lines and today's exit 6 when the tag or the clean-up did not finish.
+2. **The branch must be empty** (security M1). When `settle/<run>` holds any commit beyond `origin/main` (`git rev-list --count origin/main..HEAD` is not 0): `release refused: settle/<run> holds <n> commits beyond origin/main; the release is cut only on a fresh settle worktree -- worktree kept: <worktree>`, exit 4; the hook is not run, nothing pushed, nothing removed. (`<n>` is the count; this is also what a re-run after exit 5 meets, step 4.)
+   2a. **No ticket left** (QA F1). `<tickets>` empty: `cut: no ticket left after the interim releases; nothing to cut`, then step 3's lines and clean-up, exit 0; the hook is not run.
+3. `release-hook.sh cut <worktree> <run> origin/main <tickets>`; its lines pass through. A non-zero exit: `release: the release hook stopped with exit <rc>` unless the hook's exit was 4, then exit 4; nothing pushed, the worktree kept.
+   3a. **At most one commit** (security M1). After the hook, `origin/main..HEAD` holds 0 or 1 commits. More than 1: `release refused: the release hook made <n> commits; one release commit is allowed -- worktree kept: <worktree>`, exit 4, nothing pushed, nothing removed.
+   3b. **Nothing to release.** 0 commits (no change, per-item, or no hook): `nothing to release for run #<run>`; the worktree and the **local** branch `settle/<run>` are removed, **never a remote branch** (security M2: this path pushed nothing, so a remote `settle/<run>`, for example the settle round's with an open PR, is not the cut's); `done release <run> -- nothing to release`, exit 0. A clean-up that did not finish: today's `clean-up of <run> did not finish: …` line, exit 6.
+4. Push the branch (`git push -u`), create its pull request with `gh pr create --base main --head settle/<run>` (title `#<run> release`, a body made of fixed words and numbers only: the run and the tickets), and merge it with `gh pr merge settle/<run> --merge`. What is pushed and merged is the one release commit of step 3a and nothing else. A failed push, create or merge: `merge failed: …` and the failed call's output on stderr under its header (the #323 form), worktree and branch kept, exit 5.
+   **Recovery after exit 5** (code review on #347; the architect's two-way door, rejected: a re-run that skips the hook and the PR creation when the branch already holds a commit, because the merge train cannot tell a release commit from any other and step 2 would then let a foreign commit through): a re-run on the same worktree does not resume; step 2 refuses it (the branch holds the release commit). The release is redone from a fresh settle worktree: the lead removes the worktree (`git worktree remove <worktree>`), the local branch (`git branch -D settle/<run>`) and, only when the failed call was `gh pr create` or `gh pr merge` (so the cut's own push succeeded), the remote branch (`git push origin --delete settle/<run>`, which closes its open pull request); after a failed push a remote `settle/<run>` is not the cut's and stays, and the lead names it to the person. Then it asks the person the release question again, and on yes starts over at `worktree.sh add settle <run>`. `references/release.md` says so (§6.2).
+5. `released <run>: PR of settle/<run> (approved <time>)`; then `release-hook.sh tag <worktree> <run> origin/main settle/<run>` (its lines pass through); then the clean-up of the worktree and the branch, local and remote (the cut pushed it in step 4), with today's lines and today's exit 6 when the tag or the clean-up did not finish.
 6. Last line `done release <run> -- the lead reports the release`, exit 0.
 
 The hook's `check` and `prepare` are not called by `cut`. The exit codes are today's set: 0, 2, 3, 4, 5, 6.
+
+**Worked examples of the refusals and the empty list** (a fixture with a hook, `release: per-run`, run 9):
+
+```
+$ bash merge-train.sh cut "$W" 9 2,3 --approved T     # settle/9 already holds one unreviewed commit
+rebase ok: settle/9 on origin/main
+release refused: settle/9 holds 1 commits beyond origin/main; the release is cut only on a fresh settle worktree -- worktree kept: <W>
+exit 4                                                  # no PR created, the remote unchanged, the worktree and branch kept
+$ bash merge-train.sh cut "$W" 9 "" --approved T      # every ticket went out in interim releases
+rebase ok: settle/9 on origin/main
+cut: no ticket left after the interim releases; nothing to cut
+nothing to release for run #9
+done release 9 -- nothing to release
+exit 0                                                  # worktree and local settle/9 gone; a remote settle/9 is untouched
+```
+
+The `rebase ok:` line is today's line of the rebase step; `<W>` stands for the worktree path the fixture fixes.
 
 **4.4 Per-item equality.** With `release: per-item` declared, `merge-train.sh run` prints, line for line, what it prints today for the same fixture (the cases of `tests/factory/test_merge_train.sh`). Fields stamped per call: the approval time (pinned by `--approved`) and the worktree path (fixed by the fixture); the tag names follow from the fixture's versions. No other field varies.
 
@@ -256,10 +277,12 @@ A reference of the run skill outside the `run-*.md` set, so the split proof and 
 | The run closed no item (`run-state.sh items` prints nothing): the report says `release: nothing merged in this run`; a release the person declined, or the work of a run that closed none, goes with the next run that closes an item | `nothing merged in this run` |
 | When: after the settle merge of 9.3, or after 9.2 when the run has no settle round; before 9.4 | `after the settle merge` |
 | The tickets: `run-state.sh items` minus every `#<n>` of the run's interim releases (`run-state.sh interim-releases`, §7) | `minus the tickets of the interim releases` |
+| No ticket left after that subtraction (every ticket the run closed went out in interim releases): in *When nothing is cut at the close*; no question, no worktree, no cut; the report says `release: every ticket went out in an interim release`. Should a cut still get an empty list, it prints `cut: no ticket left after the interim releases; nothing to cut` and exits 0 (§4 step 2a) | `every ticket went out in an interim release` |
 | The person's yes first, asked in the session: `Release what this run merged (#<a>, #<b>) as one version: cut, merge and tag it?` Silence, a timeout or a default is no answer (F1). The question is a `person` row of the Run waits table, written with `run-state.sh add-run-wait` when the answer is read | `cut, merge and tag it?` |
 | On no: the report says `release: declined by the person`; nothing is cut | `declined by the person` |
 | On yes: `worktree.sh add settle <run>` (the run close's worktree, protocol *Your place*; after the settle merge its branch is gone, so the same name is free), then a role task for the integrator with `Approved: <time>`, the run ticket's number, that worktree and the tickets; the task is a sub-issue of the run ticket (the map in the map route; protocol *Messages*, §11.2) | `a role task for the integrator` |
 | The integrator runs `merge-train.sh cut`; on `done release <run>` the lead writes the hook's `cut:` and tag lines in the report of 9.5; on any other exit the worktree stays and the lead puts the line to the person | `done release` |
+| After a failed release (exit 4 or 5): the same worktree is never cut again. To redo it, the lead removes the worktree, the local branch `settle/<run>` and, when it exists and the failed cut pushed it, the remote branch (deleting it closes the release's open pull request), asks the person the release question again, and on yes starts over with a fresh settle worktree (§4, *Recovery after exit 5*). A refusal of step 2 (the branch already held commits) is put to the person as it is: those commits are not the release's | `fresh settle worktree` |
 | The release PR holds only the version and the changelog the hook wrote; it has no QA or security stage, like the version bump the merge train adds after an item's approval | `only the version and the changelog` |
 | A stopped run: on yes at 9.0 the close runs 9.3a like any close; on no nothing is written and the release waits for the close that follows | `A stopped run releases` |
 | An interim release: §7 | `interim release` |
@@ -388,6 +411,11 @@ Each scenario runs on fixture repositories with a bare `origin` and a fake `gh` 
 | S7 | Refusals | §2's exit 5 cases; §4's exit 2 cases; §5's exit 4 cases (no tag, no unreleased entry) with nothing pushed |
 | S8 | The interim seam | §7's example and one bad entry (exit 2, entry number named, no echo) |
 | S9 | Setup | the template's `release: per-run` read by `factory-config.sh release`; `board.sh finish` on a file without the line adds it once, directly before `## Tracker` (after `## Run budget` when it adds both), and keeps an existing `release: per-item` |
+| S11 | `cut` on a branch that already holds a commit (security M1 probe: one unreviewed commit on `settle/9`, also under `per-item`) | `release refused: settle/9 holds 1 commits beyond origin/main; …`, exit 4; the hook not run; no `gh pr create` or `gh pr merge` in the fake's log; nothing pushed; worktree and branch kept |
+| S12 | A hook whose `cut` makes two commits | `release refused: the release hook made 2 commits; one release commit is allowed -- worktree kept: …`, exit 4; nothing pushed |
+| S13 | Nothing to release while a remote `settle/9` exists (security M2 probe: the remote holds a commit, a fresh local `settle/9` from `origin/main`, no hook) | `done release 9 -- nothing to release`, exit 0; the worktree and the local branch gone; the remote `settle/9` still holds its commit |
+| S14 | Recovery: `cut` with `gh pr merge` failing (exit 5), then the same `cut` again on the same worktree | first exit 5, worktree and branch kept; the second run is refused by step 2 (exit 4), the hook is not run a second time; key phrase `fresh settle worktree` in `references/release.md` |
+| S15 | Empty ticket list (QA F1): `cut "$W" 9 "" --approved T` | §4's worked example: `cut: no ticket left after the interim releases; nothing to cut`, `done release 9 -- nothing to release`, exit 0, the hook not run; key phrase `every ticket went out in an interim release` in `references/release.md` |
 | S10 | The protocol (§11) | the *Shell* section equals its fence fixture (§11.1's line in it); `protocol.md` holds `The one exception to never the map is the integrator's role task for a release of the run`; the template's `T-link` bullet holds `the run ticket for the integrator's release task` |
 
 The text rules (§6.2, §8, §9, §10, §11) are tested with one key phrase per rule, as the research on #343 recommends; exact pins only for the grammars a script reads (§2, §3's lines, §4's lines, §5's heading and lines, §7's entry).

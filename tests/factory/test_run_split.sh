@@ -9,7 +9,7 @@ OLD="$FX/run-skill-3.0.0.md"      # plugins/factory/skills/run/SKILL.md of origi
 ALLOW="$T/allowed-all.txt"        # old lines that may be missing from router and references (a line a pointer replaced, or slice 4 changed); verbatim, one per line
 cat "$FX/allowed-missing.txt" "$FX/slice309-replaced.txt" >"$ALLOW"   # #309/#310: the three run-skill lines slice309-added.txt replaces, line for line
 ADDOK="$T/added-all.txt"          # lines slice 4 (factory 3.2.0), #230 (3.3.0), #231 (3.4.0), slices 6, 7 and #286 (3.10.0) added to the router and the moved references: the only additions besides pointers, stubs and headers
-cat "$FX/slice4-added.txt" "$FX/slice230-added.txt" "$FX/slice231-added.txt" "$FX/bundle-a-added.txt" "$FX/slice6-added.txt" "$FX/slice7-added.txt" "$FX/slice286-added.txt" "$FX/slice309-added.txt" >"$ADDOK"
+cat "$FX/slice4-added.txt" "$FX/slice230-added.txt" "$FX/slice231-added.txt" "$FX/bundle-a-added.txt" "$FX/slice6-added.txt" "$FX/slice7-added.txt" "$FX/slice286-added.txt" "$FX/slice309-added.txt" "$FX/slice326-added.txt" >"$ADDOK"
 ROUTER="$RUN_ROUTER"
 refs="$(run_refs)"
 nrefs="$(printf '%s\n' "$refs" | grep -c .)"
@@ -21,7 +21,7 @@ bytes() { wc -c <"$1" | tr -d ' '; }
 # ---- A. no rule lost; nothing added except pointer lines, stub headings and the three header lines of a reference
 ck a0-fixture-is-the-old-skill 115665 "$(bytes "$OLD")"
 ck a0-references-exist yes "$([ "$nrefs" -ge 5 ] && echo yes || echo no)"
-ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 54 ] && echo yes || echo no)"  # #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
+ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 55 ] && echo yes || echo no)"  # #326 adds 1 (run-parallel's CI dependency paragraph; its reworded check line moved from bundle-a-added.txt to slice326-added.txt); #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
 # shellcheck disable=SC2086
 rep="$(awk -v allow="$ALLOW" -v addok="$ADDOK" -v nref="$narefs" '
   BEGIN { while ((getline l < allow) > 0) if (l != "") { ok[l]++; nallow++ }

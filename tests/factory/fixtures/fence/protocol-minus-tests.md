@@ -12,6 +12,7 @@ The lead briefs you and you report to the lead. Your brief names one of three pl
 
 Coordination runs through role tasks (below) and the files in that folder.
 Commit only paths you own. Start each commit message with `#<id>`, then `<role>: <what>`. Commit your own paths yourself; the lead does not commit for you.
+When another role may work in the same worktree, commit with an explicit path list, staged and committed in one step (`git add -- <your paths> && git commit -m "<message>" -- <your paths>`), never a plain `git commit` of whatever is staged: a worktree has one index, so a plain commit also takes the files another role staged.
 Commit at every **checkpoint**, not only at the end: a contract written, a test green, a section of a review done. Work cut off mid-way then loses at most the step in hand.
 
 A brief may name tracker issues as inputs by number. Read them yourself (`gh issue view <n>`).
@@ -104,6 +105,7 @@ Compare the brief against your role's **Inputs needed**. When one is absent, wri
 For every role that starts processes (all but architect and product-owner):
 
 - Stop only processes you started. Keep track of each one you start, and stop it by the end of your work at the latest. A process you did not start is never yours to stop or kill.
+- Before you start a long-running process (a local stack, a dev server), check that you may run the command that stops it, which the brief names. When you may not, do not start the process, and say so in your result.
 - Let the OS pick a port (port 0), or probe for a free one. Never free a port by stopping its owner.
 - When a fixed port you need is taken, write a result with `Status: blocked`, naming the port and the process that holds it under `Missing`. The lead asks the person.
 

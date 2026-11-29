@@ -1,6 +1,6 @@
 # Run skill: the role path, the test depth, the verdict and the proof
 
-Read this when you size a slice (the role path and the test depth), when you brief QA or read its verdict, when you run the merge gate, when you skip a role, and before a decision card or an acceptance demo of a slice with a visual result. It is part of the run skill; the router names the moments. Here `${CLAUDE_PLUGIN_ROOT}` is not substituted (only the router is): read it as the path on the `Plugin root:` line of `skills/run/SKILL.md`, and write that path in every shell command.
+Read this when you size a slice (the role path and the test depth), when you brief QA or read its verdict, when a brief names a test command, when a brief starts a long-running process, when an item branch conflicts with `main`, when you run the merge gate, when you skip a role, and before a decision card or an acceptance demo of a slice with a visual result. It is part of the run skill; the router names the moments. Here `${CLAUDE_PLUGIN_ROOT}` is not substituted (only the router is): read it as the path on the `Plugin root:` line of `skills/run/SKILL.md`, and write that path in every shell command.
 
 ## Role path and test depth
 
@@ -63,9 +63,11 @@ When the sizing says `ui self-review: yes`, before a decision card that shows a 
 4. Clear faults (`blocker`, `major`) go back to the developer as rework first, and the capture and the critique are redone. `minor` findings go on the card or demo as they are.
 5. The decision card or the demo carries the screenshots, the critique and what was not checked.
 
-## The QA brief carries the CI steps
+## Briefs take test commands from the CI steps
 
-Before you brief QA, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ci-steps.sh"` in the item worktree: it reads the workflow the project's `ci:` line names and prints the `run:` steps of the jobs a pull request runs (or `none`). Paste the output into QA's `Inputs` as it is. QA runs each step that needs no secret and no network, reports each result or the reason it was skipped, and a hand back without them is incomplete (`agents/qa-engineer.md`, *Done*). Read QA's verdict for those results before you accept `done`.
+Before you brief QA, and before any brief that names a test command, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ci-steps.sh"` in the item worktree: it reads the workflow the project's `ci:` line names and prints the `run:` steps of the jobs a pull request runs, each with its working directory when the workflow gives it one (`[working-directory: <dir>] <command>`), or `none`. Paste the output into QA's `Inputs` as it is. QA runs each step that needs no secret and no network, reports each result or the reason it was skipped, and a hand back without them is incomplete (`agents/qa-engineer.md`, *Done*). Read QA's verdict for those results before you accept `done`.
+
+A brief that names a test command takes the command and its working directory from that output, never from memory or another file; a step printed without a working directory runs from the repository root. When the output is `none`, the brief says so beside the test command it names.
 
 ## Summary limit
 
@@ -74,3 +76,9 @@ The Summary field of a result, bullets included, is at most 10 lines; detail goe
 ## Fresh or resumed
 
 The first task of a role in a new slice gets a fresh agent, never one that worked on an earlier slice. Resume an agent only for a rework in the same slice, and only below 200,000 tokens of peak context (provisional). Read the peak before resuming: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/token-spend.sh" <the agent's transcript>`, the `peak` figure (the largest single-message context). At or above the number, or when the figure cannot be read (a non-zero exit of the script), the agent counts as over the limit: spawn a fresh agent, and the brief, the feedback and the committed result carry the task on. The rule is for a rework task. A resume of the same task after an interruption (`run-interruptions.md`) or an andon (`run-andon.md`) is not a rework and is exempt: the agent keeps its task. So there is one live agent per role in each slice, and a fresh agent replaces an over-limit one; this is what the run skill's sentence "one agent per role" means. Find the transcript of an agent as `hansei.md` does for the token measure. Project knowledge lives in the repository and the role files, not in the agent's context. After the next two runs, read the peak per role task and move the number.
+
+## Brief rules
+
+**A long-running process in a brief.** A brief that asks a role to start a long-running process (a local stack, a dev server) names the command that stops it.
+
+**A conflict with main.** An item branch that conflicts with `main` during the item is rebased onto `origin/main`, never merged with it, by the owner of the conflicting file, so the merge train's rebase replays cleanly. Brief that role for it while no other role of the item is running (one worktree, one index). An owner whose shell runs no rebase (architect, product-owner: protocol *Shell*) resolves and stages its file while you run `git rebase origin/main` and `git rebase --continue`. Then scan each file the rebase resolved (`post-text.sh scan`) and push the branch with `git push --force-with-lease`: a plain push is refused after a rebase.

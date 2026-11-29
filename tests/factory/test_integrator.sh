@@ -71,6 +71,38 @@ ck dep-done-starts "start 33 -- no overlap with a slice in flight or an earlier 
 ck dep-unknown-pauses "pause 34 -- waits for 99 (dependency not on the board)" "$(printf '%s\n' "$out" | grep '^pause 34 ')"
 ck no-advise-when-order-kept "0" "$(printf '%s\n' "$out" | grep -c '^advise:')"
 
+# #320 (contracts/326-standard.md section 7.2): the merge block (the lines before `order:`) follows depends_on; the five worked examples, exactly
+mblock() { plan "$1" | awk '/^order:/{exit} 1'; }
+mb() { # mb <file> <slice json lines...>: a snapshot with these slices
+  local f="$T/$1"; shift; { printf '{"now":"%s","slices":[\n' "$NOW"; local s sep=""; for s in "$@"; do printf '%s %s\n' "$sep" "$s"; sep=","; done; printf ']}\n'; } >"$f"; }
+mb m1.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["71"],"contracts":["'"$T"'/c-a.md"]}' \
+           '{"id":"71","status":"Waiting on you","pr":"711","merge_ready":true,"contracts":["'"$T"'/c-c.md"]}'
+ck merge-order-dependency-first "merge 71 -- PR 711 approved; merges before any start
+merge 70 -- PR 701 approved; merges before any start" "$(mblock "$T/m1.json")"
+mb m2.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["72"],"contracts":["'"$T"'/c-a.md"]}' \
+           '{"id":"72","status":"Running","contracts":["'"$T"'/c-c.md"]}' \
+           '{"id":"74","status":"Ready","contracts":["'"$T"'/c-b.md"]}'
+ck merge-paused-dependency-not-done "pause 70 -- waits for 72 (dependency not done)" "$(mblock "$T/m2.json")"
+ck merge-paused-still-holds-paths "pause 74 -- overlaps 70 on x/y.md x/" "$(plan "$T/m2.json" | grep '^pause 74 ')"
+ck merge-paused-in-flight-by-status "measure in-flight 2" "$(plan "$T/m2.json" | grep '^measure in-flight')"
+mb m3.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["73"],"contracts":["'"$T"'/c-a.md"]}' \
+           '{"id":"73","status":"Done"}'
+ck merge-dependency-done-merges "merge 70 -- PR 701 approved; merges before any start" "$(mblock "$T/m3.json")"
+mb m4.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["99"],"contracts":["'"$T"'/c-a.md"]}'
+ck merge-dependency-not-on-board "pause 70 -- waits for 99 (dependency not on the board)" "$(mblock "$T/m4.json")"
+mb m5.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["71"],"contracts":["'"$T"'/c-a.md"]}' \
+           '{"id":"71","status":"Waiting on you","pr":"711","merge_ready":true,"depends_on":["72"],"contracts":["'"$T"'/c-c.md"]}' \
+           '{"id":"72","status":"Running","contracts":["'"$T"'/c-d.md"]}'
+ck merge-chain-both-paused "pause 71 -- waits for 72 (dependency not done)
+pause 70 -- waits for 71 (dependency not done)" "$(mblock "$T/m5.json")"
+# a cycle keeps snapshot order for the rest: neither dependency is Done or merging before, so both pause
+mb m6.json '{"id":"70","status":"Waiting on you","pr":"701","merge_ready":true,"depends_on":["71"],"contracts":["'"$T"'/c-a.md"]}' \
+           '{"id":"71","status":"Waiting on you","pr":"711","merge_ready":true,"depends_on":["70"],"contracts":["'"$T"'/c-c.md"]}'
+ck merge-cycle-snapshot-order-both-paused "pause 70 -- waits for 71 (dependency not done)
+pause 71 -- waits for 70 (dependency not done)" "$(mblock "$T/m6.json")"
+# the plan is the same for the same board (now pinned by the snapshot), and a merge_ready slice without depends_on is unchanged (b3: merge-first above)
+ck merge-order-same-board-same-plan "$(plan "$T/m5.json")" "$(plan "$T/m5.json")"
+
 # no path list yet
 cat >"$T/b6.json" <<JSON
 {"now":"$NOW","slices":[{"id":"40","status":"Ready"},{"id":"41","status":"Ready","contracts":["$T/missing.md"]}]}

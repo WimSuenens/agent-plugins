@@ -5,7 +5,8 @@
 # A slice: {"id", "status" (Backlog, Ready, Running, Waiting on you, Blocked, Done), "contracts": [<contract file>, ...],
 #           "depends_on": [<id>, ...], "kind" (feature or maintenance: both rank by their place in the list), "one_way_door": true (never started), "pr", "merge_ready": true, "created", "ready_since", "closed" (UTC ISO times)}. Every field but id and status may be left out.
 # Output lines, in this order:
-#   merge <id> -- PR <pr> approved; merges before any start          (slices with merge_ready, in priority order)
+#   merge <id> -- PR <pr> approved; merges before any start          (slices with merge_ready, dependencies first, else in priority order)
+#   pause <id> -- waits for <d> (...)                                 (in place of the merge line of a merge_ready slice whose dependency is neither Done nor merging before it)
 #   order: <id> ...                                                    (the Ready slices, dependencies first, else priority order)
 #   advise: <id> before <id> -- <id> depends on <id>                   (only when a dependency changes the order)
 #   start <id> -- <reason> | pause <id> -- <reason>                    (one per Ready slice, in the order above)
@@ -46,12 +47,34 @@ holders=""   # one line per slice that holds paths: id, then its contract files,
 add_holder() { holders="${holders}$1"$'\037'"$2"$'\n'; }
 inflight=0
 
+# deps_first <id>...: the ids in the given order, each after every dependency of it that is in the list too; a cycle keeps the given order for the rest
+deps_first() {
+  local ordered="" remaining="$*" guard=0 pick id d blocked rest r
+  while [ -n "$remaining" ] && [ $guard -lt 10000 ]; do
+    guard=$((guard + 1)); pick=""
+    for id in $remaining; do
+      blocked=0
+      for d in $(field "$id" 5); do
+        case " $remaining " in *" $d "*) [ "$d" != "$id" ] && blocked=1 ;; esac
+      done
+      [ $blocked = 0 ] && { pick="$id"; break; }
+    done
+    # a dependency cycle: keep the given order for the rest
+    [ -n "$pick" ] || { set -- $remaining; pick="$1"; }
+    ordered="$ordered $pick"
+    rest=""; for r in $remaining; do [ "$r" = "$pick" ] || rest="$rest $r"; done
+    remaining="$rest"
+  done
+  echo "$ordered"
+}
+
 # merges first; they and the slices in flight hold their paths
+mready=""
 while IFS=$'\037' read -r id st pr mr dep ctr cr rs cl dr; do
   [ -n "$id" ] || continue
   case "$st" in Running | "Waiting on you" | Blocked) inflight=$((inflight + 1)) ;; esac
   if [ "$mr" = true ]; then
-    echo "merge $id -- PR ${pr:-?} approved; merges before any start"
+    mready="$mready $id"
     add_holder "$id" "$ctr"
   else
     case "$st" in Running | "Waiting on you" | Blocked) add_holder "$id" "$ctr" ;; esac
@@ -59,6 +82,23 @@ while IFS=$'\037' read -r id st pr mr dep ctr cr rs cl dr; do
 done <<EOF
 $rows
 EOF
+# a merge_ready slice merges after its dependencies; one whose dependency is neither Done nor merging before it pauses (and still holds its paths)
+merging=""
+# shellcheck disable=SC2086
+for id in $(deps_first $mready); do
+  reason=""
+  for d in $(field "$id" 5); do
+    case " $merging " in *" $d "*) continue ;; esac
+    if ! exists "$d"; then reason="waits for $d (dependency not on the board)"; break
+    elif [ "$(field "$d" 2)" != Done ]; then reason="waits for $d (dependency not done)"; break; fi
+  done
+  if [ -n "$reason" ]; then
+    echo "pause $id -- $reason"
+  else
+    pr="$(field "$id" 3)"; echo "merge $id -- PR ${pr:-?} approved; merges before any start"
+    merging="$merging $id"
+  fi
+done
 
 # the Ready slices in priority order, then dependencies first
 ready=""
@@ -67,22 +107,8 @@ while IFS=$'\037' read -r id st pr mr dep ctr cr rs cl dr; do
 done <<EOF
 $rows
 EOF
-ordered=""; remaining="$ready"; guard=0
-while [ -n "$remaining" ] && [ $guard -lt 10000 ]; do
-  guard=$((guard + 1)); pick=""
-  for id in $remaining; do
-    blocked=0
-    for d in $(field "$id" 5); do
-      case " $remaining " in *" $d "*) [ "$d" != "$id" ] && blocked=1 ;; esac
-    done
-    [ $blocked = 0 ] && { pick="$id"; break; }
-  done
-  # a dependency cycle: keep the priority order for the rest
-  [ -n "$pick" ] || { set -- $remaining; pick="$1"; }
-  ordered="$ordered $pick"
-  rest=""; for r in $remaining; do [ "$r" = "$pick" ] || rest="$rest $r"; done
-  remaining="$rest"
-done
+# shellcheck disable=SC2086
+ordered="$(deps_first $ready)"
 echo "order:$ordered"
 
 # advise: a Ready slice whose dependency comes after it in the priority order (the order the plan prints differs)

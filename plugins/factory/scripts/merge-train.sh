@@ -20,10 +20,19 @@
 # Exit: 0 ok; 2 usage or not a git repository; 3 a rebase clash the hook did not resolve (rebase aborted, worktree kept);
 #       4 a release-hook problem (reported, nothing merged); 5 the merge failed (worktree and branch kept);
 #       6 merged, but the hook's `tag` or the clean-up did not finish (the lead reports it).
+# A failed step prints the output of the call that failed on stderr, after the line `merge-train: output of <call>:`.
 # See contracts/113-merge-train.md in the repo that hosts the factory.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 hook="$here/release-hook.sh"
+
+# show <call> <output>: the output of a failed call, on stderr, after its header line
+# (the home directory is written as ~, so no home path reaches a result)
+show() {
+  local out="$2" t="~"
+  [ -z "${HOME:-}" ] || [ "$HOME" = / ] || out="${out//"$HOME"/$t}"
+  echo "merge-train: output of $1:" >&2; [ -z "$out" ] || printf '%s\n' "$out" >&2
+}
 
 usage() { echo "usage: merge-train.sh rebase <worktree> | adr|release <worktree> <id> | merge|run <worktree> <id> --approved <time>" >&2; exit 2; }
 
@@ -47,15 +56,16 @@ if [ "$cmd" != rebase ] && [ "$branch" != "item/$id" ]; then echo "merge-train: 
 
 do_rebase() {
   git -C "$w" fetch -q origin main || { echo "rebase: cannot fetch origin main" >&2; exit 3; }
-  if git -C "$w" rebase "$base" >/dev/null 2>&1; then echo "rebase ok: $branch on $base"; return 0; fi
+  if rout="$(git -C "$w" rebase "$base" 2>&1)"; then echo "rebase ok: $branch on $base"; return 0; fi
+  rcall="git rebase $base"
   n=0
   if [ ! -d "$(git -C "$w" rev-parse --git-path rebase-merge)" ] && [ ! -d "$(git -C "$w" rev-parse --git-path rebase-apply)" ]; then
     echo "rebase failed (not a clash): $(git -C "$w" rebase "$base" 2>&1 | tr '\n' ' ') -- worktree kept: $w"
-    exit 3
+    show "$rcall" "$rout"; exit 3
   fi
   while [ -d "$(git -C "$w" rev-parse --git-path rebase-merge)" ] || [ -d "$(git -C "$w" rev-parse --git-path rebase-apply)" ]; do
     n=$((n + 1))
-    [ "$n" -le 100 ] || { git -C "$w" rebase --abort >/dev/null 2>&1; echo "conflict: the rebase did not finish after 100 steps" >&2; exit 3; }
+    [ "$n" -le 100 ] || { git -C "$w" rebase --abort >/dev/null 2>&1; echo "conflict: the rebase did not finish after 100 steps" >&2; show "$rcall" "$rout"; exit 3; }
     files="$(cd "$w" && git -c core.quotePath=false diff --no-renames --name-only --diff-filter=U)"
     other=""
     while IFS= read -r f; do
@@ -67,11 +77,14 @@ EOF
     if [ -n "$other" ]; then
       git -C "$w" rebase --abort >/dev/null 2>&1
       echo "conflict in:$other -- rebase aborted, worktree kept: $w"
-      exit 3
+      show "$rcall" "$rout"; exit 3
     fi
-    if ! GIT_EDITOR=true git -C "$w" -c commit.cleanup=whitespace rebase --continue >/dev/null 2>&1; then
+    if ! rout="$(GIT_EDITOR=true git -C "$w" -c commit.cleanup=whitespace rebase --continue 2>&1)"; then
+      rcall="git rebase --continue"
       # a resolution that leaves the commit empty is skipped
-      if [ -z "$(cd "$w" && git -c core.quotePath=false diff --no-renames --name-only --diff-filter=U)" ]; then GIT_EDITOR=true git -C "$w" rebase --skip >/dev/null 2>&1 || true; fi
+      if [ -z "$(cd "$w" && git -c core.quotePath=false diff --no-renames --name-only --diff-filter=U)" ]; then
+        rcall="git rebase --skip"; rout="$(GIT_EDITOR=true git -C "$w" rebase --skip 2>&1)" || true
+      fi
     fi
   done
   echo "rebase ok: $branch on $base"
@@ -116,18 +129,22 @@ do_merge() {
   main="$(git -C "$w" worktree list --porcelain | awk '/^worktree /{print substr($0,10); exit}')"
   cd "$main" || exit 2
   if ! perr="$(git -C "$w" push -q --force-with-lease origin "$branch" 2>&1)"; then
-    echo "merge failed: cannot push $branch: $(printf '%s' "$perr" | tr '\n' ' ') -- worktree kept: $w"; exit 5
+    echo "merge failed: cannot push $branch: $(printf '%s' "$perr" | tr '\n' ' ') -- worktree kept: $w"
+    show "git push --force-with-lease origin $branch" "$perr"; exit 5
   fi
-  if ! gh pr merge "$branch" --merge >/dev/null 2>&1; then
-    echo "merge failed: gh pr merge $branch was refused -- worktree and branch kept: $w"; exit 5
+  if ! mout="$(gh pr merge "$branch" --merge 2>&1)"; then
+    echo "merge failed: gh pr merge $branch was refused -- worktree and branch kept: $w"
+    show "gh pr merge $branch --merge" "$mout"; exit 5
   fi
   echo "merged $id: PR of $branch (approved $approved)"
   fail=0
   bash "$hook" tag "$w" "$id" "$base" "$branch" || fail=1
   clean=1
   git -C "$main" worktree remove "$w" || clean=0
-  git -C "$main" branch -D "$branch" >/dev/null 2>&1 || clean=0
-  if [ -n "$(git -C "$main" ls-remote --heads origin "$branch")" ]; then git -C "$main" push -q origin --delete "$branch" 2>/dev/null || clean=0; fi
+  bout="$(git -C "$main" branch -D "$branch" 2>&1)" || { clean=0; show "git branch -D $branch" "$bout"; }
+  if [ -n "$(git -C "$main" ls-remote --heads origin "$branch")" ]; then
+    dout="$(git -C "$main" push -q origin --delete "$branch" 2>&1)" || { clean=0; show "git push origin --delete $branch" "$dout"; }
+  fi
   if [ "$clean" = 1 ]; then echo "cleaned $id: worktree and branch $branch removed"
   else echo "clean-up of $id did not finish: worktree $w or branch $branch is left; the lead reports it"; fail=1; fi
   echo "done $id -- the lead sets the card Done"

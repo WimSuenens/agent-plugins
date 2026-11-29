@@ -623,7 +623,7 @@ view() {
     echo "== agent <agent id>"
     jq -r --arg s "<Start (UTC) of the sampled row>" --arg e "<End (UTC) of the sampled row>" 'def blocks: (.message.content | if type == "array" then .[] else empty end);
            select(.type == "assistant" or .type == "user") | select((.timestamp // "") >= $s and (.timestamp // "") <= $e) | blocks
-           | if .type == "tool_use" then "CALL " + .name + " " + ((.input | tojson) | .[0:300])
+           | if .type == "tool_use" then "CALL " + .name + " " + (if .name == "Bash" then (.input | tojson) else ((.input | tojson) | .[0:300]) end)
              elif .type == "tool_result" then "RESULT " + ((.content | if type == "array" then (map(.text? // "") | join("")) else tostring end) | split("\n")[0] | .[0:200])
              else empty end' "$t" || return 1
     jq -rs --arg s "<Start (UTC) of the sampled row>" --arg e "<End (UTC) of the sampled row>" '[ .[] | select(.type == "assistant") | select((.timestamp // "") >= $s and (.timestamp // "") <= $e) | .message.content | if type == "array" then .[] else empty end | select(.type == "text") | .text ] | last // "" | "FINAL " + .[0:1500]' "$t" || return 1
@@ -637,7 +637,7 @@ head -c <budget> "$v" > "$p"; wc -c < "$p"; cat "$p"; echo
 
 
 
-The view keeps each tool call (name and the first 300 characters of its input), each result (its first line, 200 characters) and the final reply (1,500 characters, as a claim).
+The view keeps each tool call (its name, the whole input of a shell call (`Bash`), and the first 300 characters of the input of any other call), each result (its first line, 200 characters) and the final reply (1,500 characters, as a claim).
 
 The commits fallback has the same shape: `git -C <worktree> log --no-merges --format='%H %aI %s' item/<id>`, filtered to the role's subject prefix and to the author times of the window. Read the author time, not the committer time: a rebase rewrites the committer time of every commit it replays, and the author time stays. Then, for each sha, `git -C <worktree> show --unified=0 --format='commit %h %s' <sha>` kept to the lines that start `commit `, `diff --git `, `+` or `-`; then the result file through
 

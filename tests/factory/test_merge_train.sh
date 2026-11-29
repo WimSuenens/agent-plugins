@@ -99,8 +99,14 @@ git -C "$M" worktree remove --force "$W4"; git -C "$M" branch -D item/4 >/dev/nu
 W5="$(slice 5 five)"
 echo "branch side" >"$W5/README.md"; git -C "$W5" add -A; git -C "$W5" commit -qm "#5 readme"
 ( cd "$M" && git pull -q && echo "main side" >README.md && git commit -qam "main readme" && git push -q origin main )
-out="$(bash "$MT" run "$W5" 5 --approved now 2>&1)"; rc=$?
+out="$(bash "$MT" run "$W5" 5 --approved now 2>"$T/w5.err")"; rc=$?
 ck conflict-exit-3 3 "$rc"
+# #323 (contracts/326-standard.md section 8.2): the failed call's output on stderr, after its header line; stdout and the exit as before
+ck conflict-stdout-line-unchanged "conflict in: README.md -- rebase aborted, worktree kept: $W5" "$(printf '%s\n' "$out" | grep '^conflict in:')"
+ck conflict-stderr-header "merge-train: output of git rebase origin/main:" "$(grep -m1 '^merge-train: output of ' "$T/w5.err")"
+ck conflict-stderr-has-git-conflict-line 1 "$(grep -c '^CONFLICT (content): Merge conflict in README.md$' "$T/w5.err")"
+ck conflict-stderr-conflict-after-header yes "$(awk '/^merge-train: output of git rebase origin\/main:$/{h=NR} /^CONFLICT \(content\)/{c=NR} END{print (h && c > h) ? "yes" : "no"}' "$T/w5.err")"
+ck conflict-stdout-has-no-git-output 0 "$(printf '%s\n' "$out" | grep -c '^CONFLICT\|^merge-train: output of')"
 ck conflict-names-file "yes" "$(printf '%s\n' "$out" | grep -q '^conflict in: README.md' && echo yes || echo no)"
 ck conflict-worktree-kept "yes" "$([ -e "$W5" ] && echo yes || echo no)"
 ck conflict-rebase-aborted "no" "$([ -d "$(git -C "$W5" rev-parse --git-path rebase-merge)" ] && echo yes || echo no)"
@@ -109,8 +115,11 @@ git -C "$M" worktree remove --force "$W5"; git -C "$M" branch -D item/5 >/dev/nu
 # --- a failed merge keeps the worktree and reports it
 ( cd "$M" && git pull -q )
 W6="$(slice 6 six)"
-out="$(FAKE_GH_FAIL=1 bash "$MT" run "$W6" 6 --approved now 2>&1)"; rc=$?
+out="$(FAKE_GH_FAIL=1 bash "$MT" run "$W6" 6 --approved now 2>"$T/w6.err")"; rc=$?
 ck failed-merge-exit-5 5 "$rc"
+# #323: the refused gh call's output on stderr, after its header line
+ck failed-merge-stderr-header-and-output "merge-train: output of gh pr merge item/6 --merge:
+refused" "$(grep -A1 '^merge-train: output of ' "$T/w6.err")"
 ck failed-merge-reported "yes" "$(printf '%s\n' "$out" | grep -q '^merge failed:' && echo yes || echo no)"
 ck failed-merge-worktree-kept "yes" "$([ -e "$W6" ] && echo yes || echo no)"
 ck failed-merge-branch-kept "item/6" "$(git -C "$M" branch --list item/6 | tr -d ' *+')"
@@ -128,6 +137,47 @@ ck nohook-no-release-words "0" "$(printf '%s\n' "$out" | grep -ciE 'bump|changel
 ck nohook-no-new-tag "$tags_before" "$(git -C "$ORIGIN" tag -l | wc -l | tr -d ' ')"
 ck nohook-version-as-the-branch-had-it "9.9.9" "$(git -C "$ORIGIN" show main:plugins/factory/.claude-plugin/plugin.json | jq -r .version)"
 ck nohook-worktree-removed "no" "$([ -e "$W7" ] && echo yes || echo no)"
+
+# #323: a successful run prints what it printed before: stdout line for line, stderr empty (the stamped fields, the worktree path and the
+# approval time, are pinned by --approved and left out by comparing chosen lines)
+W8="$(NOCL=1 slice 8 eight)"
+out="$(bash "$MT" run "$W8" 8 --approved 2026-11-29T12:00Z 2>"$T/w8.err")"; rc=$?
+ck success-exit-0 0 "$rc"
+ck success-stderr-empty "" "$(cat "$T/w8.err")"
+ck success-stdout-lines "rebase ok: item/8 on origin/main
+adr 0002 -> 0005 docs/adr/0005-s8.md
+merged 8: PR of item/8 (approved 2026-11-29T12:00Z)
+cleaned 8: worktree and branch item/8 removed
+done 8 -- the lead sets the card Done" "$out"
+
+# #326 rework (lead's finding 5): a failed call's output names the home directory as `~`, never by its absolute prefix. An untracked file
+# keeps `git worktree remove` from removing the worktree, so `git branch -D` fails and git names the worktree's path; HOME is set to $T
+# for the run, so that path starts with the home prefix.
+W9="$(NOCL=1 slice 9 nine)"; echo "left by a role" >"$W9/untracked.txt"
+out="$(HOME="$T" bash "$MT" run "$W9" 9 --approved now 2>"$T/w9.err")"; rc=$?
+ck home-cleanup-exit-6 6 "$rc"
+awk '/^merge-train: output of git branch -D item\/9:$/{f=1; next} /^merge-train: output of /{f=0} f' "$T/w9.err" >"$T/w9.block"
+ck home-branch-d-output-printed yes "$(grep -q 'item/9' "$T/w9.block" && echo yes || echo no)"
+ck home-output-names-tilde yes "$(grep -qF '~/m/' "$T/w9.block" && echo yes || echo no)"
+ck home-output-no-absolute-prefix 0 "$(grep -cF "$T/" "$T/w9.block")"
+git -C "$M" worktree remove --force "$W9" 2>/dev/null; git -C "$M" branch -D item/9 >/dev/null 2>&1
+
+# #326 rework (lead's finding 4, contracts/326-standard.md section 8.2): the header names the call whose output follows. An untracked file
+# that a later branch commit would overwrite stops every --continue and every --skip with no unmerged file, so the loop reaches its
+# 100-step abort with a `git rebase --skip` as the last call; the header must name it, not a fixed `git rebase --continue`.
+O2="$T/origin2.git"; git init -q --bare -b main "$O2"; M2="$T/m2"; git clone -q "$O2" "$M2" 2>/dev/null
+( cd "$M2" && git checkout -q -b main 2>/dev/null; mkdir -p docs/agents scripts
+  printf 'release-hook: scripts/hook.sh\n' >docs/agents/factory.md
+  printf '#!/bin/bash\n[ "$1" = resolve ] && [ "$5" = X ] && { git checkout --ours -- X && git add X; exit 0; }\n[ "$1" = resolve ] && exit 1\nexit 0\n' >scripts/hook.sh
+  echo base >X; git add -A && git commit -qm init && git push -q origin main
+  git worktree add -q -b item/10 "$T/w10"
+  cd "$T/w10" && echo b1 >X && git commit -qam "#10 x" && echo keep >N && git add N && git commit -qm "#10 adds N" && git rm -q N && git commit -qm "#10 rm N" && echo untracked >N
+  cd "$M2" && echo main >X && git commit -qam "main x" && git push -q origin main )
+bash "$MT" rebase "$T/w10" >"$T/w10.out" 2>"$T/w10.err"; rc=$?
+ck skip-abort-exit-3 3 "$rc"
+ck skip-abort-100-steps 1 "$(grep -c '^conflict: the rebase did not finish after 100 steps$' "$T/w10.err")"
+ck skip-abort-header-names-the-last-call "merge-train: output of git rebase --skip:" "$(grep -m1 '^merge-train: output of ' "$T/w10.err")"
+ck skip-abort-branch-kept "#10 rm N" "$(git -C "$T/w10" log -1 --format=%s)"
 
 # --- standard-text seam: who owns the steps
 has agent-runs-train "$AG" 'scripts/merge-train.sh'

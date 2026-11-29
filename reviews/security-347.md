@@ -1,6 +1,6 @@
 # Security review: #347 (PR #358)
 
-Verdict: pass. No critical or high finding. Two medium findings in `merge-train.sh cut` (recommended fixes below; they do not block the merge under the role's authority), one low.
+Verdict: pass. No critical or high finding. Two medium findings in `merge-train.sh cut`, both closed in rework (see *Re-review*). One low finding stands by design.
 
 ## Scope
 Every file changed against origin/main (44 paths): the six changed scripts (`plugins/factory/scripts/{board,factory-config,merge-train,release-hook,run-state}.sh`, `scripts/release.sh`), the texts (protocol, integrator agent, `references/release.md`, run-close-run 3a, setup template, setup skill, T-link, ADR 0027, CONTEXT.md, contracts 347-*), `plugin.json`, the test and fixture changes, the role files and `work/347/`.
@@ -28,5 +28,25 @@ Every file changed against origin/main (44 paths): the six changed scripts (`plu
    Fix: on this path, remove only the worktree and the local branch. Delete the remote branch only when the cut pushed it.
 3. `scripts/release.sh` do_cut: `what` (check-bump's classification text, which can carry a `Release: major (<reason>)` reason from changelog content) goes into CHANGELOG.md and the `cut:` line that reaches the tracker. Severity: low. It is passed safely through ENVIRON, and the lead scans before posting. Fix: none required. Optionally strip control characters from `what`.
 
-## Verdict
-pass (no critical or high finding). Findings 1 and 2 are recommended for a rework before the release is first used. Re-verify after any fix with the two probes above.
+## Verdict (round 1)
+pass (no critical or high finding). Findings 1 and 2 were recommended for a rework before the release is first used.
+
+## Re-review (after rework 8da2868, e7321a3 and the docs commits 30ef93c, 58d5e7c)
+- Finding 1 closed. After the rebase and before the hook, `do_cut` refuses with exit 4 when `origin/main..HEAD` is not empty. After the hook, it refuses more than one commit (exit 4), so nothing is pushed and the worktree is kept.
+  - Probe 1 re-run (`release: per-item`, one unreviewed commit on `settle/9`): `release refused: settle/9 holds 1 commits beyond origin/main`, exit 4. The stubbed `gh` was never called, and the remote is unchanged.
+  - New probe, a fixture hook that makes two commits on `cut`: `release refused: the release hook made 2 commits`, exit 4. No push, no `gh` call.
+- Finding 2 closed. The nothing-to-release path removes only the worktree and the local branch, and never calls `ls-remote` or `push --delete`.
+  - Probe 2 re-run (a remote `settle/9` holding unmerged work, no hook): `done release 9 -- nothing to release`, exit 0, and the remote `settle/9` is still there.
+  - Same result with the empty ticket list.
+  - The remote branch is deleted only on the path where the cut pushed it (after a successful merge).
+- Empty ticket list: the grammar allows only the empty string, or digits separated by commas on one line. Probes `1\n2`, `1,`, `,1`, `1;id`, `-1` and `1 2` are all refused with exit 2. When the list is empty, the hook is not run.
+- Recovery after exit 5 (`references/release.md` step 7, contract section 4): there is no automatic resume, and a re-run on the same worktree is refused by the empty-branch check.
+  - The remote branch is deleted by hand only when the cut's own push succeeded. After a failed push, a remote `settle/<run>` is left alone and named to the person.
+  - The person is asked the release question again, so an earlier yes is never reused. This is sound.
+- Docs commits (`docs/agents/factory.md`, `docs/agents/issue-tracker.md`, CHANGELOG.md, README.md, `docs/factory/reference.md`, `docs/factory/release-runbook.md`): they hold no secret, no home path and no `work/` citation, and they make no claim that weakens an approval.
+  - `reviews/qa-347.md` names the branch `item/347`. This is info only: a branch name is barred only in decision cards and needs-you comments.
+- Hygiene: `git log -S"$HOME/"` over `work/` is empty, and so is `git grep "$HOME/" HEAD`. Every `work/347` file name is in its form. The changed-paths check prints no `off-list:` line. No manifest changed, so there is no dependency audit to run.
+- `tests/factory/test_release_mode_347.sh`: 248 passed, 0 failed.
+
+## Final verdict: pass
+No open critical, high or medium finding. Findings 1 and 2 are closed; finding 3 (low) stands by design.

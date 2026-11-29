@@ -554,7 +554,8 @@ ck t12-the-index-rule-only-in-section-6 0 "$(grep -rlF '<id> mod n' "$PLUGIN" | 
 ck t12-the-cap-command-only-in-section-6 0 "$(grep -rl 'head -c 30000' "$PLUGIN" | grep -vc 'references/hansei.md')"
 ck t12-the-rule-is-in-section-6-not-elsewhere-in-hansei 0 "$(grep -nF '<id> mod n' "$HA" | cut -d: -f1 | awk -v s="$(grep -n '^## 6\. The gemba walk' "$HA" | cut -d: -f1)" '$1<s' | wc -l | tr -d ' ')"
 ck t12-skill-8-3a-has-no-rule-steps 0 "$(grep -E '^3a\. ' "$SK" | grep -cE 'mod n|head -c|eligible|index')"
-ck t12-no-second-numbered-walk-in-skill 1 "$(grep -cE '^3a\. ' "$SK")"
+# only the 3a. lines that name the gemba walk count (#347: the run close's release line is a second 3a. line)
+ck t12-no-second-numbered-walk-in-skill 1 "$(grep -E '^3a\. ' "$SK" | grep -c 'gemba walk')"
 
 # ---------- T13 (AC-10): release and hygiene ----------
 PV="$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")"

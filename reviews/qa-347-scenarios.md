@@ -1,10 +1,10 @@
 # QA proof — 347: release mode scenarios
 
-Build verified: commit a8a8ef2 on `item/347` (the developer's build 95d90a4 and earlier, plus QA's narrowed `test_gemba.sh` t12), in a clean detached checkout of that commit. No real release was cut; every release below is on a fixture repository with a bare `origin` and a fake `gh`.
+Build verified: commit 0b6f05b on `item/347` (the developer's rework 8da2868, the docs-writer's 30ef93c and 58d5e7c, QA's tests 257d0fb), in a clean detached checkout of that commit. First round: a8a8ef2. No real release was cut; every release below is on a fixture repository with a bare `origin` and a fake `gh`.
 
 ## P1 — run-log: the fixture scenarios (`bash tests/factory/test_release_mode_347.sh`)
 
-Result in the whole-suite run: 207 passed, 3 red (S10 two checks, S11 one check: the docs-writer's files, see the verdict).
+Result in the whole-suite run: 248 passed, 0 red (`bash tests/run.sh` prints ALL PASSED).
 
 | Scenario | Checks green | What the run showed |
 |---|---|---|
@@ -17,7 +17,12 @@ Result in the whole-suite run: 207 passed, 3 red (S10 two checks, S11 one check:
 | S7 refusals | 34 of 34 | exit 5 (setting), exit 2 (cut arguments), exit 4 (no tag, no unreleased entry), nothing pushed |
 | S8 interim seam | 19 of 19 | §7's example read back by `run-state.sh interim-releases`; a bad entry exits 2, names the entry, echoes nothing |
 | S9 setup | 16 of 16 | the template's `release: per-run` read by `factory-config.sh release`; `board.sh finish` adds `## Release mode` once, before `## Tracker` and after `## Run budget`, keeps `release: per-item` |
-| S10, S11 protocol and template | 4 of 7 | plugin side green (the *Shell* fence fixture, the *Messages* sentence, the template's `T-link`); the 3 red read this repository's `docs/agents/factory.md` and `docs/agents/issue-tracker.md` |
+| S10 protocol, template and this repository | all green | the *Shell* fence fixture, the *Messages* sentence, the template's `T-link`; this repository's `release: per-run` section and unreleased-entry form, the tracker doc's `T-link` sentence |
+| S11 held commit (security M1), per-run and per-item | 12 of 12 | exit 4 with `release refused: settle/9 holds 1 commits beyond origin/main; …`; hook not run; no `gh pr` call; nothing pushed; worktree and branch kept |
+| S12 a hook that makes two commits | 5 of 5, control 3 of 3 | exit 4 with `release refused: the release hook made 2 commits; …`, nothing pushed; the control releases the hook's single commit |
+| S13 nothing to release, foreign remote `settle/9` (security M2) | 6 of 6 | exit 0, worktree and local branch gone, remote `settle/9` keeps its commit |
+| S14 recovery after a failed `gh pr merge` | 7 of 7 | exit 5, worktree kept; the re-run is refused by step 2 (exit 4), hook run once, one merge call; `release.md` says `fresh settle worktree` |
+| S15 empty ticket list | 5 of 5 | §4's exact four lines, exit 0, hook not run, worktree and local branch gone; `release.md` says `every ticket went out in an interim release` |
 
 ## P2 — scenario-transcript: the lead follows the run close text
 
@@ -30,4 +35,5 @@ Read as the lead at step 9.3a, from `references/run-close-run.md` line 23 and `r
 5. **Stopped run.** `release.md`, *A stopped run*: on yes at 9.0 the close runs 9.3a and releases what merged (fixture S4); on no the release waits for the close that follows.
 6. **Interim release.** Only under per-run, between merges, same steps; one line in the session, one `- interim releases:` entry in the Factory run section; the close's ticket list leaves out the interim tickets (`run-state.sh interim-releases`, fixture S8).
 
-Gap seen (low, non-blocking): when every ticket the run closed was already in an interim release, step 2 of *The run's release* leaves an empty ticket list. `merge-train.sh cut` then refuses (exit 2, `the tickets must be numbers separated by commas`), and *When nothing is cut at the close* has no line for this case. The lead would put the refusal to the person and not say `nothing to release`.
+7. **Every ticket went out in interim releases.** *When nothing is cut at the close*: no question, no worktree, the report says `release: every ticket went out in an interim release`; an empty list still given to the cut exits 0 with its line (fixture S15). First-round finding F1 is closed.
+8. **A failed release.** Step 7 of *The run's release*: the same worktree is never cut again; remove worktree and local branch, the remote branch only when the cut itself pushed it (a failed `gh pr create` or `gh pr merge`), ask again, start over from a fresh settle worktree (fixture S14).

@@ -24,18 +24,18 @@ cat >"$T/exp.txt" <<'EXP'
 When another role may work in the same worktree, commit with an explicit path list, staged and committed in one step (`git add -- <your paths> && git commit -m "<message>" -- <your paths>`), never a plain `git commit` of whatever is staged: a worktree has one index, so a plain commit also takes the files another role staged.
 - Before you start a long-running process (a local stack, a dev server), check that you may run the command that stops it, which the brief names. When you may not, do not start the process, and say so in your result.
 A script you save in your skills folder is checked with the repository's own lint for its file type before you hand back; when the repository has no lint for that file type, nothing more is needed. The architect and the product-owner start no process (*Shell*), so they save no script there.
-**A CI dependency between slices.** At the start gate (5.0), before you run `start-gate.sh`, ask whether this slice's CI proof needs a fix from another slice in flight. When it does, give this slice `"depends_on": ["<that slice's id>"]` in that board snapshot and in every later one until that slice is `Done`, and say so on the slice ticket: the start order and the merge train then follow it (`references/run-parallel.md`, *A CI dependency*).
+**A CI dependency.** At the start gate, ask whether this slice's CI proof needs a fix from another slice in flight; when it does, give it `depends_on` on that slice in the board snapshot: read `references/run-parallel.md` (*A CI dependency*).
 **A long-running process in a brief.** A brief that asks a role to start a long-running process (a local stack, a dev server) names the command that stops it.
-A brief that names a test command takes it, with its working directory, from the output of `scripts/ci-steps.sh`: read `references/run-roles.md` (*Briefs take test commands from the CI steps*) before you write it.
-After the architect's result is read (the path comparison), when another slice could start (the start gate), when you brief QA or security (the diff against the list), after each merge (the resurvey pause) and when an item branch conflicts with `main`: read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, a CI dependency, the ADR number, the resurvey pause, a conflict with main).
+Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new slice gets a fresh agent, and a resume has a context limit. The same file holds the brief rules (a test command, a long-running process, a conflict with `main`).
+After the architect's result is read (the path comparison), when another slice could start (the start gate), when you brief QA or security (the diff against the list) and after each merge (the resurvey pause): read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, the ADR number, the resurvey pause).
 check --own-role-files --ignore work/<id>/ --ignore reviews/qa-<id>.md --ignore reviews/qa-<id>- --ignore reviews/security-<id>.md --ignore reviews/security-<id>- --ignore docs/requirements/<id>- contracts/<id>-*.md
            | if .type == "tool_use" then "CALL " + .name + " " + (if .name == "Bash" then (.input | tojson) else ((.input | tojson) | .[0:300]) end)
 The view keeps each tool call (its name, the whole input of a shell call (`Bash`), and the first 300 characters of the input of any other call), each result (its first line, 200 characters) and the final reply (1,500 characters, as a claim).
 ## Briefs take test commands from the CI steps
 Before you brief QA, and before any brief that names a test command, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/ci-steps.sh"` in the item worktree: it reads the workflow the project's `ci:` line names and prints the `run:` steps of the jobs a pull request runs, each with its working directory when the workflow gives it one (`[working-directory: <dir>] <command>`), or `none`.
 A brief that names a test command takes the command and its working directory from that output, never from memory or another file; a step printed without a working directory runs from the repository root. When the output is `none`, the brief says so beside the test command it names.
-Read this when the architect's result is read, another slice could start, you brief QA or security, a merge has happened, or an item branch conflicts with `main`.
-**A CI dependency.** At slice start, before the gate, ask whether the slice's CI proof needs a fix from another slice in flight (a flaky test or a broken CI step that the other slice repairs). When it does, the slice gets `"depends_on": ["<that slice's id>"]` in the board snapshot of this gate and of every later event until that slice is `Done`, and you say so on the slice ticket (scanned first): the integrator then pauses the slice until that slice is done, and prints its `merge` line only after that slice's `merge` line, never before.
+Read this when the architect's result is read, another slice could start, you brief QA or security, or a merge has happened.
+**A CI dependency.** At slice start, ask whether the slice's CI proof needs a fix from another slice in flight. When it does, give it `"depends_on": ["<that slice's id>"]` in every board snapshot until that slice is `Done`, and say so on the slice ticket: the integrator then pauses it until that slice is done and merges it only after that slice.
 **A conflict with main.** An item branch that conflicts with `main` during the item is rebased onto `origin/main`, never merged with it, by the owner of the conflicting file, so the merge train's rebase replays cleanly. Brief that role for it while no other role of the item is running (one worktree, one index). An owner whose shell runs no rebase (architect, product-owner: protocol *Shell*) resolves and stages its file while you run `git rebase origin/main` and `git rebase --continue`. Then scan each file the rebase resolved (`post-text.sh scan`) and push the branch with `git push --force-with-lease`: a plain push is refused after a rebase.
 - A `merge` line comes after the `merge` line of every slice its `depends_on` names. An approved slice whose dependency is neither `Done` nor merging before it gets a `pause` line in place of its `merge` line (`waits for <id> (dependency not done)`), and still holds its paths.
 - `start` and `pause` lines: one per Ready slice, plus the `pause` of an approved slice held by a dependency (above).
@@ -44,9 +44,11 @@ check --own-role-files --ignore work/<id>/ --ignore reviews/qa-<id>.md --ignore 
 The view keeps each tool call (name and the first 300 characters of its input), each result (its first line, 200 characters) and the final reply (1,500 characters, as a claim).
 ## The QA brief carries the CI steps
 After the architect's result is read (the path comparison), when another slice could start (the start gate), when you brief QA or security (the diff against the list) and after each merge (the resurvey pause): read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, the ADR number, the resurvey pause).
+Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new slice gets a fresh agent, and a resume has a context limit.
+## Brief rules
 EXP
 E() { sed -n "${1}p" "$T/exp.txt"; }
-ck exp-file-has-26-lines 26 "$(grep -c . "$T/exp.txt")"
+ck exp-file-has-28-lines 28 "$(grep -c . "$T/exp.txt")"
 
 # nextline <file> <prefix>: the first non-blank line after the first line that starts with <prefix> (fixed string)
 nextline() { awk -v p="$2" 'f && $0 != "" { print; exit } !f && index($0, p) == 1 { f = 1 }' "$1"; }
@@ -87,21 +89,20 @@ ck a315-after-the-role-file-line "$(E 6)" "$(nextline "$T/p-rk.md" 'Each role ha
 starts a315-then-the-changed-paths-line 'The changed-paths check and the overlap check allow' "$(nextline "$T/p-rk.md" "$(E 6)")"
 once a315-once-in-protocol "$PROTO" "$(E 6)"
 
-# ============================================================ #320, #316, #319, #323: the router (section 3)
+# ============================================================ #320, #319: the router (contracts/326-standard.md section 3, after rework #329)
 _run_sect_awk "5. Start the item" "$ROUTER" >"$T/r5.md"
 ck r-step-5-found yes "$([ -s "$T/r5.md" ] && echo yes || echo no)"
 once a320-ci-dependency-question-in-step-5 "$T/r5.md" "$(E 7)"
 ck a320-after-list-item-4 "$(E 7)" "$(nextline "$T/r5.md" '4. Write `work/<id>/00-lead-state.md`')"
 starts a320-then-worktrees-at-the-old-location '**Worktrees at the old location.**' "$(nextline "$T/r5.md" "$(E 7)")"
-once a316-brief-names-stop-command-in-step-5 "$T/r5.md" "$(E 8)"
-ck a316-after-the-run-roles-paragraph "$(E 8)" "$(nextline "$T/r5.md" 'Before you create a role task, read `references/run-roles.md`')"
-once a319-test-command-pointer-in-step-5 "$T/r5.md" "$(E 9)"
-ck a319-after-the-stop-command-line "$(E 9)" "$(nextline "$T/r5.md" "$(E 8)")"
+once a319-step-5-run-roles-line-names-the-brief-rules "$T/r5.md" "$(E 9)"
+ck a319-old-run-roles-line-gone 0 "$(grep -cxF -- "$(E 27)" "$ROUTER")"
 starts a319-then-resumed-item 'On a resumed item, keep' "$(nextline "$T/r5.md" "$(E 9)")"
-ck a320-a323-parallel-slices-pointer "$(E 10)" "$(nextline "$ROUTER" '## Parallel slices')"
+ck a316-stop-command-line-not-in-the-router 0 "$(grep -cxF -- "$(E 8)" "$ROUTER")"
+ck a323-rebase-rule-not-in-the-router 0 "$(grep -cxF -- "$(E 19)" "$ROUTER")"
+ck a320-a323-parallel-slices-pointer-unchanged "$(E 10)" "$(nextline "$ROUTER" '## Parallel slices')"
 once a320-a323-pointer-once "$ROUTER" "$(E 10)"
-ck a320-a323-old-pointer-gone 0 "$(grep -cxF -- "$(E 26)" "$ROUTER")"
-for k in 7 8 9 10; do ck "r-line-$k-only-in-the-router" 0 "$(cat $(run_refs) | grep -cxF -- "$(E $k)")"; done
+for k in 7 9; do ck "r-line-$k-only-in-the-router" 0 "$(cat $(run_refs) | grep -cxF -- "$(E $k)")"; done
 
 # ============================================================ #317: the check line, three files, all equal (section 4)
 cpart() { grep -oE 'check --own-role-files [^`]*contracts/<id>-\*\.md' "$1"; }
@@ -141,7 +142,7 @@ ck a318-old-prose-gone 0 "$(grep -cxF -- "$(E 24)" "$HA")"
 # ============================================================ #319: run-roles (section 6.2; the script is in test_bundle_a_ci_steps.sh)
 line3="$(sed -n 3p "$RR")"
 has_s() { ck "$1" yes "$(_sub "$2" "$3")"; }
-has_s a319-line-3-names-a-test-command-brief "$line3" 'when you brief QA or read its verdict, when a brief names a test command,'
+has_s a319-line-3-names-a-test-command-brief "$line3" 'when you brief QA or read its verdict, when a brief names a test command, when a brief starts a long-running process, when an item branch conflicts with `main`,'
 has_s a319-line-3-keeps-not-substituted "$line3" 'is not substituted'
 has_s a319-line-3-keeps-plugin-root "$line3" 'Plugin root:'
 once a319-heading "$RR" "$(E 14)"
@@ -154,14 +155,23 @@ ck a319-every-brief-takes-it-from-the-output "$(E 16)" "$(nextline "$RR" "$para"
 starts a319-then-summary-limit '## Summary limit' "$(nextline "$RR" "$(E 16)")"
 has a319-run-roles-still-names-script "$RR" 'scripts/ci-steps.sh'
 
-# ============================================================ #320, #323: run-parallel (sections 7.1, 8.1)
-starts a320-line-3-moments "$(E 17)" "$(sed -n 3p "$RP")"
+# ============================================================ #316, #323: run-roles, Brief rules (section 6.3): the file's last section
+sect "$RR" "Brief rules" >"$T/rr-br.md"
+ck a316-a323-brief-rules-heading-once 1 "$(grep -cxF -- "$(E 28)" "$RR")"
+ck a316-a323-brief-rules-is-the-last-section "$(E 28)" "$(grep '^## ' "$RR" | tail -n1)"
+ck a316-a323-brief-rules-after-fresh-or-resumed "## Fresh or resumed" "$(grep '^## ' "$RR" | tail -n2 | head -n1)"
+ck a316-a323-brief-rules-only-in-run-roles "$RR" "$(grep -lxF -- "$(E 28)" $(run_refs) "$ROUTER")"
+ck a316-brief-names-stop-command "$(E 8)" "$(nextline "$RR" "$(E 28)")"
+ck a323-conflict-with-main-paragraph "$(E 19)" "$(nextline "$RR" "$(E 8)")"
+ck a323-conflict-is-the-last-line "$(E 19)" "$(tail -n1 "$RR")"
+ck a316-a323-file-ends-in-one-newline yes "$([ "$(tail -c1 "$RR" | od -An -c | tr -d ' ')" = '\n' ] && [ -n "$(tail -n1 "$RR")" ] && echo yes || echo no)"
+for k in 8 19; do ck "a316-a323-line-$k-only-in-run-roles" "$RR" "$(grep -lxF -- "$(E $k)" $(run_refs) "$ROUTER")"; done
+
+# ============================================================ #320: run-parallel (section 7.1; line 3 unchanged)
+ck a320-line-3-moments-unchanged yes "$(_pfx "$(sed -n 3p "$RP")" "$(E 17)")"
 has_s a320-line-3-keeps-not-substituted "$(sed -n 3p "$RP")" 'is not substituted'
 once a320-ci-dependency-paragraph "$RP" "$(E 18)"
 ck a320-after-the-gate-is-a-script "$(E 18)" "$(nextline "$RP" '**The gate is a script.**')"
-once a323-conflict-with-main-paragraph "$RP" "$(E 19)"
-ck a323-after-adr-number "$(E 19)" "$(nextline "$RP" '**ADR number.**')"
-starts a323-then-resurvey-pause '**The resurvey pause.**' "$(nextline "$RP" "$(E 19)")"
 ck a320-a323-no-reference-named-in-run-parallel 0 "$(grep -c 'references/run-' "$RP")"   # test_run_split b4 checks it too
 
 # ============================================================ #320: the integrator's text (section 7.2; the plan is in test_integrator.sh)

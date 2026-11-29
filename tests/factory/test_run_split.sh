@@ -21,7 +21,7 @@ bytes() { wc -c <"$1" | tr -d ' '; }
 # ---- A. no rule lost; nothing added except pointer lines, stub headings and the three header lines of a reference
 ck a0-fixture-is-the-old-skill 115665 "$(bytes "$OLD")"
 ck a0-references-exist yes "$([ "$nrefs" -ge 5 ] && echo yes || echo no)"
-ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 57 ] && echo yes || echo no)"  # #326 adds 3 (the router's long-running-process brief line, run-parallel's CI dependency and conflict-with-main paragraphs; its reworded check line moved from bundle-a-added.txt to slice326-added.txt); #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
+ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 55 ] && echo yes || echo no)"  # #326 adds 1 (run-parallel's CI dependency paragraph; its reworded check line moved from bundle-a-added.txt to slice326-added.txt); #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
 # shellcheck disable=SC2086
 rep="$(awk -v allow="$ALLOW" -v addok="$ADDOK" -v nref="$narefs" '
   BEGIN { while ((getline l < allow) > 0) if (l != "") { ok[l]++; nallow++ }

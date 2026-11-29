@@ -1,7 +1,7 @@
 # Lead state: #347
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhM4rLk
-- next step: 6, Build (developer #357); then breadth check, Open PR, verification (QA incl. test_gemba t12 narrowing, security, code review)
+- next step: 6, verification on PR #358 (QA #359, security #360, code review); then Documentation, proof, merge gate
 - open questions: none
 - frozen on: factory 3.13.0
 - ADR number: none (ADR already exists on main)
@@ -9,7 +9,9 @@
 
 ## Running agents
 
-- role task #357: developer a339d0b095d14a4df
+- role task #359: qa-engineer a8148e65e910edfee
+- role task #360: security-reviewer a05888119f40e4c0b
+- code review (no task): a9ddb2b69667d45dc
 
 
 

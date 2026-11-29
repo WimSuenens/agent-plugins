@@ -32,7 +32,12 @@ out="$(tr -d '\r' <"$wf" | awk '
   function trim(x) { gsub(/^[ \t]+|[ \t]+$/, "", x); return x }
   function flush() { if (inb) { st[++ns] = sjob SUBSEP bstep SUBSEP trim(buf); inb = 0; buf = "" } }
   function unq(x) { x = trim(x); if (x ~ /^".*"$/ || x ~ /^\x27.*\x27$/) x = substr(x, 2, length(x) - 2); return x }
-  function wdv(l) { return unq(substr(l, index(l, "working-directory:") + 18)) }
+  # a directory value: a quoted value up to its closing quote, else the value without a trailing ` #` comment
+  function wdv(l,  v, q, e) {
+    v = trim(substr(l, index(l, "working-directory:") + 18)); q = substr(v, 1, 1)
+    if (q == "\"" || q == "\x27") { e = index(substr(v, 2), q); if (e > 0) return substr(v, 2, e - 1) }
+    sub(/[ \t]+#.*$/, "", v); return v
+  }
   function kcol(l) { match(l, /^ *(- +)?/); return RLENGTH }
   {
     l = $0
@@ -54,14 +59,15 @@ out="$(tr -d '\r' <"$wf" | awk '
     if (sec == "defaults") { if (l ~ /^ *run:/) defrun = i; else if (defrun >= 0 && i > defrun && l ~ /^ *working-directory:/) wwd = wdv(l); next }
     if (sec != "jobs") next
     if (jobind < 0) jobind = i
-    if (i == jobind && l ~ /^ *[A-Za-z0-9_-]+:/) { job++; sjob = job; insteps = 0; indef = 0; next }
-    if (i <= jobind + 2) { insteps = 0; indef = 0 }
-    if (i == jobind + 2 && l ~ /^ *defaults:/) { indef = 1; defrun = -1; next }
-    if (i == jobind + 2 && l ~ /^ *steps:/) { insteps = 1; stepind = -1; next }
+    if (i == jobind && l ~ /^ *[A-Za-z0-9_-]+:/) { job++; sjob = job; insteps = 0; indef = 0; jk = -1; next }
+    if (jk < 0) jk = i
+    if (i <= jk && l !~ /^ *- /) { insteps = 0; indef = 0 }
+    if (i == jk && l ~ /^ *defaults:/) { indef = 1; defrun = -1; next }
+    if (i == jk && l ~ /^ *steps:/) { insteps = 1; stepind = -1; next }
     if (indef) { if (l ~ /^ *run:/) defrun = i; else if (defrun >= 0 && i > defrun && l ~ /^ *working-directory:/) jwd[job] = wdv(l); next }
     if (insteps && l ~ /^ *- / && (stepind < 0 || i == stepind)) { stepind = i; step++; skc = kcol(l) }
     if (insteps && l ~ /^ *(- +)?working-directory:/ && kcol(l) == skc) { swd[step] = wdv(l); next }
-    if (l ~ /^ *if:/ && i == jobind + 2) { if (l ~ /event_name *== *\x27push\x27/ && l !~ /pull_request/) skip[job] = 1; next }
+    if (l ~ /^ *if:/ && i == jk) { if (l ~ /event_name *== *\x27push\x27/ && l !~ /pull_request/) skip[job] = 1; next }
     if (l ~ /^ *(- +)?run:/) {
       key = index(l, "run:"); keycol = key - 1
       v = substr(l, key + 4)

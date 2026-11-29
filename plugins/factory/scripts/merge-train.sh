@@ -27,7 +27,12 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 hook="$here/release-hook.sh"
 
 # show <call> <output>: the output of a failed call, on stderr, after its header line
-show() { echo "merge-train: output of $1:" >&2; [ -z "$2" ] || printf '%s\n' "$2" >&2; }
+# (the home directory is written as ~, so no home path reaches a result)
+show() {
+  local out="$2" t="~"
+  [ -z "${HOME:-}" ] || [ "$HOME" = / ] || out="${out//"$HOME"/$t}"
+  echo "merge-train: output of $1:" >&2; [ -z "$out" ] || printf '%s\n' "$out" >&2
+}
 
 usage() { echo "usage: merge-train.sh rebase <worktree> | adr|release <worktree> <id> | merge|run <worktree> <id> --approved <time>" >&2; exit 2; }
 
@@ -60,7 +65,7 @@ do_rebase() {
   fi
   while [ -d "$(git -C "$w" rev-parse --git-path rebase-merge)" ] || [ -d "$(git -C "$w" rev-parse --git-path rebase-apply)" ]; do
     n=$((n + 1))
-    [ "$n" -le 100 ] || { git -C "$w" rebase --abort >/dev/null 2>&1; echo "conflict: the rebase did not finish after 100 steps" >&2; show "git rebase --continue" "$rout"; exit 3; }
+    [ "$n" -le 100 ] || { git -C "$w" rebase --abort >/dev/null 2>&1; echo "conflict: the rebase did not finish after 100 steps" >&2; show "$rcall" "$rout"; exit 3; }
     files="$(cd "$w" && git -c core.quotePath=false diff --no-renames --name-only --diff-filter=U)"
     other=""
     while IFS= read -r f; do
@@ -78,7 +83,7 @@ EOF
       rcall="git rebase --continue"
       # a resolution that leaves the commit empty is skipped
       if [ -z "$(cd "$w" && git -c core.quotePath=false diff --no-renames --name-only --diff-filter=U)" ]; then
-        rout="$(GIT_EDITOR=true git -C "$w" rebase --skip 2>&1)" || rcall="git rebase --skip"
+        rcall="git rebase --skip"; rout="$(GIT_EDITOR=true git -C "$w" rebase --skip 2>&1)" || true
       fi
     fi
   done

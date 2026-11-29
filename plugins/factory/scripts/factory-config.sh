@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# The lines of docs/agents/factory.md the lead reads: factory-state and run-budget.
+# The lines of docs/agents/factory.md the lead reads: factory-state, run-budget, measurement and release.
 # Usage: bash factory-config.sh state [<factory.md>]     (default docs/agents/factory.md)
 #        bash factory-config.sh budget [<factory.md>]
 #        bash factory-config.sh table [<factory.md>]
 #        bash factory-config.sh reached <spent> [<factory.md>]
 #        bash factory-config.sh measurement [<factory.md>]
 #        bash factory-config.sh analysis [--asked] [<factory.md>]
+#        bash factory-config.sh release [<factory.md>]
 # table:   prints the flow table section of factory.md (the lines under `## Flow table` up to the next `## `): the project's points table,
 #          its bands, test depth and floor. Exit 6 when the file has none (or an incomplete one).
 # state:   also requires the flow table (setup-factory-skill writes it); prints nothing on success. A leftover parallel-limit line is ignored: one note line on stderr, exit 0.
@@ -13,8 +14,10 @@
 # reached: <spent> is a whole number in the budget's unit. Exit 0 when the budget is not reached (or there is none), 1 when spent >= budget.
 # measurement: prints the measurement profile, "full" or "lite"; "full" when the line is absent. The line is "measurement: full" or "measurement: lite".
 # analysis: exit 0 when cut-offs and token spend are to be computed (full, or lite with --asked), 1 when not (lite, not asked).
+# release: prints the release mode, "per-run" or "per-item"; "per-run" when the line is absent (ADR 0027). The line is
+#          "release: per-run" or "release: per-item"; `release-hook:` is another key. Exit 5 when it is doubled or holds another value.
 # Exit: 0 ok; 2 usage or the file is missing or unreadable; 3 state: no factory-state line (a 1.x project);
-#       4 state: a factory-state line that is not line 1 or whose value is not 2; 5 budget: a bad or doubled run-budget line;
+#       4 state: a factory-state line that is not line 1 or whose value is not 2; 5 budget, measurement or release: a bad or doubled line;
 #       6 state or table: no flow table, or an incomplete one (a `## Flow table` heading, a `floor:` line and at least eight trigger rows).
 # The lines are matched at column 0 and nowhere else. The setting is read from the file and from nowhere else.
 # No slice maximum exists (ADR 0017): slices run side by side whenever their path lists do not overlap.
@@ -27,14 +30,14 @@ case "$cmd" in
     case "$spent" in '' | *[!0-9]*) echo "usage: factory-config.sh reached <whole number> [<factory.md>]" >&2; exit 2 ;; esac
     file="${3:-docs/agents/factory.md}"
     ;;
-  measurement) file="${2:-docs/agents/factory.md}" ;;
+  measurement | release) file="${2:-docs/agents/factory.md}" ;;
   analysis)
     asked=0
     if [ "${2:-}" = "--asked" ]; then asked=1; shift; fi
     case "${2:-}" in -*) echo "usage: factory-config.sh analysis [--asked] [<factory.md>]" >&2; exit 2 ;; esac
     file="${2:-docs/agents/factory.md}"
     ;;
-  *) echo "usage: factory-config.sh state|budget|table|reached|measurement|analysis [<factory.md>]" >&2; exit 2 ;;
+  *) echo "usage: factory-config.sh state|budget|table|reached|measurement|analysis|release [<factory.md>]" >&2; exit 2 ;;
 esac
 if [ ! -f "$file" ] || [ ! -r "$file" ]; then
   echo "factory.md missing: run setup-factory-skill" >&2
@@ -77,6 +80,20 @@ if [ "$cmd" = state ]; then
   fi
   echo "factory.md has \"$(printf '%s' "$found" | cut -c 1-40)\": run setup-factory-skill" >&2
   exit 4
+fi
+
+if [ "$cmd" = release ]; then
+  # the line itself is never echoed: the mode is a closed grammar
+  rcount="$(grep -c '^release:' "$file")"
+  [ "$rcount" = 0 ] && { echo per-run; exit 0; }
+  [ "$rcount" -gt 1 ] && { echo "factory.md has release more than once" >&2; exit 5; }
+  rline="$(grep '^release:' "$file" | tr -d '\r')"
+  if printf '%s\n' "$rline" | grep -Eq '^release: (per-run|per-item)[ ]*$'; then
+    printf '%s\n' "$rline" | sed -E 's/^release: (per-run|per-item).*$/\1/'
+    exit 0
+  fi
+  echo "factory.md: release must be per-run or per-item" >&2
+  exit 5
 fi
 
 if [ "$cmd" = measurement ] || [ "$cmd" = analysis ]; then

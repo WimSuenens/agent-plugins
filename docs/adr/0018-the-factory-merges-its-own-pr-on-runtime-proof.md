@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, amended by 0029
 ---
 
 # The factory merges its own PR when the gates and the runtime proof are met

@@ -1,5 +1,5 @@
 ---
-status: proposed, amended by 0017
+status: proposed, amended by 0017 and 0028
 ---
 
 # Slices run in parallel when their path lists do not overlap

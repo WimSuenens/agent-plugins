@@ -2,7 +2,7 @@
 
 ## Factory
 
-**Integrator** — the factory role that reads the board afresh at each run event and returns a **dispatch plan**: which slices start, in which order, which merges come first, and which pause, each with a reason. It keeps no state and makes no tracker write; the Lead spawns the roles the plan names. See [0112](contracts/112-integrator.md).
+**Integrator** — the factory role that reads the board afresh at each run event and returns a **dispatch plan**: how the tickets bundle into items (by overlap of the Lead's estimated path lists), which items start, in which order, which merges come first, and which pause, each with a reason. It also cuts the release at the run close. It keeps no state and makes no tracker write; the Lead spawns the roles the plan names. See [0112](contracts/112-integrator.md) and [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
 
 **Measurement profile** — the per-project setting `measurement: full | lite` in `docs/agents/factory.md`. Full (the default) is the whole measurement; lite gives a short hansei record and computes cut-offs and token spend only when asked. Baseline and A3 are the same under both.
 
@@ -17,8 +17,14 @@ _Avoid_: orchestrator, coordinator
 
 **Run** — one cycle over a map's standing backlog: intake, maintenance, improvement and slice building all restart; it ends when the backlog is empty, the run budget is reached, or the person stops it, and closes with the improvement record. The map is a long-lived direction and outlives the run. See [0017](docs/adr/0017-a-run-is-a-cycle-over-a-standing-backlog.md).
 
-**Item** — one slice of a run, built on its own branch and merged on its own PR.
-_Avoid_: task, story
+**Item** — one branch and one PR of a run, holding one or more tickets that the integrator bundled because their path lists overlap. The person sees the tickets; the item is the factory's own unit. See [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
+_Avoid_: task, story; slice (outside a map-route run)
+
+**Slice** — a thin cut that `/wayfinding:beachhead` makes from a map; it exists only in a map-route run, where each slice is built as one item. See [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
+
+**Item band** — the band of the flow table for one item, setting its role path and test depth. A **light item** gets developer and QA (plus security or docs only for their areas), has no role-task sub-issues, merges on the gate and keeps the short record. See [0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-item-runs-lean.md).
+
+**Release mode** — the per-project setting `release: per-run | per-item` in `docs/agents/factory.md`, default `per-run`: one release at the run close (also for a stopped run), or one per merged item. An **interim release** is one the Lead cuts during a run, with its reason in the A3. See [0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md).
 
 **Worktree folder** — `.claude/worktrees`, inside the project: every item, frontier-round and settle-round worktree is created there (`<id>`, `frontier-<map>`, `settle-<map>`). It is ignored in `.gitignore` and excluded from test, lint and search runs. The path rules, ownership text and clean-up guard name it.
 _Avoid_: `../wt`, sibling folder (the location before 2.4.0)
@@ -52,7 +58,7 @@ _Avoid_: guardrail, allowlist
 **Yokoten** — spreading a proven local countermeasure into the plugin for every project; always the person's decision card.
 _Avoid_: rollout, promotion (as a noun for the whole act; "promote" is the person's choice at run close that starts it)
 
-**Release** — a factory version with a semver in `plugins/factory/.claude-plugin/plugin.json` and a `factory-v<semver>` tag on its commit; a major or minor release resets the baseline.
+**Release** — a factory version with a semver in `plugins/factory/.claude-plugin/plugin.json` and a `factory-v<semver>` tag on its commit; a major release resets the baseline. How often a project releases is its **release mode**.
 _Avoid_: build, version (for a commit sha; the sha is the commit, not the release)
 
 **Standard work** — the factory text the Lead and the roles follow: `skills/run/SKILL.md`, `references/*.md`, and `agents/*.md` under the factory plugin root. Any change to it is a minor release.
@@ -72,13 +78,13 @@ _Avoid_: reversal, any `Source: lead` rework
 **Stage log** — in factory 1.x, the Lead's timed account of an item in its lead state: one row per stage with UTC start and end, the agents that worked it, waits for the person or on limits, and the person's touches. The hansei record was computed from it, and it went with `work/<id>/` at close. From 2.0.0 its data lives in the **Ledger** and the role-task sub-issues; the name survives only in the hansei header key `stage-log cross-check` and in the 1.x worked examples.
 _Avoid_: timeline, audit log
 
-**Baseline** — the reference numbers that later changes are compared with, kept as the project's pinned `Factory baseline` issue: one section per **series**, derived by the Lead from the project's hansei records and recomputed, never edited by hand. Each figure is the median of the items that captured it, shown with how many that was; it opens with the first item on a major or minor release. Honesty rule: a value that was not captured reads `not captured`, never `0`, and is never averaged away.
+**Baseline** — the reference numbers that later changes are compared with, kept as the project's pinned `Factory baseline` issue: one section per **series**, derived by the Lead from the project's hansei records and recomputed, never edited by hand. Each figure is the median of the items that captured it, shown with how many that was; it opens with the first item of a new series. Honesty rule: a value that was not captured reads `not captured`, never `0`, and is never averaged away.
 _Avoid_: benchmark, before (for numbers that were never meant as one)
 
 **Calibration** — the measurements of a run that are recorded with full labels but never used as a baseline, such as a run frozen on a pre-release install; they show what the numbers look like and what capturing them costs.
 _Avoid_: pilot, dry run, baseline
 
-**Series** — a release's major and minor, `X.Y`, taken from a hansei record whose `series:` reads `release`; a patch release stays in its series, and a record from a pre-release install belongs to none. Honesty rule: a record that cannot be placed is listed as skipped or excluded with its reason, never counted.
+**Series** — the items measured together, named `X.Y` after the release it opened with; it runs on across minor and patch releases and ends only at a major release or when the person starts a new one, so a plugin change can be measured before and after within it ([0030](docs/adr/0030-a-series-spans-releases-until-a-major-release-or-the-person-starts-one.md)). It is taken from a hansei record whose `series:` reads `release`; and a record from a pre-release install belongs to none. Honesty rule: a record that cannot be placed is listed as skipped or excluded with its reason, never counted.
 _Avoid_: version (for the whole semver), baseline (a series is what a baseline is made of)
 
 **A3** — the one comment a run ends with, on the run's map issue: the one problem the run worked on, the 5 Whys behind it, the one countermeasure tried, how the measure moved before and after against the baseline, and what is still uncertain. Honesty rule: its before, after and change lines hold a reading with its sample size, or `not captured` or `not comparable` with the reason; never `0` for a value that was not measured.
@@ -99,7 +105,7 @@ _Avoid_: Status (the project's built-in field, which the factory does not use)
 **Needs you view** — the board view filtered to `Factory status` = Waiting on you: every card that is waiting for the person, and nothing else.
 _Avoid_: inbox, queue
 
-**Path list** — the files and directory prefixes a slice's contract says it may touch, plus its shared paths; two slices run side by side only when their lists do not overlap. See [0016](docs/adr/0016-slices-run-in-parallel-when-their-path-lists-do-not-overlap.md).
+**Path list** — the files and directory prefixes an item may touch, plus its shared paths: first the Lead's estimate per ticket, then the architect's contract when the item has one. Tickets whose lists overlap form one item; two items run side by side only when their lists do not overlap. See [0016](docs/adr/0016-slices-run-in-parallel-when-their-path-lists-do-not-overlap.md) and [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
 _Avoid_: lock, scope
 
 **Ledger** — the one comment the Lead keeps on an item's slice ticket, holding three tables: the role tasks (agents, peak context, result, notes), the waits, and the person's touches. A task's start and end are the sub-issue's created and closed times, never copied. The hansei record and the five hansei fields are computed from it at close. See [64-ledger-and-fields](contracts/64-ledger-and-fields.md).

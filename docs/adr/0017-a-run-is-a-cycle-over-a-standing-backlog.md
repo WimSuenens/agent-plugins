@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, amended by 0028
 ---
 
 # A run is a cycle over a standing backlog, with no slice maximum

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A series spans releases until a major release or the person starts a new one
@@ -17,3 +17,13 @@ None of the eight A3s of this repository (runs #50, #72, #93, #146 twice, #245, 
 
 - **Keep a series per minor release**: rejected. Together with 0027, it makes every run its own series.
 - **Put a plugin change behind a per-project on/off switch to compare**: rejected. It adds a switch for every change and does not help other projects.
+
+## Consequences
+
+Built by slice [#348](https://github.com/WimSuenens/agent-plugins/issues/348) ([348-series](../../contracts/348-series.md), [348-a3](../../contracts/348-a3.md)). The architect's two-way doors there, each undone by an ordinary change:
+
+- A record's series stays derived from its release and a list of series starts; no record line changes (hansei v6, A3 v4, baseline v1 keep their markers).
+- The person's start is an entry of the A3's `answer` line, `new series from <M.N>: <date>`, and never moves a record already placed.
+- The rule applies to old records too: the minors already on a tracker become one series at the next baseline update.
+- A plugin change's measure is fixed in the A3 that proposes it; the first run on the release that carried it measures it.
+- In a series holding v5 and v6 records, the v5 overturned count reads as not captured.

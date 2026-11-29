@@ -150,6 +150,35 @@ merged 8: PR of item/8 (approved 2026-11-29T12:00Z)
 cleaned 8: worktree and branch item/8 removed
 done 8 -- the lead sets the card Done" "$out"
 
+# #326 rework (lead's finding 5): a failed call's output names the home directory as `~`, never by its absolute prefix. An untracked file
+# keeps `git worktree remove` from removing the worktree, so `git branch -D` fails and git names the worktree's path; HOME is set to $T
+# for the run, so that path starts with the home prefix.
+W9="$(NOCL=1 slice 9 nine)"; echo "left by a role" >"$W9/untracked.txt"
+out="$(HOME="$T" bash "$MT" run "$W9" 9 --approved now 2>"$T/w9.err")"; rc=$?
+ck home-cleanup-exit-6 6 "$rc"
+awk '/^merge-train: output of git branch -D item\/9:$/{f=1; next} /^merge-train: output of /{f=0} f' "$T/w9.err" >"$T/w9.block"
+ck home-branch-d-output-printed yes "$(grep -q 'item/9' "$T/w9.block" && echo yes || echo no)"
+ck home-output-names-tilde yes "$(grep -qF '~/m/' "$T/w9.block" && echo yes || echo no)"
+ck home-output-no-absolute-prefix 0 "$(grep -cF "$T/" "$T/w9.block")"
+git -C "$M" worktree remove --force "$W9" 2>/dev/null; git -C "$M" branch -D item/9 >/dev/null 2>&1
+
+# #326 rework (lead's finding 4, contracts/326-standard.md section 8.2): the header names the call whose output follows. An untracked file
+# that a later branch commit would overwrite stops every --continue and every --skip with no unmerged file, so the loop reaches its
+# 100-step abort with a `git rebase --skip` as the last call; the header must name it, not a fixed `git rebase --continue`.
+O2="$T/origin2.git"; git init -q --bare -b main "$O2"; M2="$T/m2"; git clone -q "$O2" "$M2" 2>/dev/null
+( cd "$M2" && git checkout -q -b main 2>/dev/null; mkdir -p docs/agents scripts
+  printf 'release-hook: scripts/hook.sh\n' >docs/agents/factory.md
+  printf '#!/bin/bash\n[ "$1" = resolve ] && [ "$5" = X ] && { git checkout --ours -- X && git add X; exit 0; }\n[ "$1" = resolve ] && exit 1\nexit 0\n' >scripts/hook.sh
+  echo base >X; git add -A && git commit -qm init && git push -q origin main
+  git worktree add -q -b item/10 "$T/w10"
+  cd "$T/w10" && echo b1 >X && git commit -qam "#10 x" && echo keep >N && git add N && git commit -qm "#10 adds N" && git rm -q N && git commit -qm "#10 rm N" && echo untracked >N
+  cd "$M2" && echo main >X && git commit -qam "main x" && git push -q origin main )
+bash "$MT" rebase "$T/w10" >"$T/w10.out" 2>"$T/w10.err"; rc=$?
+ck skip-abort-exit-3 3 "$rc"
+ck skip-abort-100-steps 1 "$(grep -c '^conflict: the rebase did not finish after 100 steps$' "$T/w10.err")"
+ck skip-abort-header-names-the-last-call "merge-train: output of git rebase --skip:" "$(grep -m1 '^merge-train: output of ' "$T/w10.err")"
+ck skip-abort-branch-kept "#10 rm N" "$(git -C "$T/w10" log -1 --format=%s)"
+
 # --- standard-text seam: who owns the steps
 has agent-runs-train "$AG" 'scripts/merge-train.sh'
 has agent-merge-needs-approval "$AG" 'Approved:'

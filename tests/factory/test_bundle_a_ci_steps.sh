@@ -183,6 +183,75 @@ ck wd-d-edges "[working-directory: \${{ matrix.dir }}] npm ci; npm test
 [working-directory: lib/x] make
 [working-directory: tools] make a; make b
 make c" "$(bash "$CS" docs/agents/factory.md)"
+# #326 rework (lead's findings 1 to 3): the directory rule holds whatever the indentation, for a steps list at the indent of `steps:`, and a
+# trailing comment is not part of the directory
+cat >.github/workflows/e.yml <<'Y'
+name: e
+on: pull_request
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: app
+        steps:
+            - run: npm ci
+            - run: npm test
+              working-directory: sub
+    other:
+        runs-on: ubuntu-latest
+        steps:
+            - run: make
+Y
+printf 'ci: workflow .github/workflows/e.yml x\n' >docs/agents/factory.md
+ck wd-e-four-space-indent "[working-directory: app] npm ci
+[working-directory: sub] npm test
+make" "$(bash "$CS" docs/agents/factory.md)"
+cat >.github/workflows/f.yml <<'Y'
+name: f
+on: pull_request
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+    - run: make test
+      working-directory: sub
+    - run: make lint
+  u:
+    runs-on: ubuntu-latest
+    steps:
+    - working-directory: tools
+      run: make check
+Y
+printf 'ci: workflow .github/workflows/f.yml x\n' >docs/agents/factory.md
+ck wd-f-steps-at-the-indent-of-steps "[working-directory: sub] make test
+make lint
+[working-directory: tools] make check" "$(bash "$CS" docs/agents/factory.md)"
+cat >.github/workflows/g.yml <<'Y'
+name: g
+on: pull_request
+defaults:
+  run:
+    working-directory: root # the workflow default
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "app" # quoted, then a comment
+    steps:
+      - run: npm ci
+      - run: make test
+        working-directory: sub # the app
+  u:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+Y
+printf 'ci: workflow .github/workflows/g.yml x\n' >docs/agents/factory.md
+ck wd-g-trailing-comment-not-in-the-directory "[working-directory: app] npm ci
+[working-directory: sub] make test
+[working-directory: root] make" "$(bash "$CS" docs/agents/factory.md)"
 # the old cases above have no working-directory and keep their values (the before-and-after equality); the repo's own workflow has none either
 ck wd-own-workflow-no-directory 0 "$(printf '%s\n' "$own" | grep -c '^\[working-directory: ')"
 ck wd-own-workflow-sets-none 0 "$(grep -cE 'working-directory|^ *defaults:' "$REPO/.github/workflows/factory-tests.yml")"

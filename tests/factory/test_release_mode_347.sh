@@ -108,11 +108,13 @@ ck s3-base-mode-wins-per-run "$PRL" "$(bash "$RH" check "$T/b2" 7 origin/main 2>
 ck s3-header-names-the-cut-phase yes "$(sed -n '1,/^phase=/p' "$RH" | grep -q 'cut' && echo yes || echo no)"
 
 # ============================================================ sections 4 and 5: the merge train cuts the run's release
-# fake gh: `pr create` is logged; `pr merge <branch> --merge` merges the branch into the bare origin's main; `pr view` names main's tip
+# fake gh: every call is logged; with GHFAIL=create or GHFAIL=merge that call fails; `pr create` `pr merge <branch> --merge` merges the branch into the bare origin's main; `pr view` names main's tip
 mkdir -p "$T/bin"
 cat >"$T/bin/gh" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$GHLOG"
+# GHFAIL=create|merge makes that call fail (S14)
+[ "${GHFAIL:-}" != "$2" ] || { echo "refused by the fixture" >&2; exit 1; }
 case "$1 $2" in
   "pr create") echo "https://example.invalid/pr/1" ;;
   "pr merge")
@@ -311,6 +313,96 @@ ck s6-per-item-worktree-removed no "$([ -e "$WS" ] && echo yes || echo no)"
 
 has s4-header-usage-names-cut "$MT" 'cut <worktree> <run> <tickets> --approved <time>'
 ck s5-hook-header-names-cut yes "$(sed -n '1,/^here=/p' "$REPO/scripts/release.sh" | grep -q 'cut' && echo yes || echo no)"
+
+# ---------------------------------------------------------------- fixture C: a hook that logs its calls (contract section 4 steps 2, 2a, 3a, 3b; S11 to S15)
+# scripts/h.sh appends its arguments to $HOOKLOG; its cut makes $HOOKCOMMITS commits (default 1) on the worktree's branch.
+hookrepo() { # hookrepo <name> <factory.md content>
+  mkrepo "$1" "$2"
+  ( cd "$M" || exit 1
+    cat >scripts/h.sh <<'HK'
+printf '%s\n' "$*" >>"$HOOKLOG"
+if [ "$1" = cut ]; then
+  i=0; while [ "$i" -lt "${HOOKCOMMITS:-1}" ]; do i=$((i + 1)); echo "release $i" >>rel.txt; git add rel.txt; git commit -qm "#$3 release part $i"; done
+  echo "cut: the fixture hook made ${HOOKCOMMITS:-1} commits"
+fi
+exit 0
+HK
+    git add -A && git commit -qm hook && git push -q origin main )
+  HOOKLOG="$T/$1.hooklog"; export HOOKLOG; : >"$HOOKLOG"
+}
+cuts() { grep -c '^cut ' "$HOOKLOG"; }
+drop() { git -C "$M" worktree remove --force "$1" 2>/dev/null; git -C "$M" branch -D "settle/$2" >/dev/null 2>&1; }
+foreign() { ( cd "$1" && echo unreviewed >foreign.txt && git add foreign.txt && git commit -qm "unreviewed" ); }
+
+# S11 (security M1): a settle branch that already holds a commit is refused before the hook (per-run, then per-item)
+for mode in per-run per-item; do
+  hookrepo "c-$mode" "factory-state: 2\n\nrelease-hook: scripts/h.sh\n\nrelease: $mode\n"
+  WS="$(settle 9)"; foreign "$WS"; mb="$(git -C "$ORIGIN" rev-parse main)"
+  out="$(bash "$MT" cut "$WS" 9 2 --approved T 2>/dev/null)"; rc=$?
+  ck "s11-$mode-held-commit-exit-4" 4 "$rc"
+  ck "s11-$mode-held-commit-line" "release refused: settle/9 holds 1 commits beyond origin/main; the release is cut only on a fresh settle worktree -- worktree kept: $WS" "$(printf '%s\n' "$out" | grep '^release refused')"
+  ck "s11-$mode-hook-not-run" 0 "$(cuts)"
+  ck "s11-$mode-no-pr-call" 0 "$(grep -cE '^pr (create|merge)' "$GHLOG")"
+  ck "s11-$mode-nothing-pushed" "$mb " "$(git -C "$ORIGIN" rev-parse main) $(git -C "$ORIGIN" branch --list 'settle/*')"
+  ck "s11-$mode-worktree-and-branch-kept" yes "$([ -d "$WS" ] && [ -n "$(git -C "$M" branch --list settle/9)" ] && echo yes || echo no)"
+done
+
+# S12 (security M1): a hook whose cut makes two commits is refused after the hook; nothing pushed (fixture c-per-run)
+hookrepo c 'factory-state: 2\n\nrelease-hook: scripts/h.sh\n'
+WS="$(settle 9)"; mb="$(git -C "$ORIGIN" rev-parse main)"
+out="$(HOOKCOMMITS=2 bash "$MT" cut "$WS" 9 2 --approved T 2>/dev/null)"; rc=$?
+ck s12-two-hook-commits-exit-4 4 "$rc"
+ck s12-two-hook-commits-line "release refused: the release hook made 2 commits; one release commit is allowed -- worktree kept: $WS" "$(printf '%s\n' "$out" | grep '^release refused')"
+ck s12-no-pr-call 0 "$(grep -cE '^pr (create|merge)' "$GHLOG")"
+ck s12-nothing-pushed "$mb " "$(git -C "$ORIGIN" rev-parse main) $(git -C "$ORIGIN" branch --list 'settle/*')"
+ck s12-worktree-kept yes "$([ -d "$WS" ] && echo yes || echo no)"
+drop "$WS" 9
+
+# S14 (recovery): gh pr merge fails (exit 5); the same cut again on the same worktree is refused by step 2, the hook not run again
+WS="$(settle 9)"; : >"$HOOKLOG"
+GHFAIL=merge bash "$MT" cut "$WS" 9 2 --approved T >/dev/null 2>&1; ck s14-merge-fails-exit-5 5 "$?"
+ck s14-worktree-and-branch-kept yes "$([ -d "$WS" ] && [ -n "$(git -C "$M" branch --list settle/9)" ] && echo yes || echo no)"
+out="$(bash "$MT" cut "$WS" 9 2 --approved T 2>/dev/null)"; rc=$?
+ck s14-rerun-refused-exit-4 4 "$rc"
+ck s14-rerun-refused-by-step-2 yes "$(printf '%s\n' "$out" | grep -q '^release refused: settle/9 holds 1 commits beyond origin/main; ' && echo yes || echo no)"
+ck s14-hook-ran-once 1 "$(cuts)"
+ck s14-one-merge-call 1 "$(grep -c '^pr merge' "$GHLOG")"
+has s14-release-md-fresh-settle-worktree "$REL" 'fresh settle worktree'
+
+# S13 (security M2): nothing to release while a remote settle/9 holds a commit that is not the cut's: only local clean-up
+drop "$WS" 9; git -C "$M" push -q origin --delete settle/9 2>/dev/null
+git -C "$M" fetch -q origin main
+fc="$(git -C "$M" commit-tree 'origin/main^{tree}' -p origin/main -m 'the settle round, PR open')"
+git -C "$M" push -q origin "$fc:refs/heads/settle/9"
+rs="$(git -C "$ORIGIN" rev-parse --verify -q refs/heads/settle/9)"
+ck s13-remote-settle-holds-a-commit yes "$([ -n "$rs" ] && [ "$rs" != "$(git -C "$ORIGIN" rev-parse main)" ] && echo yes || echo no)"
+WS="$(settle 9)"
+ck s13-local-settle-fresh-from-origin-main 0 "$(git -C "$WS" rev-list --count origin/main..HEAD 2>/dev/null || echo x)"
+out="$(HOOKCOMMITS=0 bash "$MT" cut "$WS" 9 2 --approved T 2>/dev/null)"; rc=$?
+ck s13-nothing-to-release-exit-0 0 "$rc"
+ck s13-done-line "done release 9 -- nothing to release" "$(printf '%s\n' "$out" | tail -n1)"
+ck s13-worktree-and-local-branch-gone "no " "$([ -e "$WS" ] && echo yes || echo no) $(git -C "$M" branch --list settle/9)"
+ck s13-remote-settle-untouched "$rs" "$(git -C "$ORIGIN" rev-parse --verify -q refs/heads/settle/9)"
+
+# S15 (QA F1): an empty ticket list exits 0 with its line; the hook is not run
+WS="$(settle 9)"; : >"$HOOKLOG"
+out="$(bash "$MT" cut "$WS" 9 "" --approved T 2>/dev/null)"; rc=$?
+ck s15-empty-tickets-exit-0 0 "$rc"
+ck s15-empty-tickets-lines "rebase ok: settle/9 on origin/main
+cut: no ticket left after the interim releases; nothing to cut
+nothing to release for run #9
+done release 9 -- nothing to release" "$out"
+ck s15-hook-not-run 0 "$(cuts)"
+ck s15-worktree-and-local-branch-gone "no " "$([ -e "$WS" ] && echo yes || echo no) $(git -C "$M" branch --list settle/9)"
+has s15-release-md-every-ticket-interim "$REL" 'every ticket went out in an interim release'
+
+# control: the fixture hook's one commit is released (the fixture is sound; pushes only to the fixture's bare origin)
+drop "$WS" 9; git -C "$M" push -q origin --delete settle/9 2>/dev/null
+WS="$(settle 9)"; : >"$GHLOG"
+out="$(bash "$MT" cut "$WS" 9 2 --approved T 2>/dev/null)"; rc=$?
+ck s12-control-one-hook-commit-released 0 "$rc"
+ck s12-control-done-line "done release 9 -- the lead reports the release" "$(printf '%s\n' "$out" | tail -n1)"
+ck s12-control-one-release-commit-merged "#9 release part 1" "$(git -C "$ORIGIN" log --format=%s main^1..main^2 2>/dev/null)"
 
 # ============================================================ section 7: the interim-release field
 body() { printf '# Map\n\n## Factory run\n\n- started: 2026-12-01T09:00:00Z\n- closed in this run: #350 https://x, #352 https://x, #353 https://x\n%s\n\n## Other\n\n- interim releases: 9.9.9 #1 (not this section)\n' "$1" >"$T/body.md"; }

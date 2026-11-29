@@ -2,7 +2,7 @@
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhMyvYE
 - run ticket: #325 (direct route)
-- next step: 6, Tests stage (QA), after the path list is posted on #325
+- next step: 6, Tests stage running (QA #328); then Build
 - open questions: none
 - frozen on: factory 3.12.0
 - ADR number: none (no one-way door expected)
@@ -10,7 +10,7 @@
 
 ## Running agents
 
-- none (architect #327 done: afafbb454b655fb15)
+- role task #328: qa-engineer a0108896a415a2dfc (architect #327 done: afafbb454b655fb15)
 
 ## Shared resources
 

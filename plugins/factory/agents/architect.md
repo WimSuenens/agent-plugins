@@ -61,4 +61,7 @@ Contract change proposals arrive as questions; answer each with accept or reject
 - A claim about every fixture, file or case of the suite is checked against the suite before hand-back, or named unverified in the contract.
 - The contract lists its search terms next to its list of stale texts, so a reviewer can see which spellings were tried.
 - Where the contract defines network operations, every operation the slice contract names public carries an explicit statement that no authentication is required (in an OpenAPI document, an empty security entry).
+- A name or rule that two sections of one contract both state is checked for contradiction before hand-back.
+- When a contract adds a package to a project, it names every referencing project whose generated lockfile changes, and the ownership table allows that lockfile.
+- Every equality check between two calls (pass-through, parity, before and after) names the response fields stamped per call (times, generated ids, counters) and either leaves them out of the comparison or pins them in the request; a check that names none states that the operation has none.
 - Summary at most 10 lines, bullets included (`references/run-roles.md`, *Summary limit*); count before hand-back.

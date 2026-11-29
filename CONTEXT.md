@@ -26,7 +26,7 @@ _Avoid_: task, story; slice (outside a map-route run)
 
 **Release mode** — the per-project setting `release: per-run | per-item` in `docs/agents/factory.md`, default `per-run`: one release at the run close (also for a stopped run), or one per merged item. An **interim release** is one the Lead cuts during a run, with its reason in the A3. See [0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md).
 
-**Worktree folder** — `.claude/worktrees`, inside the project: every item, frontier-round and settle-round worktree is created there (`<id>`, `frontier-<map>`, `settle-<map>`). It is ignored in `.gitignore` and excluded from test, lint and search runs. The path rules, ownership text and clean-up guard name it.
+**Worktree folder** — `.claude/worktrees`, inside the project: every item, frontier-round and settle-round worktree is created there (`<id>`, `frontier-<map>`, `settle-<map>`); the settle-round worktree is also where the run's release is cut (ADR 0027). It is ignored in `.gitignore` and excluded from test, lint and search runs. The path rules, ownership text and clean-up guard name it.
 _Avoid_: `../wt`, sibling folder (the location before 2.4.0)
 
 **Frontier round** — the factory work of clearing the map's one-way doors outside any item; it ends in one PR to main carrying its ADRs and glossary changes.

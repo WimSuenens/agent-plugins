@@ -7,6 +7,9 @@
 # The owner and the project number come from the flags, else from the Tracker table of --factory-md (default docs/agents/factory.md).
 # The project id comes from --project-id, else from the same table. plan does without it; apply and finish need it.
 # It calls gh only through the operations of the tracker-call list (B-fields, B-options, B-items, B-views, B-set, B-fcreate, B-foptions, B-vcreate, B-vupdate).
+# finish also adds the `## Run budget` section (`run-budget: none`) and the `## Release mode` section (`release: per-run`, ADR 0027)
+# when factory.md has no such line, directly before its `## Tracker` heading (Run budget first), or at its end when it has no
+# such heading; an existing line is kept and neither section is written twice.
 # It asks no question and never reads the terminal: every "ask the person" is the skill's, and the answer arrives as a flag.
 # Exit: 0 done or already migrated; 2 usage, project not given, state dir inside the repo, gh or jq missing, --yes missing;
 #       3 a read call failed; 5 a verification difference; 6 phase 3 refused (an item holds an old value); 7 a mutation call failed;
@@ -485,15 +488,20 @@ do_finish() {
     jq -r '.fields[] | select(.name == "Role") | .options[] | "Role\t\(.name)\t\(.id)"' "$tmp/fields.json"
   } >"$tmp/spec.tsv"
 
-  local has_budget has_kind has_role
+  local has_budget has_release has_kind has_role
   grep -q '^run-budget:' "$factory_md" && has_budget=1 || has_budget=0
+  grep -q '^release:' "$factory_md" && has_release=1 || has_release=0
   grep -q '^| Kind | Option id |' "$factory_md" && has_kind=1 || has_kind=0
   grep -q '^| Role | Option id |' "$factory_md" && has_role=1 || has_role=0
 
-  # 1. factory.md: the Tracker tables; the old Parallel slices section goes, the Run budget section comes
-  awk -F'|' -v spec="$tmp/spec.tsv" -v has_budget="$has_budget" -v has_kind="$has_kind" -v has_role="$has_role" '
+  # 1. factory.md: the Tracker tables; the old Parallel slices section goes, the Run budget and Release mode sections come
+  awk -F'|' -v spec="$tmp/spec.tsv" -v has_budget="$has_budget" -v has_release="$has_release" -v has_kind="$has_kind" -v has_role="$has_role" '
     function trim(s) { gsub(/^ +| +$/, "", s); return s }
     function emit_tbl(t,   i) { for (i = 1; i <= n[t]; i++) print "| " nm[t, i] " | " id[t, i] " |" }
+    function emit_release() {
+      print "## Release mode"; print ""; print "release: per-run"; print ""
+      print "`per-run` (the default, and the same as no line): an item merges without a release step, and the integrator cuts one release over everything the run merged at the run close, also when the run is stopped. `release: per-item`: every merge is released by the release hook in the merge train. Without a release hook neither mode releases anything."
+    }
     function emit_new_tables() {
       if (!has_kind) { print ""; print "| Kind | Option id |"; print "|---|---|"; emit_tbl("Kind"); has_kind = 1 }
       if (!has_role) { print ""; print "| Role | Option id |"; print "|---|---|"; emit_tbl("Role"); has_role = 1 }
@@ -547,6 +555,10 @@ do_finish() {
         print "An optional brake on one run, in tokens or hours: `run-budget: <N> tokens` or `run-budget: <N> hours`. `none` means no brake."; print ""
         done_budget = 1
       }
+      if (line == "## Tracker" && !has_release && !done_release) {
+        emit_release(); print ""
+        done_release = 1
+      }
       print line
     }
     END {
@@ -554,6 +566,7 @@ do_finish() {
       if (mode == "tbl") { emit_tbl(tbl); if (tbl == "Status") emit_new_tables() }
       if (!has_kind || !has_role) emit_new_tables()
       if (!has_budget && !done_budget) { print ""; print "## Run budget"; print ""; print "run-budget: none" }
+      if (!has_release && !done_release) { print ""; emit_release() }
     }
   ' "$(awk_operand "$factory_md")" >"$factory_md.board.$$" || { rm -f "$factory_md.board.$$"; echo "board: could not build factory.md" >&2; exit 7; }
   write_file "$factory_md.board.$$" "$factory_md"

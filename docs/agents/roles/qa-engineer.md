@@ -19,9 +19,11 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - A de-duplication fixture for an ordered, de-duplicated list must also tell first-seen from last-seen: in one slot put a reason twice before a new one (a, a, b), in another a, b, a. Kill-test with no-dedup, wrong separator, sorted and last-seen mutants.
 - Before the build, a refusal check that expects `exit 2` passes vacuously, because an unknown subcommand also exits 2 with usage. Pair it with a positive check of the same subcommand, and say so in the result.
 - An awk helper that moves a key line up must read that line first (`-v g="$(grep …)"`). Capturing it while streaming finds it empty when the target line comes earlier.
-- `paths.sh check` takes the contract files as arguments (`contracts/<id>-*.md` unquoted, expanded by the shell); a quoted glob exits 2 `unreadable`. The `docs/requirements/<id>-` ignore is a prefix; `reviews/qa-<id>.md` is an exact name, so a separate `reviews/qa-<id>-scenario.md` flags off-list: keep proof transcripts as sections inside the verdict file.
+- `paths.sh check` takes the contract files as arguments (`contracts/<id>-*.md` unquoted, expanded by the shell); a quoted glob exits 2 `unreadable`. The `docs/requirements/<id>-` ignore is a prefix. From factory 3.13.0 (#317) the check line also ignores the prefixes `reviews/qa-<id>-` and `reviews/security-<id>-`, so a proof file `reviews/qa-<id>-<name>` is allowed (the dash keeps item 12 apart from 123); an item frozen on an older plugin still ignores only `reviews/qa-<id>.md`: keep proof as sections inside the verdict file there.
 - The merge gate needs every `## Criteria` line to link a proof item of the artefact's kind (instruction-markdown: `scenario-transcript`) and status `pass`; post-merge criteria go under `Human-only criteria:`, not under `## Criteria`.
 - A split allow-file change (test_run_split.sh): a line an earlier slice pinned and this slice rewords moves out of the earlier `sliceN-added.txt` into this slice's file, or `a2b` fails; the `a0` and `a3` caps both move.
+- Inside `$( … )` a `case` arm such as `"$2"*)` ends the substitution early (bash parse error): put the `case` in a helper function and call that.
+- merge-train.sh: a successful `run` prints nothing on stderr (measured on 3.12.0, #326); the worktree.sh notice in the test's `slice()` goes to the terminal, not to the run's stderr.
 - Regression test for a security finding: kill-check with `FACTORY_ROOT=<git archive of the pre-fix commit>/plugins/factory` (lib.sh honours it), once per rework commit; controls (in-grammar input, the contract's worked example) must stay green on the old build too. A no-echo check greps stderr for the bad text and for other fields of the line.
 
 ## Skills used
@@ -42,7 +44,7 @@ When another role (developer) may have uncommitted changes in the same item work
 
 Lighter alternative when no build step needs git: `git archive HEAD | tar -x -C "$(mktemp -d <scratchpad>/clean.XXXXXX)"`. It needs no cleanup (removal is under Claude Code's safety check anyway). Tests that need git history will skip there, so note that.
 
-**How to apply:** every factory re-verification round; record in the review which commit the verdict is for. Commit only QA-owned paths (`git add <explicit paths>`), never `-A`, because others' edits sit in the tree.
+**How to apply:** every factory re-verification round; record in the review which commit the verdict is for. Commit only QA-owned paths with an explicit path list, staged and committed in one step (`git add -- <paths> && git commit -m "<message>" -- <paths>`), never `-A` or a plain `git commit`: the worktree has one index and others' edits sit in it. In the agent's zsh a `$P` holding several paths is one word: use `set -- <paths>` and `"$@"`.
 
 <!-- migrated: factory-qa-engineer/feedback_extract_and_run_text_commands.md -->
 ---

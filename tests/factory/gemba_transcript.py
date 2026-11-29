@@ -1,6 +1,6 @@
 """Generates a synthetic agent transcript (JSONL, the shape cut-offs.sh and token-spend.sh read) for the gemba walk tests. No project data.
 Usage: python3 -I gemba_transcript.py <pairs> <out.jsonl> [--edit PATH ...] [--final TEXT] [--string-user] [--array-result]
-  <pairs> filler tool_use/tool_result pairs (each about 520 characters in the walk's view); each --edit PATH adds an Edit call on PATH."""
+  <pairs> filler tool_use/tool_result pairs (each about 650 characters in the walk's view since #318 keeps a Bash input whole; about 500 before); each --edit PATH adds an Edit call on PATH."""
 import json, sys
 
 args = sys.argv[1:]

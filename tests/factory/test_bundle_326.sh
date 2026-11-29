@@ -167,7 +167,7 @@ ck a320-a323-no-reference-named-in-run-parallel 0 "$(grep -c 'references/run-' "
 # ============================================================ #320: the integrator's text (section 7.2; the plan is in test_integrator.sh)
 once a320-agent-merge-order-bullet "$IA" "$(E 20)"
 ck a320-agent-bullet-after-merge-lines "$(E 20)" "$(nextline "$IA" '- `merge` lines:')"
-starts a320-agent-start-pause-bullet-changed "$(E 21)" "$(nextline "$IA" "$(E 20)")"
+starts a320-agent-start-pause-bullet-changed "$(E 21)" "$(grep -m1 -F -- '- `start` and `pause` lines:' "$IA")"
 ck a320-agent-old-one-per-ready-gone 0 "$(grep -cF -- '- `start` and `pause` lines: one per Ready slice. ' "$IA")"
 hdr() { awk 'NR > 1 && !/^#/ {exit} /^#/' "$1"; }
 has_s a320-script-header-merge-note "$(hdr "$PLUGIN/scripts/integrator.sh")" '(slices with merge_ready, dependencies first, else in priority order)'

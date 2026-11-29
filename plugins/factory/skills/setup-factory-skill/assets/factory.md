@@ -50,7 +50,13 @@ An optional line, at the start of a line: `protected-paths: <glob>, <glob>` (for
 
 ## Release hook
 
-An optional line, at the start of a line: `release-hook: <path of a script in this repository>` (for example `release-hook: scripts/release.sh`). The factory runs that script at *Open PR* and in the merge train (`scripts/release-hook.sh` documents its phases: `check`, `resolve`, `prepare`, `tag`). No line means no release step: the factory runs nothing and prints nothing about a release.
+An optional line, at the start of a line: `release-hook: <path of a script in this repository>` (for example `release-hook: scripts/release.sh`). The factory runs that script at *Open PR*, in the merge train and at the run close (`scripts/release-hook.sh` documents its phases: `check`, `resolve`, `prepare`, `tag`, `cut`). Under `release: per-run` the factory runs `check` and `prepare` at no merge, and `cut` at the run close. No line means no release step: the factory runs nothing and prints nothing about a release.
+
+## Release mode
+
+release: per-run
+
+`per-run` (the default, and the same as no line): an item merges without a release step, and the integrator cuts one release over everything the run merged at the run close, also when the run is stopped. `release: per-item`: every merge is released by the release hook in the merge train. Without a release hook neither mode releases anything.
 
 ## Run budget
 

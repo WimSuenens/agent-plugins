@@ -5,6 +5,7 @@
 # `.github/workflows/` and end in .yml or .yaml, relative to the current directory. Prints, one per line, the `run:` steps of the jobs that run on pull
 # requests, in file order: nothing when the workflow's `on:` has no `pull_request`, and a job whose `if:` names only a push (`event_name == 'push'`) is left out.
 # A multi-line `run:` is one line: lines joined with `; ` (a `>` block with a space). Quotes around a one-line `run:` are removed; nothing is expanded or run.
+# A step with a working directory prints `[working-directory: <dir>] <command>`, taken from the step's own `working-directory:`, else the job's `defaults: run:`, else the workflow's.
 # Prints `none` when there is no step to print. The lead puts the output in the QA brief; it decides which steps need a secret or the network (a person's judgement).
 # Exit: 0 printed; 2 usage, an unreadable file, no `ci:` line, a workflow path outside `.github/workflows/` or missing.
 # bash 3.2 compatible; needs awk.
@@ -29,8 +30,10 @@ case "$wf" in *..*) echo "ci-steps: the workflow path may not hold .." >&2; exit
 out="$(tr -d '\r' <"$wf" | awk '
   function ind(l) { match(l, /^ */); return RLENGTH }
   function trim(x) { gsub(/^[ \t]+|[ \t]+$/, "", x); return x }
-  function flush() { if (inb) { st[++ns] = sjob SUBSEP trim(buf); inb = 0; buf = "" } }
+  function flush() { if (inb) { st[++ns] = sjob SUBSEP bstep SUBSEP trim(buf); inb = 0; buf = "" } }
   function unq(x) { x = trim(x); if (x ~ /^".*"$/ || x ~ /^\x27.*\x27$/) x = substr(x, 2, length(x) - 2); return x }
+  function wdv(l) { return unq(substr(l, index(l, "working-directory:") + 18)) }
+  function kcol(l) { match(l, /^ *(- +)?/); return RLENGTH }
   {
     l = $0
     if (inb) {
@@ -44,24 +47,38 @@ out="$(tr -d '\r' <"$wf" | awk '
       sec = "other"
       if (l ~ /^("on"|\x27on\x27|on):/) { sec = "on"; rest = l; sub(/^[^:]*:/, "", rest); if (rest ~ /(^|[^A-Za-z_])pull_request([^A-Za-z_]|$)/) pr = 1 }
       else if (l ~ /^jobs:/) { sec = "jobs"; jobind = -1 }
+      else if (l ~ /^defaults:/) { sec = "defaults"; defrun = -1 }
       next
     }
     if (sec == "on") { if (l ~ /(^|[^A-Za-z_])pull_request([^A-Za-z_]|$)/) pr = 1; next }
+    if (sec == "defaults") { if (l ~ /^ *run:/) defrun = i; else if (defrun >= 0 && i > defrun && l ~ /^ *working-directory:/) wwd = wdv(l); next }
     if (sec != "jobs") next
     if (jobind < 0) jobind = i
-    if (i == jobind && l ~ /^ *[A-Za-z0-9_-]+:/) { job++; sjob = job; next }
+    if (i == jobind && l ~ /^ *[A-Za-z0-9_-]+:/) { job++; sjob = job; insteps = 0; indef = 0; next }
+    if (i <= jobind + 2) { insteps = 0; indef = 0 }
+    if (i == jobind + 2 && l ~ /^ *defaults:/) { indef = 1; defrun = -1; next }
+    if (i == jobind + 2 && l ~ /^ *steps:/) { insteps = 1; stepind = -1; next }
+    if (indef) { if (l ~ /^ *run:/) defrun = i; else if (defrun >= 0 && i > defrun && l ~ /^ *working-directory:/) jwd[job] = wdv(l); next }
+    if (insteps && l ~ /^ *- / && (stepind < 0 || i == stepind)) { stepind = i; step++; skc = kcol(l) }
+    if (insteps && l ~ /^ *(- +)?working-directory:/ && kcol(l) == skc) { swd[step] = wdv(l); next }
     if (l ~ /^ *if:/ && i == jobind + 2) { if (l ~ /event_name *== *\x27push\x27/ && l !~ /pull_request/) skip[job] = 1; next }
     if (l ~ /^ *(- +)?run:/) {
       key = index(l, "run:"); keycol = key - 1
       v = substr(l, key + 4)
       v = trim(v)
+      bstep = insteps ? step : 0
       if (v ~ /^[|>][+-]?$/) { inb = 1; buf = ""; sep = (substr(v, 1, 1) == ">") ? " " : "; "; next }
-      st[++ns] = sjob SUBSEP unq(v)
+      st[++ns] = sjob SUBSEP bstep SUBSEP unq(v)
     }
   }
   END {
     flush()
     if (!pr) exit
-    for (k = 1; k <= ns; k++) { split(st[k], p, SUBSEP); if (!skip[p[1]] && p[2] != "") print p[2] }
+    for (k = 1; k <= ns; k++) {
+      split(st[k], p, SUBSEP)
+      if (skip[p[1]] || p[3] == "") continue
+      d = (p[2] in swd) ? swd[p[2]] : ((p[1] in jwd) ? jwd[p[1]] : wwd)
+      print (d != "" ? "[working-directory: " d "] " : "") p[3]
+    }
   }')"
 if [ -n "$out" ]; then printf '%s\n' "$out"; else echo none; fi

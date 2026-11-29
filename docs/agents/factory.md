@@ -12,7 +12,7 @@ This repository develops the factory plugin, so it declares the hook of the plug
 
 ## Decision-maker
 
-decision-maker: technical
+decision-maker: non-technical
 
 One-way doors reach this person as decision cards. `non-technical`: consequences in everyday words, no mechanism. `technical`: the same card with the technical detail added.
 

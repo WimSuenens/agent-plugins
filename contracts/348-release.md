@@ -1,50 +1,58 @@
-# Contract 348 — Release 3.14.0: version, changelog, every text that states a changed rule, the pins that move, the whole-file guards, and the map of every criterion
+# Contract 348 — Release: the release class, the unreleased changelog entry, every text that states a changed rule, the pins that move, the whole-file guards, and the map of every criterion
 
-Slice [#348](https://github.com/WimSuenens/agent-plugins/issues/348) · Map [#346](https://github.com/WimSuenens/agent-plugins/issues/346) · Sister contracts [348-series](348-series.md) and [348-a3](348-a3.md) (the seams and the behaviour) · Follows the shape of [326-release](326-release.md)
+Slice [#348](https://github.com/WimSuenens/agent-plugins/issues/348) · Map [#346](https://github.com/WimSuenens/agent-plugins/issues/346) · Sister contracts [348-series](348-series.md) and [348-a3](348-a3.md) (the seams and the behaviour) · Follows the shape of [347-release](347-release.md) · Round 2: re-aligned to `main` after #347 (this repository releases per run, `docs/agents/factory.md`, *Releasing the factory plugin*)
 
 ## Paths
 
 Paths:
-- plugins/factory/.claude-plugin/plugin.json
 - CHANGELOG.md
 - README.md
 - docs/factory/release-runbook.md
 - docs/factory/reference.md
 - tests/factory/test_slice3_table.sh
 - tests/factory/test_slice6_text.sh
-- tests/factory/test_bundle_326.sh
 - contracts/348-release.md
-shared: plugins/factory/.claude-plugin/plugin.json, CHANGELOG.md
+shared: CHANGELOG.md
 
-`plugin.json` is the developer's (the `version` line only); `CHANGELOG.md`, `README.md` and `docs/factory/` the docs-writer's; the three tests QA's (pin rows 1, 2, 6 and 7 of section 4). The rest of the slice's paths are in [348-series](348-series.md) and [348-a3](348-a3.md); the slice's list is the union of the three blocks.
+`CHANGELOG.md`, `README.md` and `docs/factory/` are the docs-writer's; the two tests QA's (pin rows 1 and 2 of section 4). `plugins/factory/.claude-plugin/plugin.json` is **not** on the list: the slice raises no version. `CHANGELOG.md` stays on the `shared:` line because the release hook resolves it in the merge train (both entries kept, the branch's above `main`'s). The rest of the slice's paths are in [348-series](348-series.md) and [348-a3](348-a3.md); the slice's list is the union of the three blocks. Beside slice #349: if its contract also adds a changelog entry, both `shared:` lines name `CHANGELOG.md`, which the overlap rule counts (the lead's path comparison decides).
 
-## 1. Release class and version
+## 1. Release class, and how it is used under per-run
 
-The lead ran the release-class check on the expected paths before the brief; its answer line, quoted from the brief:
+This repository sets `release: per-run`: an item merges without a version bump, and the integrator cuts one release over everything the run merged at the run close (`docs/agents/factory.md`, *Release mode* and *Releasing the factory plugin*). So this contract names **no version** for the slice.
 
-> `needs: minor bump (standard work), 3.13.0 -> 3.14.0`
+**The class line.** The brief names the command `bash scripts/release-class.sh origin/main plugins/factory/references/baseline.md` but quotes no answer line, and my shell runs no script. Read from `scripts/release-class.sh` and `scripts/release-lib.sh` (`plugins/factory/references/*.md` is `minor`, standard work) and `plugin.json` on `origin/main` (`3.14.0`), the expected answer is:
 
-- `plugins/factory/.claude-plugin/plugin.json` `version`: `3.13.0` becomes **`3.14.0`**, a **minor** release: `references/a3.md`, `references/baseline.md` and `references/hansei.md` are standard work; `scripts/a3-check.sh` is tooling. No major: no record, ledger, marker or file layout changes (hansei stays v6, the A3 stays v4, the baseline marker stays v1, `factory-state` stays 2), so no project migrates.
-- Under the current rule (one version per merged PR, until slice #347's release mode is on main), this slice ships its own version. If #347 merges first, the merge train raises this slice to the next minor and moves the changelog heading with it; the text of this contract says `3.14.0` for that reason only. Two sentences of standard text name the version too (`hansei.md` "Release 3.14.0 keeps v6", `a3.md` `items counted` "from factory 3.14.0"); the hook does not move them, so on such a rebase the developer writes the shipped version in both, and no test pins the number in them.
-- **Fingerprints.** `standard` moves (three references); `tooling` moves (`a3-check.sh`). Both are recomputed with `bash plugins/factory/scripts/fingerprint.sh plugins/factory` after the last change of standard text and scripts (after QA's and security's pass and the last rework), written in the changelog entry's last line, never invented.
-- **The baseline after the release.** At the first update on 3.14.0, the series of every project's baseline are regrouped by the new rule ([348-series](348-series.md) D3): the 3.x minors already on a project's tracker become one series, named after its lowest 3.x release. Nothing is to do by hand: the page is derived. This slice does not rewrite the live baseline issue (#62); the next run's update does.
+> `needs: minor bump (standard work), 3.14.0 -> 3.15.0` — **unverified** (not run; the lead runs it and pastes the line here, or names a difference as a contract question)
+
+The same class follows for every path of the slice under `plugins/factory/` (`references/a3.md`, `references/baseline.md`, `references/hansei.md` are standard work, `scripts/a3-check.sh` tooling; minor is the highest).
+
+**How it is used under per-run** (factory.md, *Release class*): the answer names the class the slice's paths need, and its version is the lowest the run's release can take; the slice itself raises no version. Concretely:
+
+- `plugins/factory/.claude-plugin/plugin.json` is not changed; its `version` stays `3.14.0` on the branch.
+- No `Release:` line in the slice's entry: the class is minor, and only a major is declared by an item (`Release: major (<reason>)`). No record, ledger, marker or file layout changes (hansei stays v6, the A3 stays v4, the baseline marker stays v1, `factory-state` stays 2), so no project migrates and no major is declared.
+- At the run close, `scripts/release.sh cut` classifies against the tag `factory-v3.14.0` with `check-bump.sh`; this slice's paths make that class at least minor.
+- **Fingerprints** are not written by this slice: the cut computes them and writes them in the release's entry.
+- **Text that would name the version.** No standard text names the release that carries this slice: the `hansei.md` sentence reads "The release that carries ADR 0030 keeps v6 …" ([348-series](348-series.md) section 7) and `a3.md`'s `items counted` rule names no version ([348-a3](348-a3.md) 3.5). No test pins a version in either.
+- **The baseline after the release.** At the first update on the release that carries this slice, the series of every project's baseline are regrouped by the new rule ([348-series](348-series.md) D3): the 3.x minors already on a project's tracker become one series, named after its lowest 3.x release. Nothing is to do by hand: the page is derived. This slice does not rewrite the live baseline issue (#62); the next run's update does.
+
+**This run is frozen on 3.13.0** (see open question Q1 in the result): `docs/agents/factory.md` says a run frozen on a release before 3.14.0 merges per item whatever the file says, and the 3.13.0 plugin's `release-hook.sh` has no mode, so its *Open PR* check runs `check-bump.sh`, which refuses a branch that changes `plugins/factory/` without a bump. Section 7 lists what this contract becomes if the lead has the slice merge per item.
 
 ## 2. The changelog entry (docs-writer)
 
-`## factory 3.14.0 (#348)` above the 3.13.0 entry, in its form: a `Release:` line (`3.14.0`, a **minor** release, standard text and tooling changed, no migration, restart sessions), then for the person who runs the factory, one bullet per change:
+`## factory unreleased (#348)` at the top of the entries (above `## factory 3.14.0 (#347)` and above any other `unreleased` entry on `main`), in the form `docs/agents/factory.md` names for `release: per-run`: **no `Release:` line and no fingerprints** (the cut writes both). For the person who runs the factory, one bullet per change:
 
 - a measurement series runs on across minor and patch releases; a major release, or the person, starts a new one (ADR 0030); existing records are regrouped at the next baseline update;
 - the person starts a new series by saying so; the Lead records it in the run's A3 `answer` line (`new series from <M.N>: <date>`);
 - the baseline names the release of every item (`items by release:`), lists every `standard` of a series, and reads a v5 record's overturned count as not captured in a series that also holds v6;
 - a plugin change can be a run's experiment: its proposal names its measure in the proposing A3, and the first run on the release that carried it compares the items before and after that release, within one series;
-- the A3's `items counted` names each item's release, and an optional `interim releases` line names each interim release with its reason and how many runs of the series had one;
+- the A3's `items counted` names each item's release, and an optional `interim releases` line copies each interim release the run recorded (its version, tickets and reason, as `run-state.sh interim-releases` reads them from the run's Factory run section) and says how many runs of the series had one;
 - `a3-check.sh` checks the plugin-change experiment's counted releases and the `interim releases` line;
 
-then **Tests**, **Old texts confirmed, not changed** (the second table of section 3), **Unverified** (what only a live run shows: whether a Lead finds the carrying release of a change in a project that only uses the plugin; whether the person ever asks for a new series; the interim-release record of slice #347, read here from fixtures), and the fingerprints line. It names ADR 0030 and #348 once each.
+then **Tests**, **Old texts confirmed, not changed** (the second table of section 3), and **Unverified** (what only a live run shows: whether a Lead finds the carrying release of a change in a project that only uses the plugin; whether the person ever asks for a new series; a live run's interim release, read here from a Factory run fixture). No fingerprints line and no version anywhere in the entry. It names ADR 0030 and #348 once each.
 
 ## 3. Every text that states a changed rule (the stale-text table)
 
-**Search terms**, each run as `grep -rnF`/`git grep -nF` over the repository (`tests`, `work`, `.claude/worktrees` excluded) and again over `tests/` alone: `new series`, `starts a new series`, `opens a new series`, `starts no new series`, `starts that series`, `joins it if it exists`, `new minor`, `minor starts`, `minor release`, `major release`, `minor or major`, `major or minor`, `per minor`, `each minor`, `every minor`, `resets the baseline`, `resets on`, `per factory release`, `series per`, `cut to \`M.N\``, `→ series`, `series \`M.N\``, `of the session's release`, `is the series of the session`, `The series' standard`, `same \`M.N\``, `standard differs under`, `lists every release and every tooling`, `the records' releases only`, `leaves the old series off the issue`, `Carry-over`, `compare the older series' \`standard:\` line`, `previous series`, `read together`, `cannot arise from release series`, `v6 begins at release 3.12.0`, `nor can v6 share`, `has no series block`, `has no block`, `(its \`<M.N>\`)`, `in the block of its series`, `release moved`, `The release moved`, `plugin change`, `needs a plugin change`, `writes no override`, `Its form is an override`, `never an experiment`, `at most one experiment`, `When an experiment exists`, `experiment: yes`, `items counted`, `standard changes proposed`, `Grammar of an entry`, `interim release`, `whose \`standard\` fingerprint differs`, `for an item run on a semver release`, `the run's one override that names the measure`, `a major release resets`, `ok v4`, `known versions`, `v1, v2, v3 or v4`, `"version": "3.13.0"`, `## factory 3.13.0`, `3.13.0`. The one changed figure is the version (`3.13.0`, digits only: a version has no word form). The partial statements were searched as well: `a major release resets the baseline` (names the major only; the person now also starts a series) and `A change of plugin text is never an experiment` (names the old exclusion only), through `resets` and `never an experiment`.
+**Search terms**, each run as `grep -rnF`/`git grep -nF` over the repository (`tests`, `work`, `.claude/worktrees` excluded) and again over `tests/` alone: `new series`, `starts a new series`, `opens a new series`, `starts no new series`, `starts that series`, `joins it if it exists`, `new minor`, `minor starts`, `minor release`, `major release`, `minor or major`, `major or minor`, `per minor`, `each minor`, `every minor`, `resets the baseline`, `resets on`, `per factory release`, `series per`, `cut to \`M.N\``, `→ series`, `series \`M.N\``, `of the session's release`, `is the series of the session`, `The series' standard`, `same \`M.N\``, `standard differs under`, `lists every release and every tooling`, `the records' releases only`, `leaves the old series off the issue`, `Carry-over`, `compare the older series' \`standard:\` line`, `previous series`, `read together`, `cannot arise from release series`, `v6 begins at release 3.12.0`, `nor can v6 share`, `has no series block`, `has no block`, `(its \`<M.N>\`)`, `in the block of its series`, `release moved`, `The release moved`, `plugin change`, `needs a plugin change`, `writes no override`, `Its form is an override`, `never an experiment`, `at most one experiment`, `When an experiment exists`, `experiment: yes`, `items counted`, `standard changes proposed`, `Grammar of an entry`, `interim release`, `whose \`standard\` fingerprint differs`, `for an item run on a semver release`, `the run's one override that names the measure`, `a major release resets`, `ok v4`, `known versions`, `v1, v2, v3 or v4`, `"version": "3.13.0"`, `## factory 3.13.0`, `3.13.0`. Round 2 (after #347 merged; `git grep -nIF` and `-nIiE` on `origin/main` with `docs/agents/roles` and `docs/agents/skills` left out, and again over `tests/`): `3.14.0`, `3.14`, `series 3.14`, `baseline starts`, `starts a new`, `unreleased`, `factory unreleased`, `interim release`, `interim releases`, `run-state.sh interim-releases`, `factory <semver> (`, `"version"`, `## factory `, `Changed for`, `from factory 3.1`, `Release 3.`, `keeps v6`. Round 2 found no new stale text on `main`: #347's texts that state the series rule are its changelog entry ("Both fingerprints change, so the baseline starts a new `3.14` series") and its contract, both history. The slice changes no figure now: it names no version (round 1's changed figure, the version, is gone with the per-run rule). The partial statements were searched as well: `a major release resets the baseline` (names the major only; the person now also starts a series) and `A change of plugin text is never an experiment` (names the old exclusion only), through `resets` and `never an experiment`.
 
 | # | Text now (where) | Changed to | Role |
 |---|---|---|---|
@@ -58,19 +66,20 @@ then **Tests**, **Old texts confirmed, not changed** (the second table of sectio
 | T8 | "When an experiment exists, the A3's `problem` is the experiment's problem" (`a3.md` section 4); "The first override the run writes that meets **all** of the following is the experiment", item 5 "**Its form is an override.**" (`a3.md` section 5) | [348-a3](348-a3.md) 3.2 | developer |
 | T9 | section 2.3 has no `interim releases` line; section 9 names no check of it; section 11 "never from a series whose `standard` fingerprint differs" | [348-a3](348-a3.md) sections 6, 7, 8 | developer |
 | T10 | `a3-check.sh` header lines 2 to 9 | [348-a3](348-a3.md) section 7 | developer |
-| T11 | *Header fields* row `series` "`release` for an item run on a semver release" (`hansei.md` line 354), no note for 3.14.0 after the *Versions* paragraphs | [348-series](348-series.md) section 7 | developer |
+| T11 | *Header fields* row `series` "`release` for an item run on a semver release" (`hansei.md` line 354), no note after the *Versions* paragraphs that the series rule changed without a record change | [348-series](348-series.md) section 7 (the added sentence names no version) | developer |
 | T12 | *Release* "a major release resets the baseline"; *Countermeasure experiment* "the run's one override that names the measure" (`CONTEXT.md` lines 61, 93) | [348-series](348-series.md) section 7 | architect (this slice) |
 | T13 | ADR 0030 `status: proposed`; ADR 0012 `status: proposed` (point 3 "A baseline resets on a major or minor release only") | `accepted` with a Consequences section; `proposed, amended by 0030` | architect (this slice) |
 | T14 | "The measurement baseline resets on a minor or major release only: from 1.2.0 a project's `1.2` series begins …" (`README.md` line 209) | a series runs on across minor and patch releases; a major release or the person starts a new one (ADR 0030); earlier series stay as history | docs-writer |
 | T15 | "A minor or major release resets the baseline (ADR 0012, point 3), so a revert-as-minor starts a new baseline." (`docs/factory/release-runbook.md` line 79) | a revert as a minor stays in the running series; a revert as a major starts a new one (ADR 0030) | docs-writer |
-| T16 | 57-baseline entry "A patch or tooling-only change starts no series …", "the current series (the session's release `X.Y` …)"; 57-a3 entry "A change of plugin text is never an experiment." (`docs/factory/reference.md` lines 77, 84) | a "Changed for 3.14.0 by …" sentence on each, in the page's form, and three new entries for the 348 contracts | docs-writer |
-| T17 | `"version": "3.13.0"` (`plugin.json`) | `"version": "3.14.0"` | developer |
+| T16 | 57-baseline entry "A patch or tooling-only change starts no series …", "the current series (the session's release `X.Y` …)"; 57-a3 entry "A change of plugin text is never an experiment." (`docs/factory/reference.md` lines 77, 84) | a "Changed by #348 …" sentence on each, in the page's form but naming the slice, not a version (the release is cut at the run close); three new entries for the 348 contracts; the count line (line 9, "Thirty-eight contracts: … three from 3.10.0 …") gains the three `348-*` contracts named by the slice (`three of #348`), not by a release | docs-writer |
 
 **Old texts confirmed, not changed** (they state history or a rule that still holds):
 
 | Text (where) | Why it stays |
 |---|---|
-| `CHANGELOG.md` entries of 1.x to 3.13.0 ("a new minor starts a new series", "The baseline resets on a major or minor release only") | release records of what each version did |
+| `CHANGELOG.md` entries of 1.x to 3.14.0 ("a new minor starts a new series", "The baseline resets on a major or minor release only", 3.14.0's "Both fingerprints change, so the baseline starts a new `3.14` series") | release records of what each version did |
+| `contracts/347-release.md` ("A new minor starts series 3.14 in every baseline") and `contracts/347-release-mode.md` | records of #347 |
+| `docs/agents/factory.md` *Releasing the factory plugin* | true: this slice follows it (section 1); the run-frozen-before-3.14.0 sentence is the subject of Q1, not a stale text |
 | ADR 0012 point 3 and its *Decided inside* line; ADR 0023 "The baseline starts a new series at 3.0, as a new minor does"; ADR 0026 "Runs are compared within one series only" | decision records; 0012 is marked amended (T13); 0026 still holds |
 | `docs/factory/release-runbook.md` per-release paragraphs (lines 119, 158, 209, 324, 355) and `docs/factory/reference.md` line 105 | describe what those releases did then |
 | older contracts, requirements and reviews (`contracts/57-*`, `contracts/286-*`, `contracts/326-release.md`, `docs/requirements/*`, `reviews/*`) | records of earlier slices |
@@ -94,12 +103,14 @@ Each sentence of section 3 was cut to its distinctive phrase and searched with `
 | 3 | `tests/factory/test_baseline_a3.sh:398` | `o4-records-line-in-template` | the whole template line with its parenthesis | its first part: `- records: schema v3 and v4 read together \| schema v4 and v5 read together \| schema v3, v4 and v5 read together` |
 | 4 | `tests/factory/test_gemba.sh:460` | `g5-baseline-v3-v5-sentence` | `a series holding v3 and v5 with no v4 cannot arise from release series` | `the schemas the series holds, ascending` (the sentence is removed: a v3-and-v5 series can now arise) |
 | 5 | `tests/factory/test_a3_v4_286.sh:168` | `c2-a3-sections-4-to-7-unchanged` | `a3.md` sections 4 to 7 equal `origin/main`'s | sections 6 and 7 equal `origin/main`'s (`s67`: from `## 6. ` to `## 8. `); sections 4 and 5 change by design ([348-a3](348-a3.md) 3.2). After the merge the original check passes again; QA may keep the narrower one |
-| 6 | `tests/factory/test_slice6_text.sh:57` | `version-3-13-0` | `"version": "3.13.0"` | see open question Q1 in the result: `"version": "3.14.0"`, or (lean) one release-independent check, the `plugin.json` version equals the version of the first `## factory <version>` heading of `CHANGELOG.md` |
-| 7 | `tests/factory/test_bundle_326.sh:196` | `rel-changelog-entry-is-newest` | the first `## factory` heading is `## factory 3.13.0 (#326)` | the heading `## factory 3.13.0 (#326)` occurs exactly once (`grep -cx`); the entry checks under it are unchanged |
 | 8 | `tests/factory/fixtures/baseline/expected.tsv` rows A (lines 1, 3, 4, 98, 99), B (14, 16, 22), W (86 to 93), W2 (94), W3 (95 to 97) | the replay's series headings, `releases:`, `standard:`, `previous series` lines | the old rule: one series per minor (1.1 and 1.2; 3.7 and 3.8) | recomputed by S1: 1.1.x and 1.2.0 are one series, 3.7 and 3.8 one series. W, W2 and W3 exist to test the carry-over between two series: QA re-expresses them with a major (2.x to 3.x) or a person's start so the `previous series` lines still have two series to compare. **Unverified** which other rows move; QA re-runs the replay |
 | 9 | `tests/factory/fixtures/baseline/expected-real.tsv:12,13` | `S5+S2` series headings | `Series 1.1 — replaced by 1.2 (first item pending)`, `Series 1.2 — current` | recomputed by S1 (the 1.1 and 1.2 records are one series); **unverified** in detail |
 | 10 | `tests/factory/fixtures/baseline/a3-expected.tsv:18` and `tests/factory/baseline_replay.py:638-640` | `Q2 change` | `not comparable (release moved from 1.2 to 1.3)`, from records of 1.2.0 and 1.3.0 | same expected text, with a fixture in which 1.3 is a person's start (an A3 `new series from 1.3` entry) or a major; P and P2 (`neither` sets) **unverified**: a 1.3 record without `X` may now be a before-item |
 | 11 | `tests/factory/baseline_replay.py` (series by `M.N`: lines 331 to 340, 376, 413 to 461, 528 to 536, 609) and `tests/factory/runs_replay.py:161-163` | the replay's model of the standard | series = `M.N` of the release; runs placed by the stated `<M.N>` | S1 to S5 of [348-series](348-series.md); `fixtures/runs286/E4.expected` keeps its skip line when the blocks are given as starts (3.9, a person's 3.10) and the 3.8 A3 falls in none (**unverified**) |
+
+Rows 6 and 7 of round 1 (`test_slice6_text.sh` `version-3-13-0`, `test_bundle_326.sh` `rel-changelog-entry-is-newest`) are gone: #347 re-pointed both (now `version-is-semver` and `version-is-the-newest-release` at `test_slice6_text.sh:59-60`, and `rel-changelog-entry-once` at `test_bundle_326.sh:196`), and with no version change they hold: `plugin.json` stays `3.14.0`, and the first `^## factory [0-9]` heading stays `## factory 3.14.0 (#347)` because `## factory unreleased (#348)` does not match `[0-9]`. The row numbers below keep round 1's numbers so earlier references stay true.
+
+Also **checked**, not a pin of a changed sentence, but its result changes: `tests/factory/test_lean_rules.sh:170-176`: while `## factory unreleased (#348)` is in `CHANGELOG.md`, `ac19-changelog-has-the-standard-fingerprint` and `ac19-changelog-has-the-tooling-fingerprint` are not run and one named skip `ac19-changelog-has-the-fingerprints` (`unreleased entries wait for the run's release`) is printed instead, as #347 designed it; without that skip they would fail, because the slice moves both fingerprints and `3.14.0`'s entry holds the old ones. The suite's skip count rises by one (read, not run). `tests/factory/test_release_mode_347.sh` reads this repository's `docs/agents/factory.md` (`s10-*`), not its `CHANGELOG.md`; this slice changes neither of its inputs.
 
 Checked and **not** moving: `test_slice3_table.sh:231-243` (2.18.0 to 3.0.0 is a major: series 2.18 and 3.0 as today); `test_baseline_replay.sh:72,89,160` (`records:` and `releases:` keep their form; scenario F1 is one series under both rules); `test_baseline_a3.sh:166` (the `answer` grammar is cut from the bullet's `Grammar of an entry:` sentence, which stays; the new-series sentence must not repeat those words), `:201`, `:207`, `:406-414`, the `ac16-*` key order (no key is added to the section 2 template or the worked examples); `test_andon_text.sh:143`; `test_slice2_loop.sh:194-200`; `test_a3_check.sh:48` and `test_a3_v4_286.sh:27` (v5 stays an unknown A3 version); `test_baseline_runs_286.sh:17`, `test_lean_rules.sh:158` (the baseline still reads answers of marker v1 to v4); `test_baseline_a3.sh:424`, `test_overturns_artifacts_309.sh:46` (hansei versions unchanged). No soft pin (`if grep … then ck else skip`) was found on these sentences.
 
@@ -129,11 +140,27 @@ Found by searching `tests/` for each file's path or name (`a3.md`, `baseline.md`
 | Behaviour 1 (series start; baseline and the hansei `series:` follow) | [348-series](348-series.md) sections 3, 7 |
 | Behaviour 2 (the A3 and the baseline name the release of every item) | [348-series](348-series.md) section 4; [348-a3](348-a3.md) 3.5 |
 | Behaviour 3 (a plugin change as the experiment; `a3.md`, `a3-check.sh`) | [348-a3](348-a3.md) sections 3, 4 |
-| Behaviour 4 (interim releases and their reason; frequency) | [348-a3](348-a3.md) section 6 |
+| Behaviour 4 (interim releases and their reason; frequency) | [348-a3](348-a3.md) section 6 (read through #347's seam `run-state.sh interim-releases`) |
 | Behaviour 5 (ADR 0030 accepted) | [348-series](348-series.md) section 7 |
 | Under test 1 (3.12 and 3.13 one series; 4.0 a new one; the person's start) | [348-series](348-series.md) 3.3 |
 | Under test 2 (a plugin-change A3 passes `a3-check.sh`, readings from one series) | [348-a3](348-a3.md) 4.1, 4.2 |
 | Deliberately faked (records and A3s are fixtures; the live baseline is not rewritten) | section 1 here; fixtures under `tests/factory/fixtures/series348/` |
-| The release (minor 3.14.0, changelog, stale texts, pins) | sections 1 to 5 here |
+| The release (class minor, no version of its own; the `unreleased` changelog entry; stale texts; pins) | sections 1 to 5 here (section 7 if the slice merges per item) |
 
 No one-way door is open: ADR 0030 decides both doors and ADR 0027 decision 4 the interim release; every choice in the three contracts is a two-way door listed in their tables.
+
+## 7. If the slice merges per item (open question Q1, answer A)
+
+Only if the lead answers Q1 with A (this run, frozen on 3.13.0, merges this slice per item, as `docs/agents/factory.md` says of such a run). Everything above stays, except:
+
+| Where | Per run (above) | Per item |
+|---|---|---|
+| `Paths:` | no `plugin.json` | adds `plugins/factory/.claude-plugin/plugin.json` (developer, the `version` line only) |
+| `shared:` | `CHANGELOG.md` | `plugins/factory/.claude-plugin/plugin.json, CHANGELOG.md` |
+| Section 1 | no version | `version` `3.14.0` becomes `3.15.0` (the class line's suggestion), a minor release; the merge train's `prepare` and `tag` do the rest |
+| Section 2 heading | `## factory unreleased (#348)`, no `Release:` line, no fingerprints | `## factory 3.15.0 (#348)` with a `Release:` line (`3.15.0`, a **minor** release, standard text and tooling changed, no migration, restart sessions) and the fingerprints line, recomputed with `bash plugins/factory/scripts/fingerprint.sh plugins/factory` after the last rework |
+| `test_slice6_text.sh` `version-is-the-newest-release` | holds (3.14.0 both sides) | holds (3.15.0 both sides) |
+| `test_lean_rules.sh` `ac19-*` | one named skip | runs and passes only with the new fingerprints in the 3.15.0 entry |
+| Standard text | names no version | unchanged: still names no version (true under both answers) |
+
+What must not happen: the slice opens its PR in the per-run form under the 3.13.0 plugin. Its *Open PR* check then refuses (no bump), and should the merge train's `prepare` run, it turns `## factory unreleased (#348)` into `## factory 3.15.0 (#348)` with no `Release:` line and no fingerprints, so `ac19-*` fails on `main` after the merge (read in `scripts/release.sh` `do_prepare` and `do_changelog`, not run).

@@ -1,13 +1,16 @@
 # Lead state: #348
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhM4rMU
-- next step: wait for #347 to merge (path overlap), then rebase item/348, have the architect align its contracts to #347's interim-release seam, then the code-review decision and the Tests brief
+- next step: 6, Build (#374); then breadth check, Open PR, QA then security (not in parallel), code review, Documentation
 - open questions: none
 - frozen on: factory 3.13.0
 - ADR number: none (ADR already exists on main)
-- code review: not decided yet
+- code review: yes — trigger: shared protocols or approval/state rules (the A3 rules: what may be the run's experiment)
 
 ## Running agents
+
+- role task #374: developer a6dde08cdd29f3f3a
+
 
 
 ## Shared resources
@@ -16,7 +19,7 @@ none yet
 
 ## Interrupted
 
-none
+- role task #371, architect a4a8e9ac01d135381, since 2026-11-30T17:54Z, kind limits (5-hour usage limit, resets 03:00 Europe/Brussels), last commit: see item/348, draft work/348/03-result-architect.md (if written). Resumed 2026-11-30T17:59Z. From the limit on: no parallel roles in this item; start gate N = 1 until the slices in flight close (#349 held Ready).
 
 ## Label
 

@@ -36,7 +36,7 @@ The lead ran the release-class check on the slice's paths; its answer line, quot
 - a direct run's own texts and its plan speak of tickets and items (`expected items`, `first item leaves out`); the word slice stays for the map route, and for now in the run text both routes share (until ADR 0029's slice);
 - when your wish conflicts with a repository rule, the Lead keeps the rule and tells you in one line; it asks only on a one-way door;
 
-then **Tests**, **Old texts confirmed, not changed** (the second table of section 3), **Unverified** (what only a live run shows: whether the Lead's estimates are close enough that late overlaps stay rare; a merged item's copied ledger rows in `run-timing.sh`), and the fingerprints line (section 1).
+then **Tests**, **Old texts confirmed, not changed** (the second table of section 3), **Unverified** (what only a live run shows: whether the Lead's estimates are close enough that late overlaps stay rare), and the fingerprints line (section 1).
 
 ## 3. Every text that states a changed rule (the stale-text table)
 

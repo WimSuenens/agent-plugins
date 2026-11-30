@@ -25,5 +25,8 @@ Built by slice [#348](https://github.com/WimSuenens/agent-plugins/issues/348) ([
 - A record's series stays derived from its release and a list of series starts; no record line changes (hansei v6, A3 v4, baseline v1 keep their markers).
 - The person's start is an entry of the A3's `answer` line, `new series from <M.N>: <date>`, and never moves a record already placed.
 - The rule applies to old records too: the minors already on a tracker become one series at the next baseline update.
-- A plugin change's measure is fixed in the A3 that proposes it; the first run on the release that carried it measures it.
+- A series is named after its start: the `M.N` of the lowest release of its major, or the `M.N` the person named; never the full semver.
+- Each series block of the baseline names the release of its items in one `items by release:` line; the `items:` entries keep their form.
 - In a series holding v5 and v6 records, the v5 overturned count reads as not captured.
+- A run goes in the series of its A3's release, not of the `M.N` the A3 states, so A3s posted before this change keep their place.
+- A plugin change's measure is fixed in the A3 that proposes it; the first run on the release that carried it measures it.

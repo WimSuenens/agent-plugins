@@ -149,6 +149,59 @@ ck refuse-tickets-not-an-array-names-the-file yes "$(grep -q "^integrator: $FX/r
 printf '{"now":"2026-12-01T10:00:00Z","slices":[],"tickets":[{"id":7,"status":"Ready","estimate":"%s"}]}\n' "$FX/e101.md" >"$FX/numeric.json"
 ck numeric-id-accepted "item 7: 7" "$(bundle "$(plan numeric.json)")"
 
+# ---------- round 3, 349-bundling examples I to L: the forms of `started`, control characters, odd estimates ----------
+# I: the ledger's minute form, items out of board order. A script that reads the minute form as no time falls back to board order: 103 101.
+out="$(plan i-min.json)"; rc=$?; keep "$out"
+ck i-minute-form-start-order "0 merge-items 101 103 -- overlaps on docs/x.md docs/x.md" "$rc $(bundle "$out")"
+# I, mixed forms: 103 at 09:00Z (read 09:00:00) is earlier than 101 at 09:00:30Z. Board order and a text compare both give 101 103.
+out="$(plan i-mixed.json)"; rc=$?; keep "$out"
+ck i-mixed-forms-compare "0 merge-items 103 101 -- overlaps on docs/x.md docs/x.md" "$rc $(bundle "$out")"
+# control: a null started is left out, not refused
+sed 's/"started":"2026-12-01T09:00Z"/"started":null/' "$FX/i-min.json" >"$FX/i-null.json"
+out="$(plan i-null.json)"; ck i-null-started-left-out "0" "$?"
+# J: a started in neither form, while tickets is present: refused by place, the value never echoed
+jref() { # jref <name> <101's started as JSON>
+  local f="$FX/j-$1.json" o r e
+  sed "s/\"started\":\"2026-12-01T09:00Z\"/\"started\":$2/" "$FX/i-min.json" >"$f"
+  o="$(bash "$IN" plan "$f" 2>"$T/err")"; r=$?; e="$(cat "$T/err")"
+  ck "j-started-$1" "2||1|integrator: $f: item 2 of 2: started is not a time" "$r|$o|$(printf '%s\n' "$e" | grep -c .)|$e"
+}
+jref fraction '"2026-12-01T09:00:00.500Z"'; jref time-alone '"09:00"'; jref empty '""'; jref number '900'
+jref offset '"2026-12-01T09:00:00+00:00"'; jref date-alone '"2026-12-01"'
+ck j-value-not-echoed 0 "$(bash "$IN" plan "$FX/j-fraction.json" 2>&1 | grep -c '500')"
+# J, without a tickets key, started is not read: today's plan, no bundle line
+jq 'del(.tickets)' "$FX/j-fraction.json" >"$FX/j-no-tickets.json"
+out="$(plan j-no-tickets.json)"; rc=$?
+ck j-no-tickets-started-not-read "0|" "$rc|$(bundle "$out")"
+# K: a line break or another control character in a ticket field
+K='a field holds a line break or a control character'
+refuse k-unit-separator-in-status '[{"id":"7","status":"Rea\u001fdy","estimate":"e7.md"}]' "ticket 1 of 1: $K"
+refuse k-newline-in-status '[{"id":"7","status":"Ready\nmerge 7 -- PR 3 approved","estimate":"e7.md"}]' "ticket 1 of 1: $K"
+refuse k-newline-in-estimate '[{"id":"7","status":"Ready","estimate":"e7.md\nitem 7"}]' "ticket 1 of 1: $K"
+refuse k-newline-in-item '[{"id":"7","status":"Running","item":"80\n81"}]' "ticket 1 of 1: $K" '{"id":"80","status":"Running"}'
+refuse k-delete-in-status '[{"id":"7","status":"Ready\u007f","estimate":"e7.md"}]' "ticket 1 of 1: $K"
+refuse k-tab-in-estimate '[{"id":"7","status":"Ready","estimate":"e7\t.md"}]' "ticket 1 of 1: $K"
+refuse k-second-ticket-named '[{"id":"6","status":"Ready"},{"id":"7","status":"Ready\u0001"}]' "ticket 2 of 2: $K"
+# L: an estimate with a space or a glob character, with files the pattern would match in the current directory
+: >"$T/x.md"; : >"$T/e1.md"; : >"$T/e7.md"
+refuse l-star '[{"id":"7","status":"Ready","estimate":"*.md"}]' "ticket 1 of 1: malformed estimate"
+refuse l-question '[{"id":"7","status":"Ready","estimate":"e?.md"}]' "ticket 1 of 1: malformed estimate"
+refuse l-bracket '[{"id":"7","status":"Ready","estimate":"e[1].md"}]' "ticket 1 of 1: malformed estimate"
+refuse l-space '[{"id":"7","status":"Ready","estimate":"my e7.md"}]' "ticket 1 of 1: malformed estimate"
+# controls: a plain relative estimate in the current directory is read; row order (a malformed id comes before a malformed estimate)
+printf '%s\n' '# e7' '' 'Paths:' '- docs/x.md' 'shared: none' >"$T/e7.md"
+printf '{"now":"2026-12-01T10:00:00Z","slices":[],"tickets":[{"id":"7","status":"Ready","estimate":"e7.md"}]}\n' >"$FX/l-plain.json"
+ck l-plain-estimate-accepted "item 7: 7" "$(bundle "$(plan l-plain.json)")"
+refuse l-order-id-first '[{"id":"7 8","status":"Ready","estimate":"*.md"}]' "ticket 1 of 1: malformed id"
+refuse l-order-control-before-estimate '[{"id":"7","status":"Ready","estimate":"*.md\n"}]' "ticket 1 of 1: $K"
+# T15, T16, T17: the start gate's header and its stay line, the integrator header's started forms, run-route.md 4.3
+SG="$PLUGIN/scripts/start-gate.sh"
+ck t15-start-gate-header-bundle-lines yes "$(sed -n '2,20p' "$SG" | grep -qF 'the bundle lines (merge-items, wait, join, item) when the board has tickets, then the merge, order, advise, start, pause and measure lines, as integrator.sh prints them' && echo yes || echo no)"
+ck t15-start-gate-stays-on-merge-pending "gate: stay 401 -- item merge pending (merge-items 401 402)" "$(bash "$SG" --board "$FX/i.json" --slice 401 --event slice-ready --factory "$TBL" 2>/dev/null | grep '^gate: ')"
+ck t16-integrator-header-started-forms yes "$(awk 'NR > 1 && !/^#/ { exit } NR > 1' "$IN" | grep -qF 'YYYY-MM-DDTHH:MMZ or YYYY-MM-DDTHH:MM:SSZ' && echo yes || echo no)"
+has t17-route-plan-fields-above-artefact "$ROUTE" 'In the direct route the two fields just above `artefact` are named `expected items` and `first item leaves out`'
+hasnt t17-route-plan-no-last-two-fields "$ROUTE" 'the last two fields'
+
 # ---------- a snapshot without `tickets` gives today's plan byte for byte (the integrator of ab0a955, the merge base of #349) ----------
 BASE=ab0a955
 if git -C "$REPO" cat-file -e "$BASE^{commit}" 2>/dev/null; then

@@ -30,6 +30,14 @@ refv countermeasure 'plugin change in factory 3.14 (proposed in A3 https://githu
 refv 'series and release' "three; factory 3.14.0; standard $(printf '%064d' 0); tooling $(printf '%064d' 1)" p2-series-and-release-not-in-grammar 'series and release (not in its grammar)'
 refv 'measure targeted' 'none (needs a plugin change)' p3-no-measure 'measure targeted (plugin-change experiment without a measure)'
 refv before 'not captured (no before-item)' p4-no-before-reading 'before (plugin-change experiment without a before reading)'
+# round 4 (security L1): a before reading with nothing measured, or more measured than counted; no before-item at all
+refv before '1 (0 of 3; items #31, #32, #35; factory 3.12.0, 3.12.1, 3.13.0)' p4-zero-measured 'before (plugin-change experiment without a before reading)'
+refv before '1 (5 of 3; items #31, #32, #35; factory 3.12.0, 3.12.1, 3.13.0)' p11-more-measured-than-counted 'before (more items measured than counted)'
+refv "$IC" "before none; during none; $AFT" p12-no-before-item 'items counted (plugin-change experiment without a before-item)'
+sub2 before 'not captured (no before-item)' "$IC" "before none; during none; $AFT"; c4 "$T/m.md"; both
+ck p4-and-p12-in-order "1 refused: before (plugin-change experiment without a before reading)|refused: items counted (plugin-change experiment without a before-item)" "$RC_OUT"
+okv before '1 (3 of 3; items #31, #32, #35; factory 3.12.0, 3.12.1, 3.13.0)' p11-k-equal-n-ok
+okv before '1 (10 of 12; items #31, #32, #35; factory 3.12.0, 3.12.1, 3.13.0)' p11-k-compared-as-numbers-ok
 refv "$IC" "before #31 (3.12.0), #32, #35 (3.13.0); during none; $AFT" p7-item-without-release 'items counted (item without its release)'
 refv "$IC" "before #29 (3.11.0), #31 (3.12.0); during none; $AFT" p8-before-item-lower-minor 'items counted (before-item outside the A3'"'"'s series)'
 refv "$IC" "before #31 (3.12.0), #35 (3.14.0); during none; $AFT" p9-before-item-on-carrying-release 'items counted (before-item not on a release before the carrying release)'
@@ -69,6 +77,18 @@ refv "$IR" "${L2/2 of 4/5 of 4}" i-more-runs-with-one-than-runs 'interim release
 refv "$IR" "${L2/2 of 4/0 of 4}" i-zero-runs-with-one 'interim releases (more runs with one than runs)'
 refv "$IR" "${L2/series 3.12/series 3.13}" i-series-differs 'interim releases (series differs from the series and release line)'
 okv "$IR" "not captured (the run's interim releases line could not be read)" i-not-captured-ok
+# round 4 (security L2): the first form beside a series and release line with no series (an override A3, as 4.2's last row)
+OVC='qa-brief-names-runner (started 2026-11-09)'; OVI='before #31, #32, #35; during none; after #41, #42'
+sub2 countermeasure "$OVC" "$IC" "$OVI"; cp "$T/m.md" "$T/ov.md"
+sub 'series and release' foo "$T/ov.md"; cp "$T/m.md" "$T/ovfoo.md"
+sub "$IR" "$L2" "$T/ovfoo.md"; c4 "$T/m.md"; both
+ck i-no-series "1 refused: interim releases (no series on the series and release line)" "$RC_OUT"
+sub "$IR" "not captured (the run's interim releases line could not be read)" "$T/ovfoo.md"; c4 "$T/m.md"
+ck i-no-series-not-captured-ok "0 ok v4" "$RC $OUT"
+sub "$IR" "$L2" "$T/ov.md"; c4 "$T/m.md"; ck i-override-a3-with-series-ok "0 ok v4" "$RC $OUT"
+grep -v '^- series and release: ' "$T/m.md" > "$T/nosr.md"; c4 "$T/nosr.md"
+ck i-no-series-line-absent 1 "$(printf '%s\n' "$OUT" | grep -c '^refused: interim releases (no series on the series and release line)$')"
+ck i-no-series-line-absent-no-series-differs 0 "$(printf '%s\n' "$OUT" | grep -c 'series differs')"
 okv "$IR" "not captured (the run's Factory run section is not readable)" i-not-captured-section-ok
 refv "$IR" "" i-blank 'interim releases (blank)'
 refv "$IR" "3.14.1 #350 (urgent fix of the merge gate)" i-no-count-not-in-grammar 'interim releases (not in its grammar)'

@@ -7,6 +7,8 @@
 # v4 is v3 plus four lines (run timing, discipline, run compared, guardrails) after calibration experiments and before still uncertain.
 # The order is checked in two tracks: the v1 to v3 keys among themselves (a v4 key never moves their position), and the four v4 keys from the
 # position after calibration experiments up to the first line of the first key present after them.
+# It also checks the optional v4 interim releases line (after guardrails), and, when the countermeasure is a plugin change, the
+# releases of the counted items (references/a3.md sections 2.3 and 12).
 # Changes no file, reads nothing but its argument, makes no network call.
 
 if [ $# -ne 1 ]; then
@@ -83,9 +85,81 @@ function runtiming(v,   pre, i, n, sl, vals, isnc, anync, sum) {
   if (durmin(vals[2]) != durmin(vals[1]) - sum) return "adjusted is not raw less the blocked minutes"
   return ""
 }
+# semver helpers: SV is the pattern of a semver, compared as numbers (major, minor, patch)
+function semcmp(a, b,   x, y, i) {
+  split(a, x, "."); split(b, y, ".")
+  for (i = 1; i <= 3; i++) { if (x[i] + 0 < y[i] + 0) return -1; if (x[i] + 0 > y[i] + 0) return 1 }
+  return 0
+}
+# below S: another major than the series S (M.N), or the same major and a lower minor
+function outside(r, s,   x, y) { split(r, x, "."); split(s, y, "."); return (x[1] + 0 != y[1] + 0 || x[2] + 0 < y[2] + 0) }
+function pcemit(key, why) { if (!((key, why) in pcseen)) { pcseen[key, why] = 1; pc[key] = pc[key] "\n" why } }
+# itemlist: 1 when l is none or #<n>[ (<semver>)] entries joined by ", "; fills the global arrays IR (releases, "" when none) and ni
+function itemlist(l, pfx,   parts, np, i, e) {
+  ni[pfx] = 0
+  if (l == "none") return 1
+  np = split(l, parts, ", ")
+  for (i = 1; i <= np; i++) {
+    e = parts[i]
+    if (e ~ ("^#[0-9]+$")) { ni[pfx]++; IR[pfx, ni[pfx]] = ""; continue }
+    if (e !~ ("^#[0-9]+ \\(" SV "\\)$")) return 0
+    sub(/^#[0-9]+ \(/, "", e); sub(/\)$/, "", e)
+    ni[pfx]++; IR[pfx, ni[pfx]] = e
+  }
+  return 1
+}
+# plugincheck: the checks of references/a3.md section 12 for a plugin-change countermeasure; fills pc[<key>]
+function plugincheck(   cm, sr, S, C, ic, rest, b, d, a, i, r, outa) {
+  cm = val["countermeasure"]
+  if (cm !~ ("^plugin change in factory " SV " \\(proposed in A3 https://[^ ()]+\\)$")) { pcemit("countermeasure", "not in its grammar"); return }
+  C = cm; sub(/^plugin change in factory /, "", C); sub(/ .*$/, "", C)
+  if (cnt["series and release"] == 0 || val["series and release"] == "") return   # already refused as missing or blank
+  sr = val["series and release"]
+  if (sr !~ ("^[0-9]+\\.[0-9]+; factory " SV "(;|$)")) { pcemit("series and release", "not in its grammar"); return }
+  S = sr; sub(/;.*$/, "", S)
+  if (cnt["measure targeted"] > 0 && val["measure targeted"] ~ /^none/) pcemit("measure targeted", "plugin-change experiment without a measure")
+  if (cnt["before"] > 0 && val["before"] != "" && val["before"] !~ ("^[^ ()]+ \\([0-9]+ of [0-9]+; items #[0-9]+(, #[0-9]+)*; factory " SV "(, " SV ")*\\)$")) pcemit("before", "plugin-change experiment without a before reading")
+  if (cnt["items counted"] == 0 || val["items counted"] == "") return
+  ic = val["items counted"]
+  if (index(ic, "before ") != 1) { pcemit("items counted", "not in its grammar"); return }
+  rest = substr(ic, 8); i = index(rest, "; during ")
+  if (i == 0) { pcemit("items counted", "not in its grammar"); return }
+  b = substr(rest, 1, i - 1); rest = substr(rest, i + 9); i = index(rest, "; after ")
+  if (i == 0) { pcemit("items counted", "not in its grammar"); return }
+  d = substr(rest, 1, i - 1); a = substr(rest, i + 8)
+  if (!itemlist(b, "b") || !itemlist(d, "d") || !itemlist(a, "a")) { pcemit("items counted", "not in its grammar"); return }
+  outa = 0
+  for (i = 1; i <= ni["a"]; i++) if (IR["a", i] != "" && outside(IR["a", i], S)) outa = 1
+  if (outa && cnt["change"] > 0 && index(val["change"], "not comparable (release moved from ") != 1) pcemit("change", "after-item outside the A3\047s series")
+  for (i = 1; i <= ni["b"]; i++) if (IR["b", i] == "") pcemit("items counted", "item without its release")
+  for (i = 1; i <= ni["a"]; i++) if (IR["a", i] == "") pcemit("items counted", "item without its release")
+  for (i = 1; i <= ni["b"]; i++) if (IR["b", i] != "" && outside(IR["b", i], S)) pcemit("items counted", "before-item outside the A3\047s series")
+  for (i = 1; i <= ni["b"]; i++) if (IR["b", i] != "" && semcmp(IR["b", i], C) >= 0) pcemit("items counted", "before-item not on a release before the carrying release")
+  for (i = 1; i <= ni["a"]; i++) if (IR["a", i] != "" && semcmp(IR["a", i], C) < 0) pcemit("items counted", "after-item not on the carrying release or later")
+}
+function emitpc(key,   n, ws, j) { if (!(key in pc)) return; n = split(substr(pc[key], 2), ws, "\n"); for (j = 1; j <= n; j++) emit(key, ws[j]) }
+# interim: "" when the interim releases value (references/a3.md section 2.3) holds, else the refusal reason
+function interim(v, S,   tail, p, k, ent, np, parts, i, nums, j, r, ser) {
+  if (v ~ /^not captured/) return (v ~ /^not captured \([^()]+\)$/) ? "" : "not in its grammar"
+  if (!match(v, " " EM " runs with one: [0-9]+ of [0-9]+ in series [0-9]+\\.[0-9]+$")) return "not in its grammar"
+  tail = substr(v, RSTART + length(" " EM " runs with one: ")); ent = substr(v, 1, RSTART - 1)
+  p = index(ent, ": ")
+  if (p == 0) return "not in its grammar"
+  k = substr(ent, 1, p - 1); ent = substr(ent, p + 2)
+  if (k !~ /^[1-9][0-9]*$/ || ent == "") return "not in its grammar"
+  np = split(ent, parts, "; ")
+  for (i = 1; i <= np; i++) if (parts[i] !~ /^[0-9A-Za-z][0-9A-Za-z.+-]* #[0-9]+( #[0-9]+)* \([^;()|]+\)$/) return "not in its grammar"
+  split(tail, nums, " ")   # <j> of <r> in series <M.N>
+  j = nums[1] + 0; r = nums[3] + 0; ser = nums[6]
+  if (k + 0 != np) return "count does not match the entries"
+  if (j > r || j == 0) return "more runs with one than runs"
+  if (S != "" && ser != S) return "series differs from the series and release line"
+  return ""
+}
 
 BEGIN {
-  nk = split("run|series and release|problem|evidence|waste|gemba (targeted)|5 whys|CHAIN|process item to change|countermeasure|measure targeted|before|after|change|target|items counted|events|issues filed during the run|not detectable from records|calibration experiments|run timing|discipline|run compared|guardrails|still uncertain|other problems seen|other overrides|standard changes proposed|baseline|answer", K, "|")
+  SV = "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+  nk = split("run|series and release|problem|evidence|waste|gemba (targeted)|5 whys|CHAIN|process item to change|countermeasure|measure targeted|before|after|change|target|items counted|events|issues filed during the run|not detectable from records|calibration experiments|run timing|discipline|run compared|guardrails|interim releases|still uncertain|other problems seen|other overrides|standard changes proposed|baseline|answer", K, "|")
   split("transport inventory motion waiting overproduction over-processing defects skills", T, " ")
   skip = ""; nf = 0; firstnum = 0; nwl = 0; whysl = 0; cite = 0; nev = 0; evbad = 0; evfa = 0; nexp = 0
 }
@@ -134,13 +208,25 @@ END {
   prev = 0
   # the upper bound of the v4 track: the first line of the first key present after the four
   ub = 0; after = 0
-  for (i = 1; i <= nk; i++) { if (K[i] == "guardrails") { after = 1; continue } if (after && cnt[K[i]] > 0) { ub = first[K[i]]; break } }
+  for (i = 1; i <= nk; i++) { if (K[i] == "guardrails") { after = 1; continue } if (after && K[i] != "interim releases" && cnt[K[i]] > 0) { ub = first[K[i]]; break } }
+  if (val["countermeasure"] ~ /^plugin change/) plugincheck()
+  SER = ""; if (val["series and release"] ~ /^[0-9]+\.[0-9]+;/) { SER = val["series and release"]; sub(/;.*$/, "", SER) }
   D = "([0-9]m|[1-5][0-9]m|[1-9][0-9]*h[0-5][0-9]m)"; KN = "[0-9]+ of [0-9]+ runs"
   DIFF = "(0m|[+-]([1-9]m|[1-5][0-9]m|[1-9][0-9]*h[0-5][0-9]m))"
   RCM = "^raw " D " \\(" KN "\\), this run " D ", difference " DIFF "; adjusted " D " \\(" KN "\\), this run " D ", difference " DIFF "$"
   for (i = 1; i <= nk; i++) {
+    if (i > 1) emitpc(K[i - 1])   # the plugin-change refusals of the key before, after its own
     k = K[i]
-    isnew = (k == "waste" || k == "gemba (targeted)" || k == "target")
+    if (k == "interim releases") {   # optional, v4 only, in the v4 track after guardrails
+      if (!v4) { for (j = 0; j < cnt[k]; j++) emit(k, "not part of v" ver); continue }
+      if (cnt[k] == 0) continue
+      if (cnt[k] > 1) emit(k, "repeated")
+      if (val[k] == "") emit(k, "blank")
+      if ((cnt["guardrails"] > 0 && first[k] < first["guardrails"]) || (prev4 > 0 && first[k] < prev4) || (ub > 0 && first[k] > ub)) emit(k, "out of order")
+      if (val[k] != "") { r = interim(val[k], SER); if (r != "") emit(k, r) }
+      continue
+    }
+    isnew =(k == "waste" || k == "gemba (targeted)" || k == "target")
     kname = (k == "CHAIN") ? "process item to change (chain)" : k
     if (isnew && !v2) {
       for (j = 0; j < cnt[k]; j++) emit(kname, "not part of v1")

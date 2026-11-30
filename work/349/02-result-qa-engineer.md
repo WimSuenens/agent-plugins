@@ -2,8 +2,8 @@
 Status: working
 Abnormality: none
 Progress:
-  Done: brief checked (author WimSuenens, marker qa-engineer 1)
-  Next: write tests/factory/test_items_349.sh and its fixtures; move the three pin rows; measure byte margin and ledger rows
+  Done: brief checked (author WimSuenens, marker qa-engineer 1); test_items_349.sh, fixtures/items349/ and the three pin rows (39382a9); byte margin and ledger replay measured
+  Next: full suite against the scratch reference build, then the result
 Summary: in progress
 Artifacts: none
 Decisions: none

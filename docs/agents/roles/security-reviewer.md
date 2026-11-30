@@ -12,6 +12,7 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - Per-minute loops: probe an absurd `started:` (1970) for CPU cost; rate informational.
 - Scripts that now print a failed git call's output: git 2.39 strips `user:token@` from URLs in push/ls-remote errors (probe with a fake origin), but `branch -D` / worktree errors carry absolute paths, so check the home-path route. Item 326.
 - New subcommands that reuse a shared clean-up or push/merge path (`merge-train.sh cut`): probe a pre-existing remote branch of the same name (the shared clean-up deletes it) and pre-existing commits on the branch (merged under the new approval). Stub `gh` on PATH; a bare local origin is enough. Item 347.
+- Honesty guards (F7) in a check: probe the shapes the standard's text forbids but the regex allows, such as `0 of n`, `k > n`, an empty item list beside a reading, or a cross-check skipped when the other line does not parse. They are usually contract gaps, so rate them low and route them to the architect. Item 348.
 
 ## Skills used
 

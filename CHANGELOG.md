@@ -22,7 +22,7 @@ The decision is [ADR 0030](docs/adr/0030-a-series-spans-releases-until-a-major-r
 
 **Unverified.** Nothing ran in a live factory session. What only a live run shows: whether a Lead finds the release that carried a change in a project that only uses the plugin; whether the person ever asks for a new series; and the first interim release of a run that the `interim releases` line records (read here from a Factory run fixture).
 
-Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-11-30: standard `79153e904a9d7637cbf8f3262010331c121d063a027746008d1a216b2ee31d69`, tooling `8b44fc36cb08fe5d30cae190da64039d88234f263469f0a9a13bf6c235154423`.
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-11-30: standard `674e9867fcea869358e3fa51b56fd6cd6332a9430536a782b272b4acb03daeae`, tooling `6150485ac63c59793c6778938d1be5cd0f676f78df6a7199f536e2d2ab601e82`.
 
 ## factory 3.14.0 (#347)
 

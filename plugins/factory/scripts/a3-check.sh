@@ -109,16 +109,22 @@ function itemlist(l, pfx,   parts, np, i, e) {
   return 1
 }
 # plugincheck: the checks of references/a3.md section 12 for a plugin-change countermeasure; fills pc[<key>]
-function plugincheck(   cm, sr, S, C, ic, rest, b, d, a, i, r, outa) {
+function plugincheck(   cm, sr, S, C, ic, rest, b, d, a, i, r, outa, kn, knv) {
   cm = val["countermeasure"]
   if (cm !~ ("^plugin change in factory " SV " \\(proposed in A3 https://[^ ()]+\\)$")) { pcemit("countermeasure", "not in its grammar"); return }
   C = cm; sub(/^plugin change in factory /, "", C); sub(/ .*$/, "", C)
   if (cnt["series and release"] == 0 || val["series and release"] == "") return   # already refused as missing or blank
   sr = val["series and release"]
-  if (sr !~ ("^[0-9]+\\.[0-9]+; factory " SV "(;|$)")) { pcemit("series and release", "not in its grammar"); return }
+  if (sr !~ ("^[0-9]+\\.[0-9]+; factory " SV "(;|$)")) { pcemit("series and release", "not in its grammar"); P2FAIL = 1; return }
   S = sr; sub(/;.*$/, "", S)
   if (cnt["measure targeted"] > 0 && val["measure targeted"] ~ /^none/) pcemit("measure targeted", "plugin-change experiment without a measure")
-  if (cnt["before"] > 0 && val["before"] != "" && val["before"] !~ ("^[^ ()]+ \\([0-9]+ of [0-9]+; items #[0-9]+(, #[0-9]+)*; factory " SV "(, " SV ")*\\)$")) pcemit("before", "plugin-change experiment without a before reading")
+  if (cnt["before"] > 0 && val["before"] != "") {
+    if (val["before"] !~ ("^[^ ()]+ \\(([1-9][0-9]*) of ([1-9][0-9]*); items #[0-9]+(, #[0-9]+)*; factory " SV "(, " SV ")*\\)$")) pcemit("before", "plugin-change experiment without a before reading")
+    else {   # P11: k measured above n counted, as numbers
+      kn = val["before"]; sub(/^[^(]*\(/, "", kn); sub(/;.*$/, "", kn); split(kn, knv, " of ")
+      if (knv[1] + 0 > knv[2] + 0) pcemit("before", "more items measured than counted")
+    }
+  }
   if (cnt["items counted"] == 0 || val["items counted"] == "") return
   ic = val["items counted"]
   if (index(ic, "before ") != 1) { pcemit("items counted", "not in its grammar"); return }
@@ -128,6 +134,7 @@ function plugincheck(   cm, sr, S, C, ic, rest, b, d, a, i, r, outa) {
   if (i == 0) { pcemit("items counted", "not in its grammar"); return }
   d = substr(rest, 1, i - 1); a = substr(rest, i + 8)
   if (!itemlist(b, "b") || !itemlist(d, "d") || !itemlist(a, "a")) { pcemit("items counted", "not in its grammar"); return }
+  if (ni["b"] == 0) pcemit("items counted", "plugin-change experiment without a before-item")
   outa = 0
   for (i = 1; i <= ni["a"]; i++) if (IR["a", i] != "" && outside(IR["a", i], S)) outa = 1
   if (outa && cnt["change"] > 0 && index(val["change"], "not comparable (release moved from ") != 1) pcemit("change", "after-item outside the A3\047s series")
@@ -153,7 +160,8 @@ function interim(v, S,   tail, p, k, ent, np, parts, i, nums, j, r, ser) {
   j = nums[1] + 0; r = nums[3] + 0; ser = nums[6]
   if (k + 0 != np) return "count does not match the entries"
   if (j > r || j == 0) return "more runs with one than runs"
-  if (S != "" && ser != S) return "series differs from the series and release line"
+  if (S == "") return P2FAIL ? "" : "no series on the series and release line"   # after a P2 refusal: one fault, one line
+  if (ser != S) return "series differs from the series and release line"
   return ""
 }
 

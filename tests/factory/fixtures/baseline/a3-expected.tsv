@@ -29,3 +29,12 @@ P2	before	#5
 P2	during	#6,#12
 P2	after	#7,#8
 P2	neither	#13,#14,#15,#16
+Q2n	change	-1 — toward the intended direction (down)
+Pn	before	#5,#8
+Pn	during	#6
+Pn	after	#7
+Pn	neither	#9,#10,#11
+P2n	before	#5,#13
+P2n	during	#6,#12
+P2n	after	#7,#8
+P2n	neither	#14,#15,#16

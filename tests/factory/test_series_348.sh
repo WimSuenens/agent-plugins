@@ -175,4 +175,75 @@ ck t-adr-0030-consequences 1 "$(grep -c '^## Consequences' "$ADR30")"
 ck t-adr-0012-amended-by-0030 1 "$(grep -ciE 'status: proposed, amended by 0030' "$ADR12")"
 hasnt t-context-no-major-resets-the-baseline "$REPO/CONTEXT.md" 'a major release resets the baseline'
 has t-context-major-or-person-starts "$(nb "$REPO/CONTEXT.md")" 'starts a new measurement series'
+# ============================================================ the series rule replayed (348-series 3.3, 4, 5): baseline_replay.py body
+# The expected lines (fixtures/series348/expected.tsv) were written from the contract before the replay ran. Records are built from
+# fixtures/series348/record.md with the values of records.tsv; A3s carry only the marker and their answer line.
+PY="$REPO/tests/factory/baseline_replay.py"
+hex() { printf '%s' "$1" | shasum -a 256 | cut -c1-64; }
+url() { printf 'https://example.invalid/shop/issues/%s#issuecomment-9%s' "$1" "$1"; }
+mkrec() {  # mkrec <name> -> one JSON line, the shape Find records returns
+  local row n it ver rel tag ca ser ovt; row="$(grep -E "^$1	" "$FX/records.tsv")"
+  IFS="$(printf '\t')" read -r n it ver rel tag ca ser ovt <<EOF2
+$row
+EOF2
+  sed -e "s/@VER@/$ver/" -e "s/@ITEM@/$it/g" -e "s/@SERIES@/$ser/" -e "s/@REL@/$rel/" -e "s/@STD@/$(hex "$tag")/" -e "s/@OVT@/$ovt/" "$FX/record.md" > "$T/rec-$n.md"
+  jq -cn --arg id "9$it" --arg url "$(url "$it")" --arg ca "$ca" --rawfile body "$T/rec-$n.md" '{id: ($id|tonumber), html_url: $url, created_at: $ca, body: $body}'
+}
+mka3() {  # mka3 <name> -> one JSON line, the shape Find A3s returns
+  local row n cid ca ans; row="$(grep -E "^$1	" "$FX/a3s.tsv")"
+  IFS="$(printf '\t')" read -r n cid ca ans <<EOF2
+$row
+EOF2
+  printf '<!-- factory:a3 v4 -->\n## A3: run #40 Synthetic map\n\n- run: #40 — closed\n- answer: %s\n' "$ans" > "$T/a3-$n.md"
+  jq -cn --arg id "$cid" --arg url "https://example.invalid/shop/issues/40#issuecomment-$cid" --arg ca "$ca" --rawfile body "$T/a3-$n.md" '{id: ($id|tonumber), html_url: $url, created_at: $ca, body: $body}'
+}
+grep -v '^#' "$FX/scenarios.tsv" | while IFS="$(printf '\t')" read -r sc rel tag recs a3s what; do
+  : > "$T/r-$sc.jsonl"; : > "$T/a-$sc.jsonl"
+  for n in $(echo "$recs" | tr ',' ' '); do mkrec "$n" >> "$T/r-$sc.jsonl"; done
+  [ "$a3s" = "-" ] || for n in $(echo "$a3s" | tr ',' ' '); do mka3 "$n" >> "$T/a-$sc.jsonl"; done
+  python3 -I "$PY" body "$T/r-$sc.jsonl" "$rel" - "$T/a-$sc.jsonl" "$(hex "$tag")" > "$T/out-$sc.md" 2>"$T/err-$sc"
+done
+# expand <text>: the tags of expected.tsv to their values
+expand() {
+  local x="$1" t
+  for t in S12 S13 S13x S40 S41 S42 S43 S50; do x="${x//<$t>/$(hex "$t")}"; done
+  for t in 11 12 13 14 15 16 17 18 20 21 22; do x="${x//<u$t>/$(url "$t")}"; done
+  for t in 41:9541 42:9542 43:9543 4x:9544; do x="${x//<a${t%%:*}>/https://example.invalid/shop/issues/40#issuecomment-${t#*:}}"; done
+  printf '%s' "$x"
+}
+grep -v '^#' "$FX/expected.tsv" | while IFS="$(printf '\t')" read -r sc kind text; do
+  [ -n "$sc" ] || continue
+  want="$(expand "$text")"; f="$T/out-$sc.md"
+  case "$kind" in
+    line) grep -qxF -- "$want" "$f" && r=ok || r=FAIL ;;
+    frag) grep -qF -- "$want" "$f" && r=ok || r=FAIL ;;
+    absent) grep -qF -- "$want" "$f" && r=FAIL || r=ok ;;
+  esac
+  echo "$r" >> "$T/series-results"
+  [ "$r" = ok ] && echo "ok   series-$sc $kind: $(printf '%s' "$text" | cut -c1-70)" || { echo "FAIL series-$sc $kind: $text"; [ -s "$T/err-$sc" ] && sed 's/^/     /' "$T/err-$sc" | tail -3; }
+done
+ck series-replay-every-expected-line 0 "$(grep -c FAIL "$T/series-results")"
+ck series-replay-lines-were-checked 1 "$([ "$(grep -c . "$T/series-results")" -ge 40 ] && echo 1 || echo 0)"
+# the person's start never moves a record already placed: series 3.12 reads the same with and without the 4.2 start
+blk312() { awk '/^### Series 3\.12 / { f = 1; next } /^### |^## / { f = 0 } f && !/^- previous series/' "$1"; }
+ck series-start-moves-no-earlier-record "$(blk312 "$T/out-S1n.md")" "$(blk312 "$T/out-S1.md")"
+# a pure function of the records: the update run twice, and on the records in another order, gives the same text
+tail -r "$T/r-S1.jsonl" > "$T/r-S1-rev.jsonl"
+ck series-record-order-does-not-matter "$(cat "$T/out-S1.md")" "$(python3 -I "$PY" body "$T/r-S1-rev.jsonl" 4.2.0 - "$T/a-S1.jsonl" "$(hex S42)")"
+# every record named in a series block is named once in its items by release line (excluded, skipped and calibration records never)
+ck series-items-by-release-covers-every-item "$(grep -E '^- items: [1-9]' "$T/out-S1e.md" | grep -oE '#[0-9]+ ' | tr -d ' ' | sort | paste -sd' ' -)" "$(grep '^- items by release: ' "$T/out-S1e.md" | grep -oE '#[0-9]+' | sort | paste -sd' ' -)"
+
+# ============================================================ runs placed by their release (348-series section 6): runs_replay.py
+RPY="$REPO/tests/factory/runs_replay.py"; V4="$REPO/tests/factory/fixtures/a3/v4-ok.md"
+run_a3() {  # run_a3 <map> <stated M.N> <semver> <created_at> -> one JSON line
+  sed -e "s/^- run: .*/- run: #$1 — closed/" -e "s/^- series and release: [0-9.]*; factory [0-9.]*;/- series and release: $2; factory $3;/" "$V4" > "$T/run-$1.md"
+  jq -cn --arg url "https://example.invalid/issues/$1#issuecomment-$1" --arg ca "$4" --rawfile body "$T/run-$1.md" '{html_url: $url, created_at: $ca, body: $body}'
+}
+run_a3 500 3.10 3.10.0 2027-01-01T10:00:00Z > "$T/runs6.jsonl"
+python3 -I "$RPY" runs "$T/runs6.jsonl" 3.12,3.9 > "$T/runs6.out"
+ck s5-old-a3-goes-in-the-series-its-release-falls-in "#500" "$(awk '/^### Series 3\.9$/ { f = 1; next } /^### / { f = 0 } f && /^- runs: 1 runs: /' "$T/runs6.out" | grep -oE '#500')"
+ck s5-no-skip-line-for-it 0 "$(grep -c 'skipped: A3' "$T/runs6.out")"
+run_a3 501 2.8 2.8.0 2027-01-02T10:00:00Z > "$T/runs7.jsonl"
+python3 -I "$RPY" runs "$T/runs7.jsonl" 3.9 > "$T/runs7.out"
+ck s5-release-in-no-block-keeps-the-skip-line "- skipped: A3 https://example.invalid/issues/501#issuecomment-501 (series 2.8 has no block)" "$(grep 'skipped: A3' "$T/runs7.out")"
 done_

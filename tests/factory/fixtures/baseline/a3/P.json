@@ -2,53 +2,58 @@
  "experiment": {
   "name": "X",
   "series": "1.2",
-  "reference": []
+  "reference": [],
+  "starts": [
+   "1.2",
+   "1.3"
+  ],
+  "starts_why": "#348: 1.3 is a series only by the person's start (an A3 answer entry new series from 1.3); a minor alone starts none"
  },
  "records": [
   {
    "item": 5,
-   "series": "1.2",
-   "overrides": {}
+   "overrides": {},
+   "release": "1.2.0"
   },
   {
    "item": 6,
-   "series": "1.2",
    "overrides": {
     "X": "from"
-   }
+   },
+   "release": "1.2.0"
   },
   {
    "item": 7,
-   "series": "1.2",
    "overrides": {
     "X": "whole"
    },
-   "in_run": true
+   "in_run": true,
+   "release": "1.2.0"
   },
   {
    "item": 8,
-   "series": "1.3",
-   "overrides": {}
+   "overrides": {},
+   "release": "1.3.0"
   },
   {
    "item": 9,
-   "series": "1.2",
    "calibration": true,
-   "overrides": {}
+   "overrides": {},
+   "release": "1.2.0"
   },
   {
    "item": 10,
-   "series": "1.2",
    "overrides": {
     "Y": "from"
-   }
+   },
+   "release": "1.2.0"
   },
   {
    "item": 11,
-   "series": "1.2",
    "overrides": {
     "Z": "whole"
-   }
+   },
+   "release": "1.2.0"
   }
  ]
 }

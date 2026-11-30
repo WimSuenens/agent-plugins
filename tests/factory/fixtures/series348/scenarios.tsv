@@ -1,0 +1,8 @@
+# scenario	session release	session standard tag	records	A3s	what it shows
+S1	4.2.0	S42	r11,r12,r13,r14,r15,r16,r17	a42	3.3: 3.12 and 3.13 one series (#11 to #13), 4.0 opens one (#15), the person's start at 4.2 (#17)
+S1n	4.2.0	S42	r11,r12,r13,r14,r15,r16,r17	-	3.3 contrast: no A3 entry, #17 joins 4.0; previous series compared on 3.12's newest standard
+S1c	4.2.0	S42	r11,r12,r13,r14,r15,r16,r17	a41	3.3 contrast: a start at a release that already has a record is skipped and moves no record
+S1d	4.3.0	S43	r11,r12,r13,r14,r15,r16,r17	a42,a43	3.3 contrast: the person's start with no record yet is the current series, empty
+S1e	4.2.0	S42	r11,r12,r13,r14,r15,r16,r17,r18	a42,a4x	3.3 contrast: a calibration record is in no series; an entry out of its grammar is skipped
+MIX	5.0.1	S50	r20,r21	-	section 5: a v5 record's overturned count in a series that also holds v6
+V5	5.0.1	S50	r20,r22	-	section 5 contrast: two v5 records alone read as today

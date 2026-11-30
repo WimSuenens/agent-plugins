@@ -1,27 +1,47 @@
-A	line	### Series 1.2 — current
-A	line	- items: 1 items: #103 https://example.invalid/shop/issues/103#issuecomment-9103
-A	line	### Series 1.1 — replaced 2026-11-05 by 1.2
-A	line	- releases: factory 1.1.0, 1.1.1
-A	line	- items: 2 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101; #104 https://example.invalid/shop/issues/104#issuecomment-9104
-A	line	#### Section — whole-item overrides: none — history (series replaced)
-A	line	#### Section — whole-item overrides: none — reference
+Ap	line	### Series 1.2 — current
+Ap	line	- items: 1 items: #103 https://example.invalid/shop/issues/103#issuecomment-9103
+Ap	line	### Series 1.1 — replaced 2026-11-05 by 1.2
+Ap	line	- releases: factory 1.1.0, 1.1.1
+Ap	line	- items: 2 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101; #104 https://example.invalid/shop/issues/104#issuecomment-9104
+Ap	line	#### Section — whole-item overrides: none — history (series replaced)
+Ap	line	#### Section — whole-item overrides: none — reference
+A	line	### Series 1.1 — current
+A	line	- releases: factory 1.1.0, 1.1.1, 1.2.0
+A	line	- items by release: factory 1.1.0: #101; factory 1.1.1: #104; factory 1.2.0: #103
+A	line	- items: 3 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101; #104 https://example.invalid/shop/issues/104#issuecomment-9104; #103 https://example.invalid/shop/issues/103#issuecomment-9103
+A	absent	### Series 1.2
+A	absent	replaced
+Ap	line	- items by release: factory 1.2.0: #103
+Ap	line	- items by release: factory 1.1.0: #101; factory 1.1.1: #104
 A	line	- #106 https://example.invalid/shop/issues/106#issuecomment-9106 — factory `9147301f75c3 (pre-release install, no semver)`
+Ap	line	- #106 https://example.invalid/shop/issues/106#issuecomment-9106 — factory `9147301f75c3 (pre-release install, no semver)`
 A	line	- skipped: #107 https://example.invalid/shop/issues/107#issuecomment-9107 (schema v1)
+Ap	line	- skipped: #107 https://example.invalid/shop/issues/107#issuecomment-9107 (schema v1)
 A	line	- excluded: #105 https://example.invalid/shop/issues/105#issuecomment-9105 (standard differs under 1.1; the declared release step was skipped, see andon kind 6)
+Ap	line	- excluded: #105 https://example.invalid/shop/issues/105#issuecomment-9105 (standard differs under 1.1; the declared release step was skipped, see andon kind 6)
 A	absent	#110
+Ap	absent	#110
 A	absent	#111
+Ap	absent	#111
 A	absent	#106 https://example.invalid/shop/issues/106#issuecomment-9106; 
-B	line	### Series 1.2 — current
-B	line	- items: 0 items
-B	line	- standard: not captured (no items in series)
-B	line	- tooling: not captured (no items in series)
-B	line	- lead time: total not captured (no items in series); agent working not captured (no items in series); waiting for the person not captured (no items in series); waiting on limits not captured (no items in series); stalled not captured (no items in series); interrupted not captured (no items in series); andon not captured (no items in series)
-B	line	- first-pass yield: qa not captured (no items in series); security not captured (no items in series); acceptance demo not captured (no items in series)
-B	line	- escaped defects: not captured (no items in series)
-B	line	- doors: not captured (no items in series)
-B	line	### Series 1.1 — replaced by 1.2 (first item pending)
-B	line	- items: 1 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101
+Ap	absent	#106 https://example.invalid/shop/issues/106#issuecomment-9106; 
+Bp	line	### Series 1.2 — current
+Bp	line	- items: 0 items
+Bp	line	- standard: not captured (no items in series)
+Bp	line	- tooling: not captured (no items in series)
+Bp	line	- lead time: total not captured (no items in series); agent working not captured (no items in series); waiting for the person not captured (no items in series); waiting on limits not captured (no items in series); stalled not captured (no items in series); interrupted not captured (no items in series); andon not captured (no items in series)
+Bp	line	- first-pass yield: qa not captured (no items in series); security not captured (no items in series); acceptance demo not captured (no items in series)
+Bp	line	- escaped defects: not captured (no items in series)
+Bp	line	- doors: not captured (no items in series)
+Bp	line	### Series 1.1 — replaced by 1.2 (first item pending)
+Bp	line	- items: 1 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101
+B	line	### Series 1.1 — current
+B	line	- items by release: factory 1.1.0: #101
+B	absent	### Series 1.2
+B	absent	first item pending
+Bp	line	- items by release: none
 B	line	- skipped: #107 https://example.invalid/shop/issues/107#issuecomment-9107 (schema v1)
+Bp	line	- skipped: #107 https://example.invalid/shop/issues/107#issuecomment-9107 (schema v1)
 C	line	- lead time: total 47m (1 of 1 items); agent working 30m (1 of 1 items); waiting for the person 9m (1 of 1 items); waiting on limits 0m (1 of 1 items); stalled 0m (1 of 1 items); interrupted 0m (1 of 1 items); andon 8m (1 of 1 items)
 C	line	  the parts are read on their own: their medians need not add up to the total's
 C	line	- first-pass yield: qa pass first time 1; security pass first time 1; acceptance demo not captured 1 (1 of 1 items: `no demo held; approval without outcome noted`)

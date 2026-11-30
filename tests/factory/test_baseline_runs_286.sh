@@ -26,10 +26,10 @@ ck text-template-has-both-headings "yes yes" "$([ "$(s7 | grep -c '^#### Runs �
 command -v python3 >/dev/null || { skip runs-replay "python3 missing"; done_; }
 mkbody() { # mkbody <tsv row fields...> -> the A3 body on stdout
   local name="$1" mk="$2" map="$3" st="$4" ser="$5" rt="$7" disc="$8" g="$9"
-  if [ "$mk" = v3 ]; then sed "s/^- run: .*/- run: #$map — $st/; s/^- series and release: [0-9.]*;/- series and release: $ser;/" "$V3"; return; fi
+  if [ "$mk" = v3 ]; then sed "s/^- run: .*/- run: #$map — $st/; s/^- series and release: [0-9.]*; factory [0-9.]*;/- series and release: $ser; factory $ser.0;/" "$V3"; return; fi
   awk -v map="$map" -v st="$st" -v ser="$ser" -v rt="$rt" -v disc="$disc" -v g="$g" '
     index($0, "- run: ") == 1 { print "- run: #" map " — " st; next }
-    index($0, "- series and release: ") == 1 { sub(/^- series and release: [0-9.]+;/, "- series and release: " ser ";"); print; next }
+    index($0, "- series and release: ") == 1 { sub(/^- series and release: [0-9.]+; factory [0-9.]+;/, "- series and release: " ser "; factory " ser ".0;"); print; next }
     index($0, "- run timing: ") == 1 { print "- run timing: " rt; next }
     index($0, "- discipline: ") == 1 { print "- discipline: " disc; next }
     index($0, "- run compared: ") == 1 && rt ~ /^not captured/ { print "- run compared: none (run timing not captured)"; next }

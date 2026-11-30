@@ -32,7 +32,7 @@ Write the plan as one comment on the destination ticket (a slice: on the slice t
 - artefact: <web-app | cli | library | instruction-markdown | docs>      (optional: the kind of proof the gate wants)
 ```
 
-In the direct route the last two fields are `expected items` and `first item leaves out`; `plan-check.sh` reads either name of each.
+In the direct route the two fields just above `artefact` are named `expected items` and `first item leaves out`; `plan-check.sh` reads either name of each.
 
 `role path` and `test depth` are the ones `flow-size.sh` printed, or more (the roles reference of the run skill, *Role path and test depth*: the floor, scaling up, the depth dial). Check the plan with `bash "${CLAUDE_PLUGIN_ROOT}/scripts/plan-check.sh" <plan file> --table docs/agents/factory.md`: it refuses a missing field, points that are not the sum, a band that is not the one the plan's own bands line gives, a route that is not the table's, and a role path or test depth below the sizing's or that drops the floor.
 

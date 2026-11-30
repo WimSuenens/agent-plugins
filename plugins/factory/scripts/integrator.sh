@@ -4,7 +4,7 @@
 # The snapshot is JSON: {"now": "<UTC ISO time>", "slices": [<slice>, ...], "tickets": [<ticket>, ...]}, both lists in the priority order of the lead and the person.
 # A slice (an item; in a map run a slice): {"id", "status" (Backlog, Ready, Running, Waiting on you, Blocked, Done), "contracts": [<contract file>, ...],
 #           "depends_on": [<id>, ...], "kind" (feature or maintenance: both rank by their place in the list), "one_way_door": true (never started), "pr", "merge_ready": true, "created", "ready_since", "closed" (UTC ISO times),
-#           "build_started": true (its first developer role task exists; merge_ready counts as started), "started" (its ledger's started:, UTC ISO)}. Every field but id and status may be left out.
+#           "build_started": true (its first developer role task exists; merge_ready counts as started), "started" (its ledger's started:, YYYY-MM-DDTHH:MMZ or YYYY-MM-DDTHH:MM:SSZ; any other value is refused when "tickets" is present)}. Every field but id and status may be left out.
 # "tickets" is optional (a direct run; without it nothing is bundled and the plan is as before). A ticket: {"id", "status", "estimate" (a file with the Lead's Paths: block),
 #           "depends_on": [<ticket id>, ...], "item" (the id of the slices entry whose item holds it)}. An item's path list is its contracts plus its tickets' estimates.
 # Output lines, in this order:
@@ -30,7 +30,7 @@
 #       a value no slice of the group carries is `not captured`. The lead time includes waits on usage limits: read it beside agent-working, never alone.
 # A slice in flight or merge-ready holds its paths until it is merged. Overlap is decided by paths.sh overlap; a shared entry alone never bundles.
 # A dependency on a ticket counts as one on the item that holds it; a dependency is done when its slices entry, or else its ticket, is Done.
-# Exit: 0 plan printed; 2 usage, jq missing, unreadable or malformed snapshot (a malformed ticket is named by its place, never by its value).
+# Exit: 0 plan printed; 2 usage, jq missing, unreadable or malformed snapshot (malformed tickets and items, a started that is not a time among them, are named by their place, never by their value).
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [ "${1:-}" = plan ] && [ $# -eq 2 ] || { echo "usage: integrator.sh plan <board.json>" >&2; exit 2; }
@@ -46,18 +46,27 @@ if [ "$has_t" = true ]; then
   why="$(jq -r '
     def ok_id: tostring | test("^[A-Za-z0-9_-]+$");
     def itm: (.item // "") | tostring;
+    def ctl: tostring | explode | any(.[]; . < 32 or . == 127);
+    def tm: type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$")
+      and ((if test(":[0-9]{2}:[0-9]{2}Z$") then . else sub("Z$"; ":00Z") end) | (try fromdateiso8601 catch null) != null);
     if (.tickets | type) != "array" then "tickets is not an array"
     else
-      [.slices[] | .id | tostring] as $s | .tickets as $t | ($t | length) as $n
+      . as $root | [.slices[] | .id | tostring] as $s | .tickets as $t | ($t | length) as $n
       | [range(0; $n) as $k | $t[$k] as $x
           | (if ($x | type) != "object" or $x.id == null or ($x.status | type) != "string" then "no id or status"
+             elif ($x.status | ctl) or (($x.estimate // "") | ctl) or (($x.item // "") | ctl) then "a field holds a line break or a control character"
              elif ($x.id | ok_id | not) then "malformed id"
              elif ($x.id | tostring) as $i | any($t[0:$k][]; type == "object" and (.id | tostring) == $i) then "id given twice"
              elif ($x | itm) as $i | $i != "" and (any($s[]; . == $i) | not) then "its item is not on the board"
              elif $x.status == "Ready" and ($x | itm) == "" and (($x.id | tostring) as $i | any($s[]; . == $i)) then "its id is an item'"'"'s but it is not in that item"
              elif ($x.depends_on // []) | (type != "array") or any(.[]; ok_id | not) then "malformed dependency"
+             elif ($x.estimate // "") | tostring | test("[ *?\\[]") then "malformed estimate"
              else empty end)
-          | "ticket \($k + 1) of \($n): \(.)"] | first // ""
+          | "ticket \($k + 1) of \($n): \(.)"] | first
+        // ([$root.slices | length as $m | range(0; $m) as $k | .[$k]
+          | select(has("started") and .started != null and (.started | tm | not))
+          | "item \($k + 1) of \($m): started is not a time"] | first)
+        // ""
     end' "$2" 2>/dev/null)" || why="not a board snapshot"
   [ -z "$why" ] || { echo "integrator: $2: $why" >&2; exit 2; }
   [ "$(jq -r '.tickets | length' "$2")" -gt 0 ] || has_t=false
@@ -137,7 +146,7 @@ if [ "$has_t" = true ]; then
   }
   # the live items (not Done) in start order: by started, earliest first, then those without; equal or missing times keep the board order
   lrows="$(jq -r '[.slices | to_entries[] | select(.value.status != "Done")
-    | {k: .key, id: (.value.id | tostring), t: ((.value.started // "") | tostring | (try fromdateiso8601 catch null)),
+    | {k: .key, id: (.value.id | tostring), t: ((.value.started // "") | tostring | (if test("T[0-9]{2}:[0-9]{2}Z$") then sub("Z$"; ":00Z") else . end) | (try fromdateiso8601 catch null)),
        b: ((.value.build_started // false) == true or (.value.merge_ready // false) == true)}]
     | sort_by([(if .t == null then 1 else 0 end), (.t // 0), .k]) | .[] | [.id, (.b | tostring)] | join("\u001f")' "$2")"
   nl=0

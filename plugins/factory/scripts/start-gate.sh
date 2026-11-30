@@ -7,7 +7,7 @@
 # Output, in this order:
 #   event: <event>
 #   budget: ok | reached              (factory-config.sh reached)
-#   <the integrator's plan lines>     merge, order, advise, start, pause and measure lines, as integrator.sh prints them
+#   <the integrator's plan lines>     the bundle lines (merge-items, wait, join, item) when the board has tickets, then the merge, order, advise, start, pause and measure lines, as integrator.sh prints them
 #   gate: start <id>                  the plan starts the slice and the budget holds
 #   gate: stay <id> -- <reason>       `budget reached`, or the plan's own `pause` reason (for example `overlaps #<id> on <path>`)
 # The integrator stays advisory: the lead still starts the slice and still owns priority; the gate only says what the script computed.

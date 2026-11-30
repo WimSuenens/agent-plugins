@@ -35,7 +35,7 @@ run_sc() {  # run_sc <scenario> -> $T/out-<scenario>.md
   [ "$mainf" = "-" ] && mp="-" || mp="$FX/$mainf"
   python3 -I "$PY" body "$T/r-$1.jsonl" "$rel" "$mp" "$T/a-$1.jsonl" $cstd > "$T/out-$1.md"
 }
-for s in W W2 W3 A B C D E1 E2 F1 F2 G I J K L M N S3 S3e S3p S3cal P Q R R2 R3 S T; do run_sc "$s"; done
+for s in W W2 W3 A Ap B Bp C D E1 E2 F1 F2 F3 G I J K L M N S3 S3e S3p S3cal P Q R R2 R3 S T; do run_sc "$s"; done
 
 # --- Find records returns the lead's own markers by first line only (AC-2: C39 and C49 are never returned)
 ck ac2-find-records-A "x2 x5 x5d x5e x5f x5c" "$(jq -r '.id' "$T/r-A.jsonl" | while read -r i; do grep -E "	$i	" "$FX/comments.tsv" | cut -f1; done | paste -sd' ' -)"
@@ -79,7 +79,8 @@ ck ac4-calibration-listed-only-under-calibration 1 "$(awk '/^## Calibration/ {f=
 ck ac4-calibration-not-in-items 0 "$(grep -E '^- items:' "$T/out-E2.md" | grep -c '#10[68]')"
 ck ac4-c39t-calibration-record-is-calibration 1 "$(grep -c '^- #108 .* — factory `9147301f75c3' "$T/out-E2.md")"
 
-# --- AC-5: S5, S5d, then S5c arrives: series 1.1 keeps every figure; only its heading and section label move
+# --- AC-5: S5, S5d, then S5c arrives in a new series (#348: the person's start `new series from 1.2`, A3 fixture ns12; a minor alone
+#     starts none, F3): series 1.1 keeps every figure; only its heading and section label move
 figs() { grep -E '^(- (lead time|first-pass yield|rework|escaped defects|person|doors)|  - )' "$1" | awk '/^### Series 1.1/ {f=1} {print}' ; }
 f1="$(awk '/^### Series 1.1 / {f=1; next} /^### Series 1.2/ {f=0} /^## / {f=0} f && /^(- (lead time|first-pass yield|rework|escaped defects|person|doors)|  )/' "$T/out-F1.md")"
 f2="$(awk '/^### Series 1.1 / {f=1; next} /^### Series 1.2/ {f=0} /^## / {f=0} f && /^(- (lead time|first-pass yield|rework|escaped defects|person|doors)|  )/' "$T/out-F2.md")"
@@ -91,6 +92,11 @@ chk F1 line '- items: 2 items: #101 https://example.invalid/shop/issues/101#issu
 chk F2 line '### Series 1.1 — replaced 2026-11-05 by 1.2'
 chk F2 line '#### Section — whole-item overrides: none — history (series replaced)'
 chk F2 line '- items: 2 items: #101 https://example.invalid/shop/issues/101#issuecomment-9101; #104 https://example.invalid/shop/issues/104#issuecomment-9104'
+# #348 (ADR 0030): without the person's start, S5c (1.2.0) joins series 1.1 and the 1.1 records' figures are read with it
+chk F3 line '### Series 1.1 — current'
+chk F3 line '- releases: factory 1.1.0, 1.1.1, 1.2.0'
+chk F3 line '- items by release: factory 1.1.0: #101; factory 1.1.1: #104; factory 1.2.0: #103'
+chk F3 absent '### Series 1.2'
 ck ac5-patch-starts-no-series 0 "$(grep -c '^### Series 1.1.1' "$T/out-F1.md")"
 ck ac5-one-series-heading-per-mn 1 "$(grep -c '^### Series 1.1 ' "$T/out-A.md")"
 ck ac2-no-item-in-two-series 0 "$(grep -E '^- items:' "$T/out-A.md" | grep -o '#10[0-9]' | sort | uniq -d | wc -l | tr -d ' ')"
@@ -150,6 +156,14 @@ ck ac15-Q1-after "$(exp Q1 after)" "$(python3 -I "$PY" a3change "$A3/Q1.json" | 
 # so section 7 item 2 sees it (feedback round 1, F1).
 ck ac15-Q2-release-moved "$(exp Q2 change)" "$(python3 -I "$PY" a3change "$A3/Q2.json" | jq -r .change)"
 ck ac15-Q2-after-item-is-the-1.3-one "8" "$(python3 -I "$PY" a3classify "$A3/Q2.json" | jq -r '.after | join(",")')"
+# #348 (pin row 10): P, P2 and Q2 state releases; 1.3 is a series only by the person's start. Without it (the n contrasts), 1.3.0 joins
+# series 1.2: the Q2 change is measured, and a 1.3 record without X becomes a before-item (P #8, P2 #13)
+for c in P P2 Q2; do jq '.experiment.starts = ["1.2"]' "$A3/$c.json" > "$T/${c}n.json"; done
+ck ac15-Q2n-no-start-change-measured "$(exp Q2n change)" "$(python3 -I "$PY" a3change "$T/Q2n.json" | jq -r .change)"
+for c in Pn P2n; do
+  out="$(python3 -I "$PY" a3classify "$T/$c.json")"
+  for k in before during after neither; do ck "ac14-$c-$k" "$(exp $c $k)" "$(printf '%s' "$out" | jq -r ".$k | map(\"#\" + (.|tostring)) | join(\",\")")"; done
+done
 
 # ---------- #60 AC-8: hansei v5 beside v3 and v4 (the gemba line is counted for presence, never read) ----------
 # fixtures x5 (v3, #101), x5v4 (v4, #130), x5v5 (v5, #131), x5v5alt and x5v5alt2 (the same record with another gemba line), x5v5dup (two gemba lines, #132), x5v5none (none, #133)

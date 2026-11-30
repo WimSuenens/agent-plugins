@@ -76,7 +76,7 @@ Per-session, nothing installed or changed; closing the session ends it. The `--p
 3. Run the release checks, then the Tag step with the new version. The old tag `factory-v1.0.0` stays; tags are never moved or deleted (they map a semver to its commit, and records cite them).
 4. Machines receive it with `claude plugin marketplace update wimsuenens` once any freeze is over.
 
-A minor or major release resets the baseline (ADR 0012, point 3), so a revert-as-minor starts a new baseline. That is accurate: the standard changed.
+A major release starts a new measurement series, and so does the person, by saying so in a run's A3 (ADR 0030). A minor or patch release stays in the running series, so a revert as a minor stays in it; a revert as a major starts a new series.
 
 ### What happens to hansei records already posted
 

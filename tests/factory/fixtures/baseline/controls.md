@@ -41,3 +41,10 @@ Comment URL of item #N: `https://example.invalid/shop/issues/N#issuecomment-9N`.
 - S3cal (baseline.md section 1, calibration `plugin:` text): #124 `plugin: factory 91@47<b> x` + backtick + `y` and #125 `plugin: factory ` + 130 `z`, both `series: calibration (pre-baseline)`, session 1.3.0. Expected: `factory ` outside the span, the text in one code span, `@` as `(at)`, `<` as `(lt)`, backtick as `'`; #125 cut to 120 `z` then `…` inside the span. The earlier calibration expectation (X5f, scenario A) moves to the code-span form.
 - Null body (Find baseline): `body: null` for an own exact-title issue reads `no-marker`, no jq error, and a later issue in the list is still printed.
 - Failed lookup: a non-zero exit of Find baseline never leads to Create baseline or Edit baseline (text pins on the rule in both files).
+
+## #348: a series spans releases (ADR 0030)
+
+A minor release no longer starts a series. Scenarios A, B and F3 keep their records and now read one series 1.1 (1.1.0, 1.1.1, 1.2.0); Ap, Bp and F2
+add the A3 fixture `ns12` (`new series from 1.2`, created before X5c), so 1.2 is a series by the person's start and the old history expectations hold.
+W, W2 and W3 add `ns38` (`new series from 3.8`), so the carry-over still compares two series. The A3 ledgers P, P2 and Q2 state releases and the
+series starts; the `n` contrasts in test_baseline_replay.sh drop the 1.3 start (expectations Pn, P2n, Q2n in a3-expected.tsv, written before the replay).

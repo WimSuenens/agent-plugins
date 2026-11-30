@@ -16,6 +16,7 @@ from fractions import Fraction
 ROLES = ['product-owner', 'architect', 'developer', 'qa-engineer', 'security-reviewer', 'devops', 'docs-writer']
 LT = ['total', 'agent working', 'waiting for the person', 'waiting on limits', 'stalled', 'interrupted', 'andon']
 TOUCH = ['decision cards', 'demos', 'approvals', 'overturns', 'other']
+NEWSER = re.compile(r'^new series from (0|[1-9][0-9]*)\.(0|[1-9][0-9]*): [0-9]{4}-[0-9]{2}-[0-9]{2}$')
 SEMVER = re.compile(r'^factory (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
 MARK = re.compile(r'^<!-- factory:hansei v([0-9]+) -->\r?$')
 
@@ -91,6 +92,8 @@ def span(r):
     READING: each reason is its own code span; the fixed 'unreadable <key> line' text is the standard's own and is not spanned."""
     if r.startswith('unreadable ') and r.endswith(' line'):
         return r
+    if r == V5MEANING:
+        return r  # #348 S4: the standard's own fixed reason, not in a code span
     r = cut(r).replace('\n', ' ').replace('`', "'").replace('@', '(at)').replace('<', '(lt)')
     return '`' + r + '`'
 
@@ -123,6 +126,7 @@ def r1(sts, kind, scope):
     return 'n/a (did not run in any of %d items)' % n
 
 
+V5MEANING = 'counted with the v5 meaning'
 FPY_ORDER = ['pass first time', 'pass first time (low)', 'failed first time', 'n/a', 'not captured']
 DOOR_ORDER = ['confirmed', 'contradicted', 'not exercised', 'not captured']
 
@@ -295,8 +299,17 @@ def main_overrides(path):
     return out
 
 
+def rel_key(semver):
+    return tuple(int(x) for x in semver.split('.'))
+
+
+def sname(t):
+    return '%d.%d' % (t[0], t[1])
+
+
 def baseline(records, session, mainpath, a3s, cur_std=None):
     notes_drop = {}
+    person_starts, a3_skips = [], []
     for a in a3s:
         for ln in a['body'].split('\n'):
             m = re.match(r'^- answer: (.*)$', ln)
@@ -305,6 +318,14 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
                     mm = re.match(r'^([a-z0-9]+(?:-[a-z0-9]+)*)(?: \(experiment\))?: drop (\d{4}-\d\d-\d\d)$', e)
                     if mm:
                         notes_drop[mm.group(1)] = (mm.group(2), a['html_url'])
+                    # #348 S2: the person's start, `new series from <M.N>: <YYYY-MM-DD>` (contract 348-a3 section 5)
+                    # READING: an entry is the person's start when it begins `new series`; one that begins so and is out of the grammar is skipped
+                    if e.startswith('new series') and a['body'].split('\n', 1)[0].rstrip('\r') == '<!-- factory:a3 v4 -->':  # read from every v4 A3
+                        ms = NEWSER.match(e)
+                        if ms:
+                            person_starts.append(((int(ms.group(1)), int(ms.group(2))), a.get('created_at', ''), a['html_url']))
+                        else:
+                            a3_skips.append('skipped: A3 %s (answer line not in its grammar)' % a['html_url'])
     recs = sorted([parse(c) for c in records], key=lambda r: (r.created, r.item or 0))
     skipped, excluded, ignored, calib = [], [], [], []
     seen_items = set()
@@ -331,13 +352,15 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
         if r.series != 'release' or not m:
             skipped.append('skipped: #%d %s (series and plugin disagree)' % (r.item, r.url))
             continue
-        r.mn = '%s.%s' % (m.group(1), m.group(2))
+        r.relmn = '%s.%s' % (m.group(1), m.group(2))
         r.semver = (r.plugin or '')[len('factory '):]
+        r.rel = rel_key(r.semver)
         readable_rel.append(r)
-        if r.mn not in series_std:
-            series_std[r.mn] = r.standard
-        elif r.standard != series_std[r.mn]:
-            excluded.append('excluded: #%d %s (standard differs under %s; the declared release step was skipped, see andon kind 6)' % (r.item, r.url, r.mn))
+        # #348 S1 section 3 item 5, the release's standard: still keyed by the release's M.N, not by series
+        if r.relmn not in series_std:
+            series_std[r.relmn] = r.standard
+        elif r.standard != series_std[r.relmn]:
+            excluded.append('excluded: #%d %s (standard differs under %s; the declared release step was skipped, see andon kind 6)' % (r.item, r.url, r.relmn))
             continue
         if r.version in (4, 5, 6) and r.ov_list_v3:
             # S3: an `active overrides` line outside the extent grammar is skipped and named; the key it carried is not used
@@ -359,6 +382,32 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
         r.key = frozenset(n for n, e in r.ov.items() if e == 'whole')
         r.partial = [n for n, e in r.ov.items() if e != 'whole']
         items.append(r)
+    # #348 S1 section 6 item 2: the starts. (a) per major, the M.N of the lowest release among that major's readable release records;
+    # (b) each person's start whose M.N is above the release of every readable record created before the A3.
+    # READING: "readable record" = a readable release record (calibration records have no series); excluded records count (they are readable).
+    starts = set()
+    for r in readable_rel:
+        low = min(x.rel for x in readable_rel if x.rel[0] == r.rel[0])
+        starts.add(low[:2])
+    for mn, created, url in person_starts:
+        earlier = [x for x in readable_rel if x.created < created]
+        if all(mn > x.rel[:2] for x in earlier):
+            starts.add(mn)
+        else:
+            a3_skips.append('skipped: A3 %s (new series from %s is not above every earlier record)' % (url, sname(mn)))
+
+    def series_of(rel):
+        c = [s for s in starts if s[0] == rel[0] and s <= rel[:2]]
+        return sname(max(c)) if c else sname(rel[:2])
+    for r in readable_rel:
+        r.mn = series_of(r.rel)
+    # #348 S4 (baseline.md section 3 item 2): in a series that holds v5 and v6 records, a v5 record's overturned count is not captured
+    for mn in set(r.mn for r in items):
+        vs = set(r.version for r in items if r.mn == mn)
+        if 5 in vs and 6 in vs:
+            for r in items:
+                if r.mn == mn and r.version == 5:
+                    r.f[('rw', 'overturned two-way decisions')] = ('nc', V5MEANING)
     ov = main_overrides(mainpath)
     pat = re.compile(r'^(kept (\d{4}-\d\d-\d\d) for (next run|#\d+)|promote chosen (\d{4}-\d\d-\d\d))$')
     adopted = []
@@ -372,7 +421,8 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
     adopted_names = [o['name'] for o in adopted]
     active = set(o['name'] for o in ov if o['status'] == 'active')
     sm = re.match(r'^(\d+)\.(\d+)\.(\d+)$', session)
-    cur = '%s.%s' % (sm.group(1), sm.group(2)) if sm else None
+    # #348 S1 section 6 item 3: the current series is the series the session's release falls in
+    cur = series_of(rel_key(session)) if sm else None
     all_series = sorted(set(r.mn for r in items) | ({cur} if cur else set()), key=lambda s: tuple(int(x) for x in s.split('.')), reverse=True)
     out = ['<!-- factory:baseline v1 -->', '# Factory baseline', '', '(intro)', '']
 
@@ -421,11 +471,20 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
                     rel.append(r.semver)
                 if r.tooling not in tools:
                     tools.append(r.tooling)
+            rel.sort(key=rel_key)  # READING: releases in release order (they were in close order; equal for every fixture before #348)
             L.append('- releases: factory ' + ', '.join(rel))
-            L.append('- standard: ' + series_std[mn])
+            # #348 S3: every record the block names, grouped by release in release order, items in close order within a release
+            L.append('- items by release: ' + '; '.join('factory %s: %s' % (v, ', '.join('#%d' % r.item for r in its if r.semver == v)) for v in rel))
+            stds = []
+            for v in rel:
+                for r in its:
+                    if r.semver == v and r.standard not in stds:
+                        stds.append(r.standard)
+            L.append('- standard: ' + ', '.join(stds))
             L.append('- tooling: ' + ', '.join(tools))
         else:
             L.append("- releases: factory %s (the session's release)" % session)
+            L.append('- items by release: none')
             L.append('- standard: not captured (no items in series)')
             L.append('- tooling: not captured (no items in series)')
         nis = []
@@ -454,10 +513,12 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
                 L.append('- not in any band section: ' + ('; '.join(nb) if nb else 'none'))
         # carry-over (section 6, item 6): the lead runs hansei-plan.sh carry with the older series' standard; the replay is given the current standard
         if cur_flag and cur_std:
-            older = [m for m in series_std if m != mn and tuple(int(x) for x in m.split('.')) < tuple(int(x) for x in mn.split('.'))]
+            # #348 S1 item 6: the older series on the issue; its newest standard (the last value of its standard: line, release order)
+            older = [m for m in all_series if m != mn and tuple(int(x) for x in m.split('.')) < tuple(int(x) for x in mn.split('.'))]
             if older:
                 pm_ = max(older, key=lambda x: tuple(int(y) for y in x.split('.')))
-                same = series_std[pm_] == cur_std
+                newest = max((r for r in items if r.mn == pm_), key=lambda r: (r.rel, r.created)).standard
+                same = newest == cur_std
                 L.append('- previous series: %s (%s)' % (pm_, 'reference (standard unchanged)' if same else 'indicative (standard changed)'))
         keys = []
         for r in its:
@@ -539,7 +600,7 @@ def baseline(records, session, mainpath, a3s, cur_std=None):
     out += calib if calib else ['- none']
     out.append('')
     out.append('## Skipped and excluded')
-    se = ['- ' + x for x in skipped + excluded + ignored]
+    se = ['- ' + x for x in skipped + excluded + ignored + a3_skips]
     out += se if se else ['- none']
     out.append('')
     out.append('## Notes')
@@ -591,9 +652,21 @@ def a3problem(L):
     return {'problem': prob, 'other': '; '.join(parts)}
 
 
+def ledger_series(L):
+    """#348: a ledger record states its `release`; its series is derived from the ledger's `starts` (348-series section 3.2 item 2).
+    A record that states `series` keeps it (the ledgers written before #348)."""
+    starts = [tuple(int(x) for x in s.split('.')) for s in L['experiment'].get('starts', [])]
+    for r in L['records']:
+        if 'series' not in r and 'release' in r:
+            rel = tuple(int(x) for x in r['release'].split('.'))
+            c = [s for s in starts if s[0] == rel[0] and s <= rel[:2]]
+            r['series'] = '%d.%d' % (max(c) if c else rel[:2])
+
+
 def a3classify(L):
     X, series, R0 = L['experiment']['name'], L['experiment']['series'], set(L['experiment']['reference'])
     res = {'before': [], 'during': [], 'after': [], 'neither': []}
+    ledger_series(L)
     for r in L['records']:
         ov = r.get('overrides', {})
         partial = [n for n, e in ov.items() if e != 'whole']
@@ -623,7 +696,7 @@ def reading(vals_by_item, items, kind):
 
 def a3change(L):
     X = L['experiment']['name']
-    cl = a3classify(L)
+    cl = a3classify(L)  # derives each record's series (ledger_series)
     R0 = set(L['experiment']['reference'])
     recs = {r['item']: r for r in L['records']}
     unit = L['unit']  # 'min' | 'count'

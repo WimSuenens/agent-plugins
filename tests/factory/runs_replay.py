@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """QA's reading of the baseline's Runs section (contract 286-a3-v4-and-runs section 4; references/baseline.md section 9). Nothing here ships.
 
-  runs <a3s.jsonl> <series,series...>   -> for each series block on the page: `### Series <M.N>` and its two Runs headings with their lines,
+  runs <a3s.jsonl> <series,series...>   -> for each series block on the page (named after its start, #348): `### Series <M.N>` and its two Runs headings with their lines,
                                            then `### Skipped and excluded` with the A3s skipped for runs, when any
 
 a3s.jsonl is what *Find A3s* returns: one JSON object per line {html_url, created_at, body}, any marker version.
@@ -72,6 +72,9 @@ def parse(url, f):
         if not ok:
             return None, 'skipped: A3 %s (%s line not in its grammar)' % (url, key)
     rec = {'url': url, 'map': run.group(1), 'stopped': run.group(2) == 'run stopped', 'series': ser.group(1), 'disc': disc}
+    # #348 S5: the line's `factory <semver>` places the run. READING: a line without one is placed by its stated <M.N> as <M.N>.0
+    sv = re.match(r'^[0-9]+\.[0-9]+; factory (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(;|$)', f.get('series and release', ''))
+    rec['rel'] = tuple(int(x) for x in sv.groups()[:3]) if sv else tuple(int(x) for x in ser.group(1).split('.')) + (0,)
     w = WHOLE.match(rt)
     if w:
         rec['whole'] = w.group(1)
@@ -159,10 +162,15 @@ def main(path, series_list):
         rec, skip = parse(c['html_url'], f)
         if skip:
             skipped.append(skip)
-        elif rec['series'] not in blocks:
-            skipped.append('skipped: A3 %s (series %s has no block)' % (c['html_url'], rec['series']))
         else:
-            recs.append(rec)
+            # #348 S5 (baseline.md section 9): a run goes in the block of the series its release falls in (348-series section 6:
+            # the highest series start at or below the release, within its major); the blocks on the page are the series' starts
+            st = [b for b in blocks if int(b.split('.')[0]) == rec['rel'][0] and tuple(int(x) for x in b.split('.')) <= rec['rel'][:2]]
+            if not st:
+                skipped.append('skipped: A3 %s (series %s has no block)' % (c['html_url'], rec['series']))
+            else:
+                rec['series'] = max(st, key=lambda b: tuple(int(x) for x in b.split('.')))
+                recs.append(rec)
     out = []
     for s in blocks:
         rs = [r for r in recs if r['series'] == s]

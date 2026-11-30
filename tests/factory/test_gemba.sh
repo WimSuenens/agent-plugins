@@ -457,7 +457,8 @@ ck g5-m-view-before-the-cut-text 1 "$([ "$(grep -n 'm view' "$T/blk1.sh" | head 
 has t10-no-override "$T/sec6.md" 'Fixed: no override is written, and the walk commits nothing outside `work/<id>/` (the lead-state commit of 8.6 carries the row)'
 ck g6-old-wording-gone 0 "$(grep -c 'a commit after the approval would change what was approved' "$T/sec6.md")"
 has g6-versions-sentence-fixed "$HA" "(the baseline's series block carries the \`- records:\` line of \`references/baseline.md\`, section 7, when the series holds more than one schema)"
-has g5-baseline-v3-v5-sentence "$BA" 'a series holding v3 and v5 with no v4 cannot arise from release series'
+# #348: the sentence is removed (a v3-and-v5 series can arise now); the general rule names the schemas in ascending order
+has g5-baseline-v3-v5-sentence "$BA" 'the schemas the series holds, ascending'
 
 # ---------- T9 (AC-7): a finding goes to the 5 Whys under the rule already in the standard ----------
 has t9-points-to-the-5-whys "$T/sec6.md" 'It reuses the Andon comment, *The 5 Whys*, the refusal and `## Refused drafts`'

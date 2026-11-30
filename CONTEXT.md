@@ -58,7 +58,7 @@ _Avoid_: guardrail, allowlist
 **Yokoten** — spreading a proven local countermeasure into the plugin for every project; always the person's decision card.
 _Avoid_: rollout, promotion (as a noun for the whole act; "promote" is the person's choice at run close that starts it)
 
-**Release** — a factory version with a semver in `plugins/factory/.claude-plugin/plugin.json` and a `factory-v<semver>` tag on its commit; a major release resets the baseline. How often a project releases is its **release mode**.
+**Release** — a factory version with a semver in `plugins/factory/.claude-plugin/plugin.json` and a `factory-v<semver>` tag on its commit; a major release, or the person, starts a new measurement **series**. How often a project releases is its **release mode**.
 _Avoid_: build, version (for a commit sha; the sha is the commit, not the release)
 
 **Standard work** — the factory text the Lead and the roles follow: `skills/run/SKILL.md`, `references/*.md`, and `agents/*.md` under the factory plugin root. Any change to it is a minor release.
@@ -90,7 +90,7 @@ _Avoid_: version (for the whole semver), baseline (a series is what a baseline i
 **A3** — the one comment a run ends with, on the run's map issue: the one problem the run worked on, the 5 Whys behind it, the one countermeasure tried, how the measure moved before and after against the baseline, and what is still uncertain. Honesty rule: its before, after and change lines hold a reading with its sample size, or `not captured` or `not comparable` with the reason; never `0` for a value that was not measured.
 _Avoid_: retro, run report, post-mortem
 
-**Countermeasure experiment** — the run's one override that names the measure it is meant to move; items closed before it started are the **before-items**, items in flight when it started the **during-items** (counted in neither reading), and items that ran wholly under it within the run the **after-items**. It is read as counts with item numbers, with no claim of significance. Honesty rule: it is never started with a before-reading that was not captured, and two readings that cannot be compared show no difference.
+**Countermeasure experiment** — the run's one override, or one plugin change carried by the run's release ([0030](docs/adr/0030-a-series-spans-releases-until-a-major-release-or-the-person-starts-one.md)), that names the measure it is meant to move; items closed before it started (for a plugin change, the items of the series on a release before the one that carried it) are the **before-items**, items in flight when it started the **during-items** (counted in neither reading), and items that ran wholly under it within the run the **after-items**. It is read as counts with item numbers, with no claim of significance. Honesty rule: it is never started with a before-reading that was not captured, and two readings that cannot be compared show no difference.
 _Avoid_: A/B test, trial
 
 **Gemba** — going to where the work was done and looking at it, instead of reading a report of it. In the factory it is the **walk**: at each item's close the Lead picks one stage by a counted rule from the stage log, reads what that stage's agent did (its transcript, else its commits and result file, never its own summary) up to a fixed cap, compares it with the stage's brief and log row, and leaves one `gemba` line in the hansei record. A difference goes to a 5 Whys that blames the process. Honesty rule: a walk that could not be done reads `not captured`, never "found nothing".

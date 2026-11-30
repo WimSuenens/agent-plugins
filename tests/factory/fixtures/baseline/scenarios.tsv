@@ -1,11 +1,14 @@
 A	1.2.0	x2,c39,c49,x5,x5d,x5e,x5f,x5c,stranger	-
+Ap	1.2.0	x2,c39,c49,x5,x5d,x5e,x5f,x5c,stranger,ns12	-
 B	1.2.0	x2,x5	-
+Bp	1.2.0	x2,x5,ns12	-
 C	1.1.0	x5	-
 D	1.1.0	x5,x5b	-
 E1	1.1.0	x5	-
 E2	1.1.0	x5,x5f,c39t-cal	-
 F1	1.1.1	x5,x5d	-
-F2	1.2.0	x5,x5d,x5c	-
+F2	1.2.0	x5,x5d,x5c,ns12	-
+F3	1.2.0	x5,x5d,x5c	-
 G	1.1.0	c39t-rel	-
 I	1.2.0	i11,i12,i13,i14,i15	main-I.md
 J	1.2.0	i11,i12,i13,i14,i15	main-J.md
@@ -24,6 +27,6 @@ R2	1.1.0	x5v5alt	-
 R3	1.1.0	x5v5alt2	-
 S	1.1.0	x5v5,x5v5dup,x5v5none	-
 T	1.1.0	x5,x5v5	-
-W	3.8.0	w0,w1,w2,w3,w4,w5,w6	-	5e8a0c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a
-W2	3.8.0	w0b,w1	-	5e8a0c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a
-W3	3.8.0	w4,w5	-	-
+W	3.8.0	w0,w1,w2,w3,w4,w5,w6,ns38	-	5e8a0c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a
+W2	3.8.0	w0b,w1,ns38	-	5e8a0c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a
+W3	3.8.0	w4,w5,ns38	-	-

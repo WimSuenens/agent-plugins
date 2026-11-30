@@ -1,0 +1,6 @@
+# name	comment id	created_at	answer line
+# One v4 A3 per line (only its answer line is read for a start); contract 348-series 3.2 item 2 and 3.3.
+a42	9542	2027-01-10T12:00:00Z	none (no override to settle); new series from 4.2: 2027-01-10
+a41	9541	2027-01-11T12:00:00Z	none (no override to settle); new series from 4.1: 2027-01-11
+a43	9543	2027-01-13T12:00:00Z	none (no override to settle); new series from 4.3: 2027-01-13
+a4x	9544	2027-01-13T13:00:00Z	none (no override to settle); new series from 4.x: 2027-01-13

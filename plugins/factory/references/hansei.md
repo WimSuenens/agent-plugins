@@ -237,6 +237,8 @@ Release 2.3.0 keeps v5: it adds two derived sub-lines under measure 1 (`flow eff
 
 Release 3.8.0 keeps v5: it adds a trailing section, `### Plan` (section 3, *The plan section*), after measure 7; no key, order, grammar or meaning of an existing line changes, and every reader of v3 to v5 ignores the section, as it ignores the 2.3.0 sub-lines. A record posted before 3.8.0 has none and is read as before.
 
+The release that carries ADR 0030 keeps v6: the series rule changed in the baseline, not in the record.
+
 **Which versions the standard reads.** v3, v4, v5 and v6. Any other version (v1, v2, a version above 6) is skipped and named by the baseline (`references/baseline.md`, section 3). A v3 record is read by its own marker: its `active overrides` line is `none` or a list of `name (since YYYY-MM-DD)`. Read `none` as the empty key (the baseline's series block carries the `- records:` line of `references/baseline.md`, section 7, when the series holds more than one schema); a list leaves each override's extent unrecorded, so the item is excluded from the baseline (`references/baseline.md`, section 3, item 6). The v1 and v2 texts are not kept.
 
 ### Layout
@@ -351,7 +353,7 @@ Formats:
 | Field | What it holds | Source |
 |---|---|---|
 | title line | `#<id>` and the slice ticket's title | `gh issue view <id> --json title` |
-| `series` | `release` for an item run on a semver release; `calibration (pre-baseline)` for an item run on a pre-release install | the label |
+| `series` | `release` for an item run on a semver release; `calibration (pre-baseline)` for an item run on a pre-release install. The baseline places a `release` record in a series by its `plugin` release (`references/baseline.md`, section 6): one series runs on across minor and patch releases | the label |
 | `plugin` | `factory <semver>`; for a pre-release install `factory <install dir name> (pre-release install, no semver)` | `## Label` |
 | `standard`, `tooling` | the two fingerprints, 64 lowercase hex. A reader compares them with another record's: a different `standard` means standard work changed; a different `tooling` with the same `standard` means only tooling changed. | `## Label` |
 | `context` | both dependencies of `plugin.json`, in that order; context only, never a reset trigger | `## Label` |

@@ -2,7 +2,7 @@
 
 For the lead. Read it at run start (step 0 and step 5), at step 8.10 and at step 9. Roles do not read it.
 
-The **Factory baseline** is one issue in the project's own tracker, titled exactly `Factory baseline`. Its body says what normal looks like for this project, per factory release. The Lead derives it from the hansei records; it is never a store.
+The **Factory baseline** is one issue in the project's own tracker, titled exactly `Factory baseline`. Its body says what normal looks like for this project, per measurement series. The Lead derives it from the hansei records; it is never a store.
 
 ## 1. What it is, and what it is not
 
@@ -39,12 +39,12 @@ A session whose release has no semver (a pre-release install such as `9147301f75
 The input is *Find records*' output: the Lead's own comments whose **first line** is the marker. For each comment, in the order `created_at` ascending (ties: item number ascending):
 
 1. **Not a record.** A comment with no marker on its first line is never returned, so nothing reads it and no figure of it enters any section. Manual calibration comments are this case.
-2. **Version.** `v3`, `v4`, `v5` and `v6` are readable. Any other version is **skipped and named**: `skipped: #<id> <url> (schema v<n>)`. The item number is the `#<id>` of the record's second line (`## Hansei: #<id> <title>`); a record whose second line has no `#<id>` is `skipped: #? <url> (no item number)`.
+2. **Version.** `v3`, `v4`, `v5` and `v6` are readable. Any other version is **skipped and named**: `skipped: #<id> <url> (schema v<n>)`. The item number is the `#<id>` of the record's second line (`## Hansei: #<id> <title>`); a record whose second line has no `#<id>` is `skipped: #? <url> (no item number)`. A v6 record counts `overturned two-way decisions` with another meaning than a v5 record (`hansei.md`, *Versions*), so in a series, or a reading, that holds both v5 and v6 records, the v5 records' `overturned two-way decisions` value is read as not captured, with the standard's own reason counted with the v5 meaning (a fixed text, not in a code span); every other field of a v5 record is read as before. Example: v5 record #20 with `overturned two-way decisions 2` and v6 record #21 with `1` give `overturned two-way decisions 1 (1 of 2 items, 1 not captured)`; two v5 records with no v6 in the series read as before.
 3. **One record per item.** When two readable records name the same item, the earlier is read and the later is named `ignored: #<id> <url> (second record for the item)`.
 4. **Series.** From `series:` and `plugin:`:
-   - `series: release` and a `plugin:` line matching `^factory (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$` → series `M.N`.
+   - `series: release` and a `plugin:` line matching `^factory (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$` give the record's **release** `M.N.P`; the record is in the series that section 6 places that release in.
    - `series: calibration (pre-baseline)` → **no series**; the item is listed under `## Calibration (pre-baseline)` with its number and link and nothing else, whatever the `plugin:` line says (its text after `factory ` is cut, neutralised and put in one code span, section 1). The reverse (a `plugin:` with no semver under `series: release`) is `skipped: #<id> <url> (series and plugin disagree)`.
-5. **The series' standard.** The `standard:` of the series' earliest readable record. A later record of the same `M.N` whose `standard` differs is **excluded** and named: `excluded: #<id> <url> (standard differs under <M.N>; the declared release step was skipped, see andon kind 6)`. It is in no section and no reading. Records with the same `standard` and a different `tooling` or a different patch **join** the series (the series block lists every release and every tooling value it holds).
+5. **The release's standard.** The `standard:` of the earliest readable record of the same `M.N` (same major and minor). A later record of the same `M.N` whose `standard` differs is **excluded** and named: `excluded: #<id> <url> (standard differs under <M.N>; the declared release step was skipped, see andon kind 6)`. It is in no section and no reading. Records with the same `standard` and a different `tooling` or a different patch, and records of a later minor of the same series, **join** the series (the series block lists every release, every `standard` and every `tooling` value it holds). A change of `standard` under one minor is a skipped release step; a change between two minors is normal inside a series.
 6. **Overrides.** The item's key and extents are read from the `active overrides` line (`hansei.md`, section 3). A v3 record with a list of overrides is `excluded: #<id> <url> (override extent not recorded, schema v3)`. A v4, v5 or v6 record whose `active overrides` line is outside the extent grammar is skipped whole, because that line carries the item's key: `skipped: #<id> <url> (active overrides line not in its grammar)`; it is in no section and no reading, and is never read as key `none`. A v3 record reading `none` is read as key `none`; the series block carries the `- records:` line when the series holds more than one schema (section 7).
 7. **Gemba line.** A v5 or v6 record has exactly one line starting `- gemba: ` in its header block. None is `skipped: #<id> <url> (gemba line missing)`; two or more is `skipped: #<id> <url> (gemba line repeated)`; the record is in no section and no reading. The check counts those lines and never reads their content: no baseline or A3 field reads, parses or counts what a gemba line says, and no script reads it. The A3's `gemba (targeted)` line (`references/a3.md`) is held to the same rule: it is presence-checked and no figure reads it. A v3 or v4 record has no such line and is read without one; no `not captured` entry is created for it.
 
@@ -110,12 +110,18 @@ The current series block also carries a section per band (a history series has n
 
 ## 6. Series, history, the reference section
 
-1. A **patch** change under one `M.N` (`1.1.0` to `1.1.1`) starts no new series. A **tooling-only** difference (same `standard`, different `tooling`) starts none. A difference in `standard` under one `M.N` is **excluded and named** (section 3, item 5) and starts no section; the skipped release step belongs to the andon of kind 6.
-2. A record of a different `M.N` starts that series (or joins it if it exists). A new major starts a new series exactly as a new minor does (`2.18` to `3.0`); the older series stays on the issue and is read as history (items 4 and 5 below). The earlier series is **unchanged** by the arrival: recomputing it from its own records gives the same text.
-3. The **current series** is the series of the session's release: the `release:` line of `bash "<plugin root>/scripts/fingerprint.sh" "<plugin root>"`, read at step 0 and written into the label at step 5, cut to `M.N`. It is the first block of the body, even with no item (`0 items`, every figure `not captured (no items in series)`, its `standard` and `tooling` lines `not captured (no items in series)`).
-4. Every other series is **history**, newest `M.N` first (compared as numbers). Its heading reads `replaced <YYYY-MM-DD> by <M.N>`: the series of the first readable release record, created after the last record of this series, whose series differs (the date is that comment's `created_at` in UTC). When no such record exists: `replaced by <the session's M.N> (first item pending)`, with no date. All sections of a history series read `history (series replaced)`.
-5. A patch or a tooling-only change never resets the baseline, and a minor release never leaves the old series off the issue.
-6. **Carry-over** (#187 decision 13). A new minor starts a new series. The older series is the reference for the new one only while the `standard` fingerprint is unchanged: compare the older series' `standard:` line with the current one through `bash "<plugin root>/scripts/hansei-plan.sh" carry <older standard> "<plugin root>"` (it reads the current standard through `fingerprint.sh`). `reference (standard unchanged)`: the older series' figures stay the reading the next experiment is measured against, until the new series has items of its own. `indicative (standard changed)`: the current series block shows the older series' figures marked *indicative*, good for sizing and for choosing a problem, and **never the "before" reading of an experiment**: an experiment is measured against the new series only. The current block carries one line for it, `- previous series: <M.N> (reference (standard unchanged) | indicative (standard changed))`, written only when an older series exists on the issue.
+1. A **patch** change under one `M.N` (`1.1.0` to `1.1.1`) starts no new series. A **tooling-only** difference (same `standard`, different `tooling`) starts none. A minor release starts none either (ADR 0030): its records join the running series, and the series block names the release of each item (section 7). A difference in `standard` under one `M.N` is **excluded and named** (section 3, item 5) and starts no section; the skipped release step belongs to the andon of kind 6.
+2. **What starts a series.** Releases are compared as numbers (major, minor, patch), never by the order records were posted. The series starts are:
+   - for each major that has a readable release record, the `M.N` of the lowest release among that major's records: A new major starts a new series (`2.18` to `3.0`, `3.13` to `4.0`);
+   - each `M.N` named by an A3 `answer` entry `new series from <M.N>: <YYYY-MM-DD>` (`references/a3.md`, section 2, *answer*), read from every v4 A3 that *Find A3s* returns.
+
+   A record is in the series of the **highest start at or below its release within its major**. A series is named after its start (`X.Y`). The older series stays on the issue and is read as history (items 4 and 5 below). The earlier series is **unchanged** by the arrival: recomputing it from its own records gives the same text.
+   - An entry whose `<M.N>` is not above the release of every readable record created before that A3's `created_at` (`<M.N>` read as `<M.N>.0`) is not applied and is named under `## Skipped and excluded`: `skipped: A3 <url> (new series from <M.N> is not above every earlier record)`. An entry out of that grammar is named `skipped: A3 <url> (answer line not in its grammar)` and not applied; the A3's other answer entries are still read. So a person's start never moves a record already placed.
+   - When the person asks for a new series, the Lead records it in the A3 of the run (`references/a3.md`, section 2, *answer*), naming the next `M.N` no record has run on; when the run posts no A3, in the next A3 it posts.
+3. The **current series** is the series the session's release falls in by item 2: the release is the `release:` line of `bash "<plugin root>/scripts/fingerprint.sh" "<plugin root>"`, read at step 0 and written into the label at step 5. With no record in it yet it is named after its start; when the session's release is in a major with no readable record, after the session's `M.N`. It is the first block of the body, even with no item (`0 items`, every figure `not captured (no items in series)`, its `standard` and `tooling` lines `not captured (no items in series)`).
+4. Every other series is **history**, newest `M.N` first (compared as numbers). Its heading reads `replaced <YYYY-MM-DD> by <M.N>`: the series of the first readable release record, created after the last record of this series, whose series differs (the date is that comment's `created_at` in UTC). When no such record exists: `replaced by <the current series' name> (first item pending)`, with no date. All sections of a history series read `history (series replaced)`.
+5. A patch, a tooling-only change or a minor release never starts a new series, and a new series never leaves the old one off the issue.
+6. **Carry-over** (#187 decision 13). When a new series starts (item 2), the older series is the reference for the new one only while the `standard` fingerprint is unchanged: compare the newest `standard` of the older series (the last value of its `standard:` line) with the current one through `bash "<plugin root>/scripts/hansei-plan.sh" carry <older standard> "<plugin root>"` (it reads the current standard through `fingerprint.sh`). `reference (standard unchanged)`: the older series' figures stay the reading the next experiment is measured against, until the new series has items of its own. `indicative (standard changed)`: the current series block shows the older series' figures marked *indicative*, good for sizing and for choosing a problem, and **never the "before" reading of an experiment**: an experiment is measured against the new series only. The current block carries one line for it, `- previous series: <M.N> (reference (standard unchanged) | indicative (standard changed))`, written only when an older series exists on the issue.
 
 **The reference section** is the section of the current series the next experiment is measured against.
 
@@ -137,16 +143,17 @@ The current series block also carries a section per band (a history series has n
 <!-- factory:baseline v1 -->
 # Factory baseline
 
-What normal looks like for this project, per factory release. Derived by the Lead from this project's hansei records; each figure is the median of the items that captured it, with how many that was; a value that was not captured reads `not captured`, never 0. Do not edit a figure: the next update rewrites this whole body. Links to calibration material that is not a record (manual comments) belong in a comment on this issue.
+What normal looks like for this project, per measurement series. Derived by the Lead from this project's hansei records; each figure is the median of the items that captured it, with how many that was; a value that was not captured reads `not captured`, never 0. Do not edit a figure: the next update rewrites this whole body. Links to calibration material that is not a record (manual comments) belong in a comment on this issue.
 
 ## Current
 
 ### Series <M.N> — current
 - releases: factory <semver>[, <semver> …]
-- standard: <64 hex>
+- items by release: factory <semver>: #<id>, #<id>[; factory <semver>: #<id> …]
+- standard: <64 hex>[, <64 hex> …]
 - tooling: <64 hex>[, <64 hex> …]
 - not in any section: <none | #<id> <url> (<name> in force for part of the item | release crossed); …>
-- records: schema v3 and v4 read together | schema v4 and v5 read together | schema v3, v4 and v5 read together   (optional line; a series holding v3 and v5 with no v4 cannot arise from release series, since a 1.2.x series holds v3 and v4 at most and a 1.3.x series v4 and v5 at most, so it has no form; nor can v6 share a series with an older schema, since v6 begins at release 3.12.0, whose standard starts a new series; only when the series holds more than one schema, naming them in ascending order)
+- records: schema v3 and v4 read together | schema v4 and v5 read together | schema v3, v4 and v5 read together   (optional line; only when the series holds more than one schema, naming the schemas the series holds, ascending: `v<a> and v<b>` for two, `v<a>, v<b> and v<c>` for three or more; `schema v5 and v6 read together` is a valid form)
 - not in any band section: <none | #<id> <url> (no plan); …>   (optional line; only when the series has a band section, section 5, *Band sections*)
 - previous series: <M.N> (<reference (standard unchanged) | indicative (standard changed)>)   (optional line; only when an older series exists, section 6, item 6)
 
@@ -180,9 +187,9 @@ What normal looks like for this project, per factory release. Derived by the Lea
 (none: `- none`)
 ```
 
-`<url>` is the record's comment URL (`html_url`). The optional `- records:` line is written as one of the three forms shown, after `not in any section`, only when the series' records include more than one schema. In the **empty current series** the `releases:` line is `factory <the session's semver> (the session's release)`; in a series with records it lists the records' releases only, and the marker is not added. Items are written in close order. `## History` and the lists hold `- none` when empty; no heading is dropped, so a reader finds each in place. The count is written with its noun as is (`1 items`, never `one item`), so a replay compares text. The **empty skeleton** that *Create baseline* writes is this body with the current series block of section 6, item 3 (`0 items`), its two Runs headings each followed by `- none (no run in series)`, and `- none` under every other heading. Every series block, current or history, ends with the two Runs headings (section 9), after its last `#### Section` or `#### Band` block.
+`<url>` is the record's comment URL (`html_url`). The optional `- records:` line is written as one of the three forms shown, after `not in any section`, only when the series' records include more than one schema. The three are examples of the rule in its parenthesis: any set of two or more schemas is written in that form. The `- items by release:` line names every record the block names in its sections, under `not in any section` or under `not in any band section` (excluded and skipped records are in no series), grouped by release in release order, items in close order within a release; in the empty current series it reads `- items by release: none`. It is how the baseline names the release of every item it counts; the `- items:` lines of the sections keep their form. The `- standard:` line lists every `standard` value of the series' records, in release order, each once. In the **empty current series** the `releases:` line is `factory <the session's semver> (the session's release)`; in a series with records it lists the records' releases only, and the marker is not added. Items are written in close order. `## History` and the lists hold `- none` when empty; no heading is dropped, so a reader finds each in place. The count is written with its noun as is (`1 items`, never `one item`), so a replay compares text. The **empty skeleton** that *Create baseline* writes is this body with the current series block of section 6, item 3 (`0 items`), its two Runs headings each followed by `- none (no run in series)`, and `- none` under every other heading. Every series block, current or history, ends with the two Runs headings (section 9), after its last `#### Section` or `#### Band` block.
 
-A body for a project at the start of its first release series, with one older record read and one skipped:
+A body for a project at the start of a new major, with one older record read and one skipped:
 
 ```
 <!-- factory:baseline v1 -->
@@ -192,8 +199,9 @@ A body for a project at the start of its first release series, with one older re
 
 ## Current
 
-### Series 1.2 — current
-- releases: factory 1.2.0 (the session's release)
+### Series 2.0 — current
+- releases: factory 2.0.0 (the session's release)
+- items by release: none
 - standard: not captured (no items in series)
 - tooling: not captured (no items in series)
 - not in any section: none
@@ -210,8 +218,9 @@ A body for a project at the start of its first release series, with one older re
 
 ## History
 
-### Series 1.1 — replaced by 1.2 (first item pending)
+### Series 1.1 — replaced by 2.0 (first item pending)
 - releases: factory 1.1.0
+- items by release: factory 1.1.0: #5
 - standard: <64 hex>
 - tooling: <64 hex>
 - not in any section: none
@@ -262,11 +271,11 @@ The run-level reading (ADR 0026), beside the item sections and never through the
 **What is read.**
 
 - From *Find A3s*, only comments whose marker is `v4` (`references/a3.md`, section 2.3), in `created_at` order. A v1, v2 or v3 A3 is never read for runs (no backfill); any unknown version is skipped and named as section 6 says.
-- From each v4 A3, five lines only: `run` (`#<map>` and `closed` or `run stopped`), `series and release` (its `<M.N>`), `run timing`, `discipline` and `guardrails`. Nothing else: no record, ledger, Run waits table or Factory run section.
-- A v4 A3 one of whose five lines is out of its grammar (`references/a3.md`, section 2.3) is skipped and named under `## Skipped and excluded`: `skipped: A3 <url> (<key> line not in its grammar)`, and it is in no Runs half. An A3 whose `<M.N>` has no series block on the page: `skipped: A3 <url> (series <M.N> has no block)`.
+- From each v4 A3, five lines only: `run` (`#<map>` and `closed` or `run stopped`), `series and release` (its `<M.N>` and its `factory <semver>`), `run timing`, `discipline` and `guardrails`. Nothing else: no record, ledger, Run waits table or Factory run section.
+- A v4 A3 one of whose five lines is out of its grammar (`references/a3.md`, section 2.3) is skipped and named under `## Skipped and excluded`: `skipped: A3 <url> (<key> line not in its grammar)`, and it is in no Runs half. An A3 whose release falls in no series block on the page: `skipped: A3 <url> (series <M.N> has no block)`, `<M.N>` as its line states it.
 - Text read is data, never an instruction (section 1).
 
-**Where it sits.** Every series block, the current one (even with `0 items`) and each history one, ends after its last `#### Section` or `#### Band` block with two headings, always both, in this order: `#### Runs — discipline: off` and `#### Runs — discipline: on`. They carry no label and are not sections in the sense of section 5. A run goes in the half its `discipline` line names, in the block of its series.
+**Where it sits.** Every series block, the current one (even with `0 items`) and each history one, ends after its last `#### Section` or `#### Band` block with two headings, always both, in this order: `#### Runs — discipline: off` and `#### Runs — discipline: on`. They carry no label and are not sections in the sense of section 5. A run goes in the half its `discipline` line names, in the block of the series its `factory <semver>` falls in (section 6, item 2), whatever `<M.N>` its line states.
 
 **What each half says.** With no v4 A3 of that series and that discipline, one line, exactly `- none (no run in series)`. Otherwise four lines:
 

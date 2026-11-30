@@ -2,6 +2,28 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
 
+## factory 3.15.0 (#348)
+
+Release: `3.15.0`, a **minor** release: standard text changed (`references/baseline.md`, `references/a3.md` and `references/hansei.md`) and tooling changed (`scripts/a3-check.sh`). Both fingerprints change, so the baseline's series are regrouped at its next update. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1). Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.
+
+The decision is [ADR 0030](docs/adr/0030-a-series-spans-releases-until-a-major-release-or-the-person-starts-one.md). The contracts are [348-series](contracts/348-series.md) (the series rule), [348-a3](contracts/348-a3.md) (the plugin change as the experiment, the interim-release line and the check) and [348-release](contracts/348-release.md) (the version, the changelog and the texts that state a changed rule).
+
+**What changed for the person who runs the factory:**
+
+- **A series runs on across minor and patch releases.** A measurement series no longer ends at every minor release. A new series starts at a major release, or when you say so. Existing records are regrouped at the next baseline update: the minors already on your baseline within one major become one series, named after the lowest release of that major.
+- **You start a new series by saying so.** The Lead records it in the run's A3 `answer` line, as `new series from <M.N>: <date>`. A start never moves a record already placed.
+- **The baseline and the A3 name the release of every item.** The baseline lists every `standard` and every `tooling` value that a series holds. A v5 record's overturned count reads as not captured in a series that also holds v6 records.
+- **A plugin change can be a run's experiment.** The A3 that proposes a plugin change names its measure. The first run on the release that carried the change compares the items before and after that release, within one series. A change of plugin text still writes no override.
+- **The A3 counts each item's release, and can name the interim releases.** The `items counted` line names each item's release. An optional `interim releases` line copies each interim release the run recorded (its version, tickets and reason) and says how many runs of the series had one. `a3-check.sh` checks the plugin-change experiment's counted releases and that line.
+
+**Tests.** `tests/factory/test_series_348.sh` (new) checks the series rule, the plugin-change experiment, the checks of `a3-check.sh` and the interim-releases line. The pins of earlier tests that quote a moved sentence move with it, as contract 348-release section 4 lists. `bash tests/run.sh` prints `ALL PASSED` for this release, with 21 named skips, each with its reason.
+
+**Old texts confirmed, not changed.** The entries of 1.x to 3.14.0 state what those releases did, including their own "new minor starts a new series" sentences. The release runbook's per-release paragraphs and the contracts of earlier slices state history. The run skill, the run references and `docs/agents/factory.md` keep their wording: a run already reads `baseline.md` and `a3.md` at the steps where the new rules apply.
+
+**Unverified.** Nothing ran in a live factory session. What only a live run shows: whether a Lead finds the release that carried a change in a project that only uses the plugin; whether the person ever asks for a new series; and the first interim release of a run that the `interim releases` line records (read here from a Factory run fixture).
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-11-30: standard `674e9867fcea869358e3fa51b56fd6cd6332a9430536a782b272b4acb03daeae`, tooling `6150485ac63c59793c6778938d1be5cd0f676f78df6a7199f536e2d2ab601e82`.
+
 ## factory 3.14.0 (#347)
 
 Release: `3.14.0`, a **minor** release: standard text changed (`references/run-close-run.md`, the new `references/release.md`, `references/protocol.md` and `agents/integrator.md`) and tooling changed (`scripts/factory-config.sh`, `scripts/release-hook.sh`, `scripts/merge-train.sh`, `scripts/run-state.sh` and `scripts/board.sh`). Both fingerprints change, so the baseline starts a new `3.14` series. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.

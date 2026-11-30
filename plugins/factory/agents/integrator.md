@@ -15,7 +15,7 @@ The board is your only source of truth. You keep no state between calls: you rea
 
 ## Input
 
-The lead gives you a snapshot of the board as a JSON file (the `Factory status`, `Kind`, `Role` fields and the path lists of each slice's contracts). In a direct run it also holds the tickets with the lead's path estimates and, per item, whether its build has started and when it started. Its shape is in the header of `${CLAUDE_PLUGIN_ROOT}/scripts/integrator.sh`.
+The lead gives you a snapshot of the board as a JSON file (the `Factory status`, `Kind`, `Role` fields and the path lists of each item's contracts; in a map run an item is a slice). In a direct run it also holds the tickets with the lead's path estimates and, per item, whether its build has started and when it started. Its shape is in the header of `${CLAUDE_PLUGIN_ROOT}/scripts/integrator.sh`.
 
 ## Plan
 

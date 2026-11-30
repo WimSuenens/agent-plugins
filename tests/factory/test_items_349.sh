@@ -303,4 +303,49 @@ ck adr-0028-accepted "status: accepted" "$(grep -m1 '^status:' "$ADR")"
 ck adr-0028-consequences-after-options yes "$(awk '/^## Considered options/ { o = NR } /^## Consequences/ { c = NR } END { print (o && c > o) ? "yes" : "no" }' "$ADR")"
 ck context-late-overlap-after-path-list yes "$(awk '/^\*\*Path list\*\*/ { p = NR } /^\*\*Late overlap\*\*/ { l = NR } END { print (p && l > p) ? "yes" : "no" }' "$REPO/CONTEXT.md")"
 has context-shared-entry-does-not-bundle "$REPO/CONTEXT.md" '(a shared entry alone does not bundle them)'
+
+# ---------- 349-direct-route 5.1: copying a merged item's ledger, replayed through ledger.sh and run-timing.sh ----------
+# Example B's items: 101 (x, started 09:00) and 103 (y, started 09:05); merge-items 101 103 at 10:00. The copy follows items.md's steps
+# with the real ledger.sh; the expected Waits table and the run-timing line are the contract's (section 5.1), never recomputed here.
+LG="$PLUGIN/scripts/ledger.sh"; RT="$PLUGIN/scripts/run-timing.sh"
+has items-copy-rule-prefix "$ITEMS" 'from item #<y>: '
+ck items-copy-rule-inside-bundle-lines yes "$(awk '/^```/ {f=!f} !f && /^## / { s = $0 } /from item #<y>: / && s == "## The bundle lines" { print "yes"; exit }' "$ITEMS")"
+ck items-copy-rule-held-yes-or-no yes "$(grep -qF 'never an item number' "$ITEMS" && echo yes || echo no)"
+L="$T/l101.md"; cp "$FX/ledger-101.md" "$L"; RUNB="$FX/ledger-run.md"; CL=2026-12-01T12:00Z
+lg() { bash "$LG" "$@" >/dev/null 2>>"$T/lg.err"; echo $?; }
+# step 1 and 2: y's waits, Held item judged for the merged item (W1 of 103: #110 worked, no; W2: nobody worked, yes)
+r1="$(lg add-wait "$L" "$L" --kind person --agent - --start 2026-12-01T09:20Z --end 2026-12-01T09:30Z --held no --what 'from item #103: decision card on #103: retention')"
+r2="$(lg add-wait "$L" "$L" --kind limits --agent a120 --start 2026-12-01T09:50Z --end 2026-12-01T10:00Z --held yes --what 'from item #103: architect failed: session limit, resumed at reset')"
+ck s51-copy-waits-exit "0 0" "$r1 $r2"
+# step 2: x's own W1 (09:30-09:40, while #120 of 103 worked) is set to no by a hand edit, checked with ledger.sh check
+cp "$L" "$T/l101.before"; sed 's/^| W1 | person | - | 2026-12-01T09:30Z | 2026-12-01T09:40Z | yes |/| W1 | person | - | 2026-12-01T09:30Z | 2026-12-01T09:40Z | no |/' "$T/l101.before" > "$L"
+ck s51-hand-edit-checked 0 "$(lg check "$T/l101.before" "$L")"
+# step 3: y's task, Waits naming the new ids, Notes from item #103
+ck s51-copy-task-exit 0 "$(lg add-task "$L" "$L" --task '#120' --stage Architect --role architect --agents a120 --waits 'W2, W3' --peak 52000 --result done --notes 'from item #103')"
+# step 4: y's touch
+ck s51-copy-touch-exit 0 "$(lg add-touch "$L" "$L" --time 2026-12-01T09:30Z --kind 'decision card' --what 'from item #103: chose 90 days')"
+# after the merge: x's own architect task and the approval
+lg add-task "$L" "$L" --task '#111' --stage Architect --role architect --agents a111 --waits - --peak 48000 --result done --notes - >/dev/null
+lg add-touch "$L" "$L" --time 2026-12-01T11:30Z --kind approval --what 'merge and clean up' >/dev/null
+waits_of() { awk '/^### Waits/ {on=1; next} /^### / {on=0} on && /^\| W[0-9]/' "$1"; }
+ck s51-waits-table-as-contract "$(nl_ \
+  '| W1 | person | - | 2026-12-01T09:30Z | 2026-12-01T09:40Z | no | decision card on #101: export format |' \
+  '| W2 | person | - | 2026-12-01T09:20Z | 2026-12-01T09:30Z | no | from item #103: decision card on #103: retention |' \
+  '| W3 | limits | a120 | 2026-12-01T09:50Z | 2026-12-01T10:00Z | yes | from item #103: architect failed: session limit, resumed at reset |')" "$(waits_of "$L")"
+ck s51-copied-task-row yes "$(grep -qF '| #120 | Architect | architect | a120 | W2, W3 | 52000 | done | from item #103 |' "$L" && echo yes || echo no)"
+ck s51-ledger-errors-none "" "$(cat "$T/lg.err" 2>/dev/null)"
+rtl() { OUT="$(bash "$RT" line --run-body "$RUNB" --close "$CL" --ledger "$1" 2>/dev/null)"; echo "$? $OUT"; }
+S51='- run timing: raw 3h00m; adjusted 2h50m; blocked: person 0m, limits 10m, stalled 0m, interrupted 0m'
+ck s51-run-timing-line "0 $S51" "$(rtl "$L")"
+ck s51-run-timing-same-twice "0 $S51" "$(rtl "$L")"
+# y's ledger is no item of the run after the merge: run-timing refuses it
+OUT="$(bash "$RT" line --run-body "$RUNB" --close "$CL" --ledger "$L" --ledger "$FX/ledger-103.md" 2>/dev/null)"; ck s51-y-ledger-not-of-the-run-exit-2 2 "$?"
+# the wrong forms the line tells apart
+sed 's/^| W3 | limits | a120 | 2026-12-01T09:50Z | 2026-12-01T10:00Z | yes |/| W3 | limits | a120 | 2026-12-01T09:50Z | 2026-12-01T10:00Z | 103 |/' "$L" > "$T/w-item.md"
+ck s51-wrong-held-item-number "0 - run timing: raw 3h00m; adjusted 3h00m; blocked: person 0m, limits 0m, stalled 0m, interrupted 0m" "$(rtl "$T/w-item.md")"
+sed 's/^| W2 | person | - | 2026-12-01T09:20Z | 2026-12-01T09:30Z | no |/| W2 | person | - | 2026-12-01T09:20Z | 2026-12-01T09:30Z | yes |/' "$L" > "$T/w-w2.md"
+ck s51-wrong-copied-w2-left-yes "0 - run timing: raw 3h00m; adjusted 2h40m; blocked: person 10m, limits 10m, stalled 0m, interrupted 0m" "$(rtl "$T/w-w2.md")"
+sed 's/^| W1 | person | - | 2026-12-01T09:30Z | 2026-12-01T09:40Z | no |/| W1 | person | - | 2026-12-01T09:30Z | 2026-12-01T09:40Z | yes |/' "$L" > "$T/w-w1.md"
+ck s51-wrong-own-w1-not-rejudged "0 - run timing: raw 3h00m; adjusted 2h40m; blocked: person 10m, limits 10m, stalled 0m, interrupted 0m" "$(rtl "$T/w-w1.md")"
+
 done_

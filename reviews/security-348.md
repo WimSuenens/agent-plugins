@@ -1,6 +1,6 @@
 # Security review — #348 (a series spans releases, ADR 0030), PR #375
 
-Verdict: **pass**. Two low findings and three informational ones. None blocks the merge.
+Verdict: **pass** (round 1, and re-verified after the rework in round 2). L1 and L2 are fixed. Three informational notes remain, and none of them blocks the merge.
 
 ## Scope
 
@@ -30,6 +30,13 @@ All 58 changed files against `origin/main` (`git -c core.quotePath=false diff --
 | I2 | `interim()` entry pattern | info | The reason part `[^;()|]+` accepts control bytes (ESC). The check never prints the reason, and #347's `run-state.sh interim-releases` is the writer, so the A3 only copies its output. | None. The lead's scan before posting still applies. |
 | I3 | `plugincheck()` | info | The item ids in the `before` reading are not compared with the `before` list of `items counted`. The contract calls P5/P8 necessary checks, not proof. | Optional. Name it under the contract's limits. |
 
-## Re-verify
+## Re-verify (round 2, after the rework 6dfc7ab, 532a356 and the contract/docs commits)
 
-Nothing blocks. If L1 or L2 is taken up, re-run the probes in this review: `0 of 3`, `5 of 3`, `before none`, and a garbage series with an interim line.
+| # | Status | Evidence (probes re-run on `a3-check.sh` at HEAD, macOS awk) |
+|---|---|---|
+| L1 | fixed | `before: 1 (0 of 3; …)` and `(00 of 3; …)` give `refused: before (plugin-change experiment without a before reading)`. `5 of 3` and `10 of 9` give `refused: before (more items measured than counted)`, so the comparison is numeric. A trailing `(5 of 3)` after a valid reading is refused by P4. `items counted: before none; …` gives `refused: items counted (plugin-change experiment without a before-item)`. The 4.1 example still gives `ok v4`. Contract P4, P11 and P12 (D20) describe this. |
+| L2 | fixed | A non-plugin A3 with `series and release: foo` and the first interim form gives `refused: interim releases (no series on the series and release line)`. When the series line is absent, the output is `missing` plus the same refusal. With `not captured (…)`, which has no series tail, the result is `ok v4`. On a plugin A3, a P2 failure gives one line (`P2FAIL`). `3.12; junk` with `in series 9.9` gives the P2 refusal plus `series differs …`, which fails closed. Contract D21 covers this. |
+| Rest of the rework | no new finding | The `a3.md`, contract, ADR, README, CHANGELOG, reference and role-file edits are text only. The new test lines feed fixed strings through the existing `sub`/`refv` helpers. Refusals still echo no input: `$(id)`, backticks and `%n` are refused with a fixed reason. `test_series_348.sh` passes 121/121 and `test_a3_v4_286.sh` passes 129/129. |
+| Hygiene | clean | No `$HOME/` in `work/` history and no `/Users/` path in the item's diff. Every `work/348/` file is correctly named. No secret and no manifest change. `paths.sh check --own-role-files` prints no `off-list:` line. |
+
+I1 to I3 stay informational and need no action.

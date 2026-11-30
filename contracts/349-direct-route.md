@@ -124,7 +124,7 @@ Worked example: the plan of `test_slice4_size.sh` (route `direct`) with its last
 ## 7. ADR 0028 and the glossary (T7)
 
 - ADR 0028: `status: accepted`, and a `## Consequences` section after *Considered options* that records what this slice built and the two-way choices of [349-bundling](349-bundling.md) section 8 and section 9 here, in prose, with the deferrals of section 8 and their triggers. Its *Decision* and *Considered options* do not change. The ADRs it amends already say so in their status lines (0007, 0016, 0017).
-- `CONTEXT.md`: one new term, **Late overlap**, after **Path list**: an overlap between two items that an architect's contract shows and the estimates missed; the integrator merges the two items when neither build has started, and otherwise the later item waits ([0028]). **Path list**, **Item**, **Slice** and **Integrator** already state ADR 0028 (PR #341) and do not change.
+- `CONTEXT.md`: one new term, **Late overlap**, after **Path list**: an overlap between two items that an architect's contract shows and the estimates missed; the integrator merges the two items when neither build has started, and otherwise the later item waits ([0028]). **Path list** gains "(a shared entry alone does not bundle them)" after "Tickets whose lists overlap form one item" ([349-bundling](349-bundling.md) section 2). **Item**, **Slice** and **Integrator** already state ADR 0028 (PR #341) and do not change.
 
 ## 8. Deferred (two-way doors, each with its trigger)
 

@@ -1,0 +1,5 @@
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"101","status":"Running","started":"2026-12-01T09:00:00Z"}],
+ "tickets":[
+ {"id":"101","status":"Running","estimate":"@D@/e101.md","item":"101"},
+ {"id":"105","status":"Ready","estimate":"@D@/e105.md"}]}

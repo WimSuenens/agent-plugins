@@ -1,0 +1,5 @@
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"903","status":"Running","started":"2026-12-01T09:20:00Z","contracts":["@D@/c903.md"]},
+ {"id":"901","status":"Running","started":"2026-12-01T09:00:00Z","contracts":["@D@/c901.md"]},
+ {"id":"902","status":"Running","started":"2026-12-01T09:10:00Z","contracts":["@D@/c902.md"]}],
+ "tickets":[{"id":"990","status":"Backlog"}]}

@@ -1,0 +1,7 @@
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"501","status":"Running","started":"2026-12-01T09:00:00Z"},
+ {"id":"502","status":"Running","started":"2026-12-01T09:30:00Z"}],
+ "tickets":[
+ {"id":"501","status":"Running","estimate":"@D@/e501.md","item":"501"},
+ {"id":"502","status":"Running","estimate":"@D@/e502.md","item":"502"},
+ {"id":"503","status":"Ready","estimate":"@D@/e503.md"}]}

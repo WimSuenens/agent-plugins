@@ -114,7 +114,9 @@ ck plan-leave-out-none-says-nothing 0 "$(printf '%s\n' "$out" | grep -c '^tell t
 for f in route "role path" "test depth" triggers points band bands reason release "expected slices" "first slice leaves out"; do
   plan; grep -v "^- $f: " "$T/plan.md" >"$T/p2.md"
   out="$(bash "$PC" "$T/p2.md" --table "$TBL" 2>&1)"; code=$?
-  ck "plan-missing-$f-refused" "1 missing: $f" "$code $(printf '%s\n' "$out" | head -1)"
+  # #349 (contract 349-direct-route section 6): this plan's route is direct, so a missing pair is named by its item name
+  case "$f" in "expected slices") m="expected items" ;; "first slice leaves out") m="first item leaves out" ;; *) m="$f" ;; esac
+  ck "plan-missing-$f-refused" "1 missing: $m" "$code $(printf '%s\n' "$out" | head -1)"
 done
 plan; sed -i.bak 's/^- route: direct/- route: shortcut/' "$T/plan.md"; bash "$PC" "$T/plan.md" >/dev/null 2>&1; ck plan-bad-route 1 $?
 plan; sed -i.bak 's/^- points: 4/- points: 5/' "$T/plan.md"; out="$(bash "$PC" "$T/plan.md" --table "$TBL" 2>&1)"; ck plan-points-must-match-triggers "1 points: plan says 5, its triggers add up to 4" "$? $(printf '%s\n' "$out" | head -1)"

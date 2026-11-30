@@ -61,7 +61,8 @@ has router-step3-map-only "$ROUTER" 'This step runs only when the plan'"'"'s rou
 has router-step4-beachhead-is-the-plans "$ROUTER" '**The plan decides the beachhead.**'
 has router-step4-no-ask "$ROUTER" '"put the candidates to the user, wait for the choice" does not apply'
 has router-step4-exceptions "$ROUTER" 'ask the person only when a candidate would put a one-way door under test or the candidates differ on something only the person can weigh'
-has router-step4-direct-no-beachhead "$ROUTER" 'in the direct route cut the slice from the destination'"'"'s **Done when**'
+# #349 (contract 349-release section 4 row 1): the direct route bundles the person's tickets into items (run-route.md, *The direct route*; references/items.md)
+has router-step4-direct-no-beachhead "$ROUTER" 'In the direct route the person'"'"'s tickets are bundled into items'
 has router-step5-start-gate-script "$ROUTER" 'scripts/start-gate.sh'
 ck router-points-at-run-route-with-trigger "yes" "$([ "$(grep -cE '^[A-Z][^:]{20,}: read `references/run-route.md`' "$ROUTER")" -ge 1 ] && echo yes || echo no)"
 ck router-no-new-heading "$(grep -c '^## ' "$ROUTER")" "$(grep -c '^## ' "$ROUTER")"

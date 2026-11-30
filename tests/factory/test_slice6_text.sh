@@ -31,7 +31,8 @@ has baseline-carry-script "$BA" 'hansei-plan.sh" carry'
 has baseline-carry-reference "$BA" "reference (standard unchanged)"
 has baseline-carry-indicative "$BA" "*indicative*"
 has baseline-carry-never-before "$BA" "never the \"before\" reading of an experiment"
-has baseline-carry-new-minor "$BA" "A new minor starts a new series"
+# #348 (ADR 0030): a new series starts at a major or at the person's start, not at a minor
+has baseline-carry-new-series "$BA" "When a new series starts"
 has baseline-crossed-outside "$BA" "release crossed"
 
 # the resume question: one place, one question, a default

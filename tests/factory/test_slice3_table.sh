@@ -223,7 +223,8 @@ ck run-one-line-only "1" "$(grep -c 'exit 6 means no flow table' "$RUN")"
 # #286 (3.10.0) adds the run's timing (the session line, the Factory run template's table, step 9.0 and 9.2 a to e, about 3.5 KB on 156,445): the cap is 162,000, set before the build; re-measured at verification on the built text: 160432 bytes (1568 bytes of slack as before); after the L1 and L2 rework 160631 bytes (1369 bytes of slack), the cap stays
 # #326 (3.13.0) adds the standard text of #313 to #323 (Brief rules in run-roles.md, the merge block and conflict paragraphs in run-parallel.md, about 2.6 KB): measured on the built text 163263 bytes, over 162,000; the cap is 165,000 (1737 bytes of slack)
 ck run-size-cap "yes" "$([ "$(wc -c <"$RUN" | tr -d ' ')" -le 165000 ] && echo yes || echo no)"
-has baseline-major-new-series "$BASE" 'A new major starts a new series exactly as a new minor does'
+# #348 (ADR 0030): a minor release no longer starts a series, so the sentence ends at the major
+has baseline-major-new-series "$BASE" 'A new major starts a new series'
 ck baseline-no-repo-names "0" "$(grep -c 'check-bump\|release-class' "$BASE")"
 
 # a new major starts a new series, as a new minor does: records of 2.18.0 and 3.0.0 replayed by the written rules

@@ -163,11 +163,12 @@ awk -v g="$(grep '^- guardrails: ' "$V4")" '/^- guardrails: / { next } { print }
 ck c1-guardrails-after-answer "1 refused: guardrails (out of order)" "$RC $OUT"
 
 # ---------- the standard text (a3.md): sections 4 to 7 unchanged (AC-C2), the v4 subsection, the check's header ----------
-s47() { awk '/^## 4\. / { on = 1 } /^## 8\. / { on = 0 } on'; }
+# #348 (contract 348-a3 3.2): sections 4 and 5 change by design (a plugin change can be the run's experiment); sections 6 and 7 stay as on main
+s67() { awk '/^## 6\. / { on = 1 } /^## 8\. / { on = 0 } on'; }
 if git -C "$REPO" cat-file -e origin/main:plugins/factory/references/a3.md 2>/dev/null; then
-  ck c2-a3-sections-4-to-7-unchanged "$(git -C "$REPO" show origin/main:plugins/factory/references/a3.md | s47 | shasum | cut -d' ' -f1)" "$(s47 < "$A3" | shasum | cut -d' ' -f1)"
+  ck c2-a3-sections-6-and-7-unchanged "$(git -C "$REPO" show origin/main:plugins/factory/references/a3.md | s67 | shasum | cut -d' ' -f1)" "$(s67 < "$A3" | shasum | cut -d' ' -f1)"
 else
-  skip c2-a3-sections-4-to-7-unchanged "origin/main not fetched"
+  skip c2-a3-sections-6-and-7-unchanged "origin/main not fetched"
 fi
 has c1-a3-v4-subsection "$A3" "### 2.3 The v4 lines: the run's timing"
 has c1-a3-v4-how "$A3" 'To write a v4 A3, take the v3 form, change its marker to'

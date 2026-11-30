@@ -9,10 +9,11 @@ Paths:
 - CHANGELOG.md
 - README.md
 - docs/factory/reference.md
+- plugins/factory/scripts/start-gate.sh
 - contracts/349-release.md
 shared: plugins/factory/.claude-plugin/plugin.json, CHANGELOG.md
 
-`plugin.json` is the developer's (the `version` line only); `CHANGELOG.md`, `README.md` and `docs/factory/reference.md` the docs-writer's. Both shared files are the ones this repository's release hook resolves in the merge train. The slice's list is the union of the three `349-*` blocks.
+`plugin.json` is the developer's (the `version` line only), and so is `start-gate.sh` (its header line 10 only, T15); `CHANGELOG.md`, `README.md` and `docs/factory/reference.md` the docs-writer's. Both shared files are the ones this repository's release hook resolves in the merge train. The slice's list is the union of the three `349-*` blocks.
 
 ## 1. Release class and version
 
@@ -58,6 +59,10 @@ then **Tests**, **Old texts confirmed, not changed** (the second table of sectio
 | T12 | `# Factory reference (release 3.15.0)`; "Forty-one contracts: …" (`docs/factory/reference.md` lines 1, 9) | `(release 3.16.0)`; the count word rises by three and the line gains `three from 3.16.0 (`349-*`, …)` | docs-writer |
 | T13 | the 64-parallel-slices entry (`docs/factory/reference.md` line 172) | a "Changed for 3.16.0 by 349-bundling" sentence in the page's form (in a direct run the overlap rule also bundles tickets); three new entries for the 349 contracts after 348-release | docs-writer |
 | T14 | `"version": "3.15.0"` (`plugin.json` line 3) | `"version": "3.16.0"` | developer |
+| T15 | `start-gate.sh` header line 10: "merge, order, advise, start, pause and measure lines, as integrator.sh prints them" | the line of [349-bundling](349-bundling.md) section 6 (the bundle lines first) | developer |
+| T16 | `integrator.sh` header line 7: `"started" (its ledger's started:, UTC ISO)` | both forms and the refusal ([349-bundling](349-bundling.md) sections 2 and 6) | developer |
+| T17 | run-route.md *The plan*: "In the direct route the last two fields are `expected items` and `first item leaves out`" (line 35; the template's last line is the optional `- artefact:`, QA F1) | the sentence of [349-direct-route](349-direct-route.md) 4.3 (the two fields just above `artefact`) | developer |
+| T18 | `docs/factory/reference.md` line 9: "… and the release) three from 3.15.0 (`348-*` …" (the "and" before the 3.15.0 group was lost) | "… and the release), three from 3.15.0 (`348-*`, …, and the release) and three from 3.16.0 (`349-*`, …)": a comma before the 3.15.0 group, `and` only before the last group | docs-writer |
 
 **Old texts confirmed, not changed** (they state history, or a rule that still holds where they are read):
 

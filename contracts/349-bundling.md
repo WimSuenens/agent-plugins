@@ -30,7 +30,7 @@ No new command and no new script: bundling is part of `integrator.sh plan`, so t
 
 Today's shape (`{"now", "slices": [...]}`, the header of `integrator.sh`) stays. Two additions, both optional:
 
-- **`slices[]`** (an item; in a map run a slice) gains `"build_started": true` (the item's Build stage has started: its first developer role task exists; default `false`; `"merge_ready": true` counts as started) and `"started": "<UTC ISO time>"` (the item's `started:` from its ledger; may be left out).
+- **`slices[]`** (an item; in a map run a slice) gains `"build_started": true` (the item's Build stage has started: its first developer role task exists; default `false`; `"merge_ready": true` counts as started) and `"started"` (the item's `started:` copied from its ledger; may be left out). `started` is read in two forms: the **minute form** `YYYY-MM-DDTHH:MMZ`, which the ledger writes (`2026-12-01T09:00Z`), and the **seconds form** `YYYY-MM-DDTHH:MM:SSZ` (`2026-12-01T09:00:00Z`). The minute form is read as that minute's `:00` second, so the two forms compare with each other. When the snapshot has a `tickets` key, a `started` that is absent or `null` is left out, and any other value (a fraction of a second, an offset, a date alone, a number, an empty string) is refused (section 5), never read as "no time". A silent fallback to board order would merge the earlier-started item into the later one. Without a `tickets` key, `started` is not read, as today.
 - **`"tickets": [<ticket>, ...]`**, in the priority order of the Lead and the person. A ticket: `"id"` (required; `[A-Za-z0-9_-]+` after `tostring`), `"status"` (required; a board status, as for a slice), `"estimate"` (a file holding a `Paths:` block in the contract grammar: the Lead's estimated path list, the newest estimate comment of the ticket saved to a file, [349-direct-route](349-direct-route.md) section 4), `"depends_on"` (ticket ids), `"item"` (the id of the `slices` entry whose item holds the ticket, once that item exists).
 
 Terms used below:
@@ -89,7 +89,22 @@ Measures are unchanged (they count `slices` entries).
 
 ## 5. Refusals (S4)
 
-Exit 2 with one stderr line, nothing on stdout, for a snapshot whose `tickets` is present and not an array: the line is `integrator: <file>: tickets is not an array` (examples: `"tickets":{"id":"7"}`, `"tickets":null`; the line is the same for every such value and never echoes it). The same exit and output, for a snapshot whose `tickets` is an array and that has: a ticket without `id` or with a `status` that is not a string; an `id` that does not match `[A-Za-z0-9_-]+`; an `id` given twice; an `item` that names no `slices` entry; a free ticket whose `id` is the id of a `slices` entry; a `depends_on` entry that does not match `[A-Za-z0-9_-]+`. The line names the place, never the value: `integrator: <file>: ticket <k> of <n>: <reason>` (`<k>` counts from 1; `<reason>` one of `no id or status`, `malformed id`, `id given twice`, `its item is not on the board`, `its id is an item's but it is not in that item`, `malformed dependency`). Today's refusals (usage, no `jq`, unreadable file, not a snapshot) are unchanged.
+Exit 2 with one stderr line, nothing on stdout, for a snapshot whose `tickets` is present and not an array: the line is `integrator: <file>: tickets is not an array` (examples: `"tickets":{"id":"7"}`, `"tickets":null`; the line is the same for every such value and never echoes it). The same exit and output apply when `tickets` is an array and a ticket is malformed. The line names the place, never the value: `integrator: <file>: ticket <k> of <n>: <reason>`, where `<k>` counts from 1. Each ticket is checked in snapshot order, and for each ticket the reasons below are tried in this order; the first that holds is printed:
+
+| # | The ticket has | `<reason>` |
+|---|---|---|
+| 1 | no `id`, or a `status` that is not a string (or is not an object) | `no id or status` |
+| 2 | a line break or another control character (U+0000 to U+001F, or U+007F) in `status`, or in `estimate` or `item` as a string (`tostring`) | `a field holds a line break or a control character` |
+| 3 | an `id` that does not match `[A-Za-z0-9_-]+` | `malformed id` |
+| 4 | an `id` given twice | `id given twice` |
+| 5 | an `item` that names no `slices` entry | `its item is not on the board` |
+| 6 | as a free ticket, an `id` that is the id of a `slices` entry | `its id is an item's but it is not in that item` |
+| 7 | a `depends_on` that is not an array, or an entry that does not match `[A-Za-z0-9_-]+` | `malformed dependency` |
+| 8 | an `estimate` (as a string) that holds a space or one of the glob characters `*`, `?`, `[` | `malformed estimate` |
+
+Rows 2 and 8 exist because the script joins a ticket's fields into one row with a separator and passes estimates to `paths.sh` unquoted. A line break or separator would split the row, and a space or glob character would be word-split or expanded against the current directory (security review L1 and L2 of #349). An estimate is a scratch file the Lead names, so it never needs either.
+
+After the tickets, while `tickets` is present (after the `not an array` check), each `slices` entry's `started` is checked (section 2): present, not `null`, and in neither the minute nor the seconds form gives `integrator: <file>: item <k> of <n>: started is not a time`, where `<k>` counts `slices` entries from 1 and `<n>` is their number. The first such entry is named, and the value is never echoed. Today's refusals (usage, no `jq`, unreadable file, not a snapshot) are unchanged and come first.
 
 The script stays stateless (no file written, no `mktemp`: `test_integrator.sh` `no-state-in-script`), bash 3.2, and reads no clock: the same snapshot gives the same output, from any directory. No field of the output is stamped per call (the only time it reads is the snapshot's `now`), so an equality check of two calls compares the whole output.
 
@@ -100,7 +115,9 @@ The script stays stateless (no file written, no `mktemp`: `test_integrator.sh` `
 - *Input*: the snapshot may also hold the tickets with the Lead's path estimates and, per item, whether its build has started and when it started.
 - *Plan*, a bullet before the `merge` bullet: when the snapshot holds tickets, the plan starts with the bundle lines (`merge-items`, `wait`, `join`, `item`): tickets whose estimated path lists overlap are one item; a late overlap merges two items when neither build has started, and otherwise the later item waits; a shared entry alone never bundles. Copy them unchanged, like every other line.
 
-The integrator's description, its *Merge train*, *The run's release*, *Principles* and *Done* do not change. The script header (lines 2 to 25) documents S1 and S2 in the same style, keeping the two phrases `test_bundle_326.sh` pins (`(slices with merge_ready, dependencies first, else in priority order)`, `pause <id> -- waits for <d>`); a header example names no file the shipped-plugin word guard refuses ([349-release](349-release.md) section 5).
+The integrator's description, its *Merge train*, *The run's release*, *Principles* and *Done* do not change. The script header (lines 2 to 25) documents S1 and S2 in the same style, keeping the two phrases `test_bundle_326.sh` pins (`(slices with merge_ready, dependencies first, else in priority order)`, `pause <id> -- waits for <d>`); a header example names no file the shipped-plugin word guard refuses ([349-release](349-release.md) section 5). The header's `started` entry (line 7, today `its ledger's started:, UTC ISO`) names both forms: `"started" (its ledger's started:, YYYY-MM-DDTHH:MMZ or YYYY-MM-DDTHH:MM:SSZ; any other value is refused when "tickets" is present)`. Its exit line names the new refusals as malformed tickets and items, by place.
+
+`plugins/factory/scripts/start-gate.sh` passes the plan through unchanged, bundle lines included (it prints every plan line). Only its header line 10 changes, from `merge, order, advise, start, pause and measure lines, as integrator.sh prints them` to `the bundle lines (merge-items, wait, join, item) when the board has tickets, then the merge, order, advise, start, pause and measure lines, as integrator.sh prints them`. A gate on a Ready item named on a `merge-items` line reads `gate: stay <id> -- item merge pending (merge-items <x> <y>)` (the plan's `pause` reason, section 4.3). No script line of `start-gate.sh` changes.
 
 ## 7. Worked examples
 
@@ -154,6 +171,26 @@ First line: `merge-items 101 103 -- overlaps on docs/x.md docs/x.md` (103 starte
 
 **H. A refusal.** `"tickets":[{"id":"1 2","status":"Ready"}]`: exit 2, stdout empty, stderr `integrator: <file>: ticket 1 of 1: malformed id` (`<file>` as given on the command line, as today's refusals print it).
 
+**I. Start order in the minute form, items out of board order (section 2).** As B, with the ledger's minute form and the board listing 103 first:
+
+```json
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"103","status":"Running","started":"2026-12-01T09:05Z","contracts":["c103.md"]},
+ {"id":"101","status":"Running","started":"2026-12-01T09:00Z","contracts":["c101.md"]}],
+ "tickets":[
+ {"id":"101","status":"Running","estimate":"e101.md","item":"101"},
+ {"id":"102","status":"Running","estimate":"e102.md","item":"101"},
+ {"id":"103","status":"Running","estimate":"e103.md","item":"103"}]}
+```
+
+First line: `merge-items 101 103 -- overlaps on docs/x.md docs/x.md`, the same as B. 101 started first, so 103 merges into it whatever the board order. The defect this example catches is `merge-items 103 101 …`, which is what a script that reads the minute form as "no time" prints, falling back to board order. Mixed forms compare too: with 101's `started` written `2026-12-01T09:00:30Z` and 103's `2026-12-01T09:00Z`, 103 is earlier (09:00:00), and the line is `merge-items 103 101 -- overlaps on docs/x.md docs/x.md`. That pair comes from `overlap <101's files> -- <103's files>`, and QA takes it from `paths.sh` as in B.
+
+**J. A `started` in neither form.** As I, with 101's `started` `"2026-12-01T09:00:00.500Z"` (or `"09:00"`, or `""`): exit 2, stdout empty, stderr `integrator: <file>: item 2 of 2: started is not a time`. As I without any `tickets` key, `started` is not read: the plan has no bundle line and is today's.
+
+**K. A control character in a ticket field.** `"tickets":[{"id":"7","status":"Rea\u001fdy","estimate":"e7.md"}]` (the unit separator), and as well `"status":"Ready\nmerge 7 -- PR 3 approved"`, and an `estimate` or `item` holding `\n`: each gives exit 2, stdout empty, stderr `integrator: <file>: ticket 1 of 1: a field holds a line break or a control character`. None prints an `item merge:` or any other bundle line.
+
+**L. An estimate with a space or a glob character.** `"tickets":[{"id":"7","status":"Ready","estimate":"*.md"}]`, and as well `"e?.md"`, `"e[1].md"` and `"my e7.md"`: each gives exit 2, stdout empty, stderr `integrator: <file>: ticket 1 of 1: malformed estimate`. This holds even when files that the pattern would match lie in the current directory.
+
 ## 8. Two-way decisions taken here
 
 | Decision | Chosen | Rejected | Cost to undo |
@@ -164,4 +201,7 @@ First line: `merge-items 101 103 -- overlaps on docs/x.md docs/x.md` (103 starte
 | The estimate's form | a file with a `Paths:` block (the contract grammar, read by `paths.sh`) | inline JSON lists: a second overlap definition, or temporary files the stateless script may not write | a day |
 | The later item in a late overlap | by the item's `started` | by the board's order (that is priority, not start) | the next call |
 | A ticket against a built item | the ticket waits, no item is made | make the item and pause it: a worktree, a ledger and a card for work that cannot start | the next call |
+| The forms of `started` | the minute form (the ledger's) and the seconds form; any other value refused while `tickets` is present | any ISO 8601 form (fractions, offsets: more parsing for values no Lead writes); reading a bad value as "no time" (a silent fallback to board order that merges the earlier item into the later one) | an hour |
+| Control characters, odd estimates | refused by place (rows 2 and 8 of section 5) | `set -f` and quoting around the unquoted expansions: an estimate path with a space would still split the space-joined file lists | an hour |
+| The same gaps in `slices` fields (`status`, `id`, contract paths) | deferred, unchanged from main. Trigger: the next change to how `integrator.sh` reads `slices` or contract paths, or a maintenance ticket from security's L1 and L2 | fixing them here: every existing fixture's snapshot is read through that code, and the slice does not change it | n/a |
 | Map route | no `tickets` key, no bundling, no merge of slices | merging slices: ADR 0028 decision 1 builds each slice as one item | n/a |

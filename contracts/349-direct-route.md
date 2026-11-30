@@ -79,8 +79,10 @@ The sentences `test_slice4_text.sh` pins in this section stay: `There is no map 
 **4.3 *The plan***, one paragraph added directly after the fenced template (the template's lines stay; `test_slice4_text.sh` pins `- expected slices: ` and `- first slice leaves out: `):
 
 ```
-In the direct route the last two fields are `expected items` and `first item leaves out`; `plan-check.sh` reads either name of each.
+In the direct route the two fields just above `artefact` are named `expected items` and `first item leaves out`; `plan-check.sh` reads either name of each.
 ```
+
+(Round 3: "the last two fields" read literally named `first slice leaves out` and the optional `artefact`, QA F1. The sentence still holds no `slice`: it is place 4 of section 2. It adds 22 bytes to run-route.md. QA measured the two files' growth at 475 before this change, so it is now about 497 of the 702, inside the budget below.)
 
 **4.4 *Who is asked*** (decision 4): one sentence appended to that paragraph, after `… only at the next slice.`:
 

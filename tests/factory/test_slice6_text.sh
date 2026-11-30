@@ -54,6 +54,9 @@ has integrator-not-usable-alone "$IA" "is not a usable measure on its own"
 has integrator-advisory "$IA" "never choose the route"
 
 # the release
-has version-3-13-0 "$PLUGIN/.claude-plugin/plugin.json" '"version": "3.13.0"'
+# the manifest's version is MAJOR.MINOR.PATCH and is the newest released entry of the changelog (#347: no version pin to move at each release)
+pv="$(jq -r .version "$PLUGIN/.claude-plugin/plugin.json")"
+ck version-is-semver yes "$(printf '%s' "$pv" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' && echo yes || echo no)"
+ck version-is-the-newest-release "$pv" "$(grep -m1 '^## factory [0-9]' "$REPO/CHANGELOG.md" | sed 's/^## factory \([^ ]*\) .*/\1/')"
 has changelog-3-8-0 "$REPO/CHANGELOG.md" "## factory 3.8.0"
 done_

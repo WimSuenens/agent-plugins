@@ -2,6 +2,33 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
 
+## factory 3.14.0 (#347)
+
+Release: `3.14.0`, a **minor** release: standard text changed (`references/run-close-run.md`, the new `references/release.md`, `references/protocol.md` and `agents/integrator.md`) and tooling changed (`scripts/factory-config.sh`, `scripts/release-hook.sh`, `scripts/merge-train.sh`, `scripts/run-state.sh` and `scripts/board.sh`). Both fingerprints change, so the baseline starts a new `3.14` series. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.
+
+The release is cut once per run by default, not once per merged item. The decision is [ADR 0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md). The contracts are [347-release-mode](contracts/347-release-mode.md) (the seams and the behaviour) and [347-release](contracts/347-release.md) (the version, the changelog and the texts that state a changed rule). This slice itself still releases per item, as 3.14.0.
+
+**What changed for the person who runs the factory:**
+
+- **One release per run, by default ([#347](https://github.com/WimSuenens/agent-plugins/issues/347)).** A project's `docs/agents/factory.md` takes `release: per-run` or `release: per-item`; no line means `per-run`. Under per-run an item merges without a version bump. At the run close the integrator cuts one release over everything the run merged: one version, one changelog entry naming every ticket the run closed, one tag.
+- **You are asked before anything is cut.** At the run close the lead asks whether to release what the run merged. Silence, a timeout or a default is no answer, and a no cuts nothing.
+- **A stopped run releases what merged.** A run stopped by its budget or by you goes through the close like any other. If you decline the close, nothing is released until the run is closed.
+- **An interim release is recorded.** The lead may cut a release of what merged so far, for example an urgent fix, after your yes. It says so in one line and records it in the run ticket's Factory run section, in the `interim releases` line.
+- **The release hook has a `cut` phase.** Under per-run the factory runs `check` and `prepare` at no merge, and `cut` at the run close. `scripts/release-hook.sh` describes what a project's hook implements for `cut`.
+- **This repository releases per run from the next run on.** Its own release rules support the run-close release, and its `docs/agents/factory.md` sets `release: per-run`.
+
+**Migration.** A project that declares a `release-hook:` and wants a release per merge, as before, adds `release: per-item` to its `docs/agents/factory.md`. Otherwise its hook needs a `cut` phase under `release: per-run`. A project without a release hook changes nothing: neither mode releases anything there.
+
+**Tests.** `tests/factory/test_release_mode_347.sh` (new) checks the scenarios of contract 347-release-mode §13: the setting's grammar, the hook's gate by mode, the merge train's cut with its refusals and its recovery after a failed call, the changelog cut, the interim seam, the setup template with `board.sh finish`, and this repository's own section. The pins of earlier tests that quote a moved sentence move with it, as contract 347-release §4 lists. `bash tests/run.sh` prints `ALL PASSED` for this release, with 21 named skips, all of earlier slices and each with its reason.
+
+**Old texts confirmed, not changed.** Step 6 of the run skill (*Open PR*) keeps its wording: under per-run the hook's check prints its per-run line and exits 0, which step 6 already handles. The item's release line in the close is true in both modes. The earlier entries and the contracts of earlier slices state history.
+
+**Known limitations from the verdicts.** The QA verdict and the security review were given before the developer's rework. The rework fixed the two medium findings of the security review (a settle branch that already holds commits is refused before the cut; the nothing-to-release path no longer deletes a remote `settle/<run>`) and QA's low finding F1 (an empty ticket list is accepted and releases nothing). These fixes are fixed, not re-reviewed. Open and accepted: the security review's low finding, that the classification text in the cut's changelog line is not stripped of control characters.
+
+**Unverified.** Nothing ran in a live factory session. What only a real run shows: whether the lead asks the release question at the close; whether a run-close release pull request merges on a protected `main` (the merge train creates and merges it in one go); and the first real cut of this repository.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-11-29: standard `a996aae568098c588f75dee2c650d2da87fa41e65a9355394bb354b782063687`, tooling `62a565df6eafe19ba6a752ec22039bd4b2c7a2b75888940b0b436aabfe157b45`.
+
 ## factory 3.13.0 (#326)
 
 Release: `3.13.0`, a **minor** release: standard text changed (`skills/run/SKILL.md`, `references/protocol.md`, `references/run-parallel.md`, `references/run-roles.md`, `references/hansei.md`, and the agent files `architect.md`, `qa-engineer.md`, `security-reviewer.md` and `integrator.md`) and tooling changed (`scripts/ci-steps.sh`, `scripts/integrator.sh`, `scripts/merge-train.sh`). Both fingerprints change, so the baseline starts a new `3.13` series. No migration: no record, ledger, marker or override changes. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.

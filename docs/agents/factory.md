@@ -10,6 +10,12 @@ release-hook: scripts/release.sh
 
 This repository develops the factory plugin, so it declares the hook of the plugin's release: `scripts/release.sh` (see *Releasing the factory plugin*).
 
+## Release mode
+
+release: per-run
+
+`per-run` (the default, and the same as no line): an item merges without a release step, and the integrator cuts one release over everything the run merged at the run close, also when the run is stopped. `release: per-item`: every merge is released by the release hook in the merge train. Without a release hook neither mode releases anything.
+
 ## Decision-maker
 
 decision-maker: non-technical
@@ -111,12 +117,14 @@ Resolved ids for the GitHub Project:
 
 ## Releasing the factory plugin (this repository only)
 
-This repository develops the factory plugin itself. These rules belong to the repository, not to the plugin: a project that only uses the factory does not have them. The tooling is at the repository root, in `scripts/`, and the plugin reaches it only through the `release-hook:` line above.
+This repository develops the factory plugin itself. These rules belong to the repository, not to the plugin: a project that only uses the factory does not have them. The tooling is at the repository root, in `scripts/`, and the plugin reaches it only through the `release-hook:` line above. This repository sets `release: per-run` (see *Release mode*): an item adds its changelog entry, and the run's release is cut once at the run close.
 
-- **Release class.** When a slice changes files under `plugins/factory/`, the class comes from the bump check, not from anyone's judgement: standard text and the run skill need a minor bump, any other factory file a patch (`scripts/release-lib.sh` holds that one classification; `check-bump.sh` and `release-class.sh` both read it). Before the architect's brief, the lead runs `bash scripts/release-class.sh origin/main <the paths the slice will change>` and puts its answer line in the brief; the architect quotes that line in the contract before the contract names a version or a release class. A change that leaves the meaning of standard text unchanged still counts as standard work.
-- **At *Open PR* and before the merge**, the hook's `check` runs `scripts/check-bump.sh`: exit 0 pass, 1 the bump is missing, 2 an unusable repository or base.
-- **In the merge train**, the hook resolves a clash in `plugins/factory/.claude-plugin/plugin.json` (it takes main's version) or `CHANGELOG.md` (both entries kept, the branch's above main's), raises the version to the level the check names and moves the entry `## factory <version> (#<id>)` with it, and, after the merge, tags `factory-v<version>` and pushes the tag. A missing changelog entry, or two entries for one version, stops the train (exit 4).
-- **The changelog entry** is the plugin's release record: one `## factory <version> (#<id>)` entry per item that changes the plugin, with a `Release:` line and the fingerprints (`plugins/factory/scripts/fingerprint.sh` reproduces them). The docs-writer adds it before the merge.
+- **Release class.** When a slice changes files under `plugins/factory/`, the class comes from the bump check, not from anyone's judgement: standard text and the run skill need a minor bump, any other factory file a patch (`scripts/release-lib.sh` holds that one classification; `check-bump.sh` and `release-class.sh` both read it). Before the architect's brief, the lead runs `bash scripts/release-class.sh origin/main <the paths the slice will change>` and puts its answer line in the brief; the architect quotes that line in the contract before the contract names a version or a release class. A change that leaves the meaning of standard text unchanged still counts as standard work. Under `release: per-run` the answer names the class the slice's paths need, and its version is the lowest the run's release can take; the slice itself raises no version.
+- **At *Open PR* and before the merge**: under `release: per-run` the hook's `check` is not run, and the plugin prints `release: per-run (the release is cut at the run close)`. Under `release: per-item` the hook's `check` runs `scripts/check-bump.sh`: exit 0 pass, 1 the bump is missing, 2 an unusable repository or base.
+- **In the merge train**, a clash in `plugins/factory/.claude-plugin/plugin.json` or `CHANGELOG.md` is resolved as today: the version takes main's, and both changelog entries are kept, the branch's above main's. The version is raised and tagged at a merge only under `release: per-item`: the hook raises it to the level the check names, moves the entry `## factory <version> (#<id>)` with it, and, after the merge, tags `factory-v<version>` and pushes the tag. Under `per-item`, a missing changelog entry, or two entries for one version, stops the train (exit 4).
+- **At the run close** (under `release: per-run`): the integrator's merge train runs the hook's `cut` in the run close's worktree (`scripts/release.sh cut`). The base of the class is the tag of the version on main, and `check-bump.sh` against it names the level. The version is raised once. The `## factory unreleased (#<id>)` entries become one `## factory <version> (#<a>, #<b>)` entry with its `Release:` line and the fingerprints, in one commit, one pull request, one merge and one tag `factory-v<version>`. Without an unreleased entry the cut stops with exit 4.
+- **The changelog entry** is the plugin's release record. Under `release: per-run`, each item that changes the plugin adds `## factory unreleased (#<id>)` with what changed for the person; it has no `Release:` line, except a declaration `Release: major (<reason>)`, and no fingerprints, because the cut writes both. Under `release: per-item`, one `## factory <version> (#<id>)` entry per item, with a `Release:` line and the fingerprints (`plugins/factory/scripts/fingerprint.sh` reproduces them), added by the docs-writer before the merge.
+- A run frozen on a release before 3.14.0 merges per item whatever this file says, because its merge train knows no mode. Its `prepare` still turns an `unreleased` heading into the version, since it matches `## factory <anything> (#<id>)`.
 - The tag scheme `factory-v<semver>`, the fingerprint label, andon kind 6 and the hansei `release` field are fixed: they say which release ran.
 
 ## Flow table

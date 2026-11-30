@@ -8,17 +8,17 @@ How the `factory` plugin is released, checked, rolled back and rolled forward. F
 
 - The factory's version lives in `plugins/factory/.claude-plugin/plugin.json` only. The marketplace entry has none (two places would let the manifest win silently).
 - With a `version` set, an install changes only when that string changes. A push or revert that leaves the string alone reaches nobody. This is why every rollback below ends in a new version, never in an edited old one.
-- Tag `factory-v<semver>` points at the merge commit on `main`. The Lead creates it in *Merge PR*.
 - The pre-release factory had no version: its identity is the marketplace commit it was fetched at. The run that produces 1.0.0 is frozen on `9147301f75c3` (full sha `9147301f75c33859f8ad179b6ba336e1690435e6`, an ancestor of `main`).
 - An open session keeps the factory skill text it read at start. A new version reaches a session only after a restart; `/reload-plugins` is not relied on (not tested to reload skill text).
-- Every merge bump is checked by `scripts/check-bump.sh` (exit 0 pass, 1 bump missing, 2 unusable repo or base).
+- Under `release: per-item` every merge's bump is checked by `scripts/check-bump.sh` (exit 0 pass, 1 bump missing, 2 unusable repo or base). Under `release: per-run`, the run close's cut runs it once, against the tag of the last release, and refuses a release that does not pass (exit 4).
+- Tag `factory-v<semver>` points at the merge commit on `main`. Under `release: per-item` the Lead creates it in *Merge PR*; under `release: per-run` (this repository's setting) the run close's release creates it, and the steps below are the per-item path.
 
 ## Release checks (before the Lead asks to merge)
 
 Read-only; none of these touch the installed plugin.
 
 1. `claude plugin validate .` passes (four warnings for plugins without a version: wayfinding, toolkit, discover, design; intentional, the factory has none).
-2. `claude plugin validate ./plugins/factory` and `./plugins/factory/skills` pass with no warning.
+2. `claude plugin validate ./plugins/factory` and `./plugins/factory/skills` pass. The factory manifest also prints one warning, `domain: Unknown field 'domain'. Claude Code ignores it at load time.`, which main has carried since before 3.14.0; the check is not failed by it.
 3. `bash scripts/check-bump.sh` in the branch's worktree, after `git fetch origin main`: `pass: minor bump needed, 0.0.0 -> 1.0.0`, exit 0.
 4. `bash tests/run.sh` prints `ALL PASSED`. A tag waits while the suite reports any named skip; the Lead tags only when none is left, or the person accepts them by name.
 5. `bash plugins/factory/scripts/obeya.sh check-pin` prints `pinned image ... exists` (needs Docker; #125). It fails when the image tag pinned in `plugins/factory/obeya/compose.yml` is not in the registry: publish the app first (see *Obeya image* below) or move the pin.

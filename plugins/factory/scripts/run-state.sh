@@ -7,10 +7,12 @@
 #        bash run-state.sh start <ticket body file> [--a3 <comment URL>] [--now <UTC>] [--step <text>]
 #        bash run-state.sh add-session <ticket body file> <session id>
 #        bash run-state.sh add-run-wait <ticket body file> --kind <person|limits|stalled|interrupted> --start <UTC> --end <UTC> --what <text>
-# <field>: started | step | in-flight | freeze | lead-sessions | hansei | closed | baseline | items | a3
+# <field>: started | step | in-flight | freeze | lead-sessions | hansei | closed | baseline | items | a3 | interim-releases
 #   Reads the `- <field>: <value>` line inside the body's `## Factory run` section (up to the next `## ` heading) and nowhere else. The body is
 #   the run ticket's: the map's in the map route, the destination ticket's in the direct route; the section has the same shape in both.
 #   `items` prints the item numbers of the `closed in this run` line (`#30 #29`), empty when it says none.
+#   `interim-releases` prints the entries of the `interim releases` line, one per line (`<version> #<a>[ #<b>]… (<reason>)`, split on `; `),
+#   nothing when it says none; an entry not in that form is exit 2, named by its number and never echoed (#347; references/release.md).
 #   `lead-sessions` prints the value as is (`none yet`, or the ids with their `, `); an id not ^[A-Za-z0-9-]{1,64}$ is exit 2 (security-286 L2).
 # moved: prints `#<n>` from a `Factory run: moved to #<n>` line (what an escalation leaves on the destination ticket), exit 3 when there is none.
 # ticket: prints `#<n>` of the run ticket: the destination ticket in the direct route (no map exists), the map in the map route.
@@ -195,7 +197,7 @@ fi
 
 field="$1"; body="${2:-}"
 case "$field" in
-  started | step | in-flight | freeze | lead-sessions | hansei | closed | baseline | items | a3 | moved) ;;
+  started | step | in-flight | freeze | lead-sessions | hansei | closed | baseline | items | a3 | interim-releases | moved) ;;
   *) usage ;;
 esac
 [ -n "$body" ] && [ -f "$body" ] && [ -r "$body" ] || { echo "run-state: ${body:-no file}: unreadable" >&2; exit 2; }
@@ -209,7 +211,7 @@ if ! { [ $? -eq 0 ] && [ -n "$(tr -d '\r' <"$body" | grep -m 1 '^## Factory run[
 fi
 
 key="$field"
-case "$field" in a3) key="A3" ;; freeze) key="FREEZE" ;; lead-sessions) key="lead sessions" ;; items) key="closed in this run" ;; closed) key="closed in this run" ;; in-flight) key="in flight" ;; esac
+case "$field" in a3) key="A3" ;; freeze) key="FREEZE" ;; lead-sessions) key="lead sessions" ;; items) key="closed in this run" ;; closed) key="closed in this run" ;; in-flight) key="in flight" ;; interim-releases) key="interim releases" ;; esac
 line="$(printf '%s\n' "$sec" | grep -m 1 "^- $key:")"
 [ -n "$line" ] || { echo "run-state: the Factory run section has no \`$key:\` line" >&2; exit 3; }
 val="$(printf '%s\n' "$line" | sed "s/^- $key:[[:space:]]*//; s/[[:space:]]*\$//")"
@@ -217,6 +219,14 @@ if [ "$field" = lead-sessions ] && [ "$val" != "none yet" ]; then
   # the bad id is named by its place, never echoed: the value may hold shell syntax or a path
   pos="$(printf '%s\n' "$val" | awk -F', ' '{ for (i = 1; i <= NF; i++) if ($i !~ /^[A-Za-z0-9-]+$/ || length($i) > 64) { print i " of " NF; exit } }')"
   [ -z "$pos" ] || { echo "run-state: lead sessions: id $pos not in its format (^[A-Za-z0-9-]{1,64}\$)" >&2; exit 2; }
+fi
+if [ "$field" = interim-releases ]; then
+  [ "$val" = none ] && exit 0
+  # an entry not in its form is named by its number, never echoed: the value is tracker text
+  bad="$(printf '%s\n' "$val" | awk -F'; ' '{ for (i = 1; i <= NF; i++) if ($i !~ /^[0-9A-Za-z][0-9A-Za-z.+-]* #[0-9]+( #[0-9]+)* \([^;()|]+\)$/) { print i; exit } }')"
+  [ -z "$bad" ] || { echo "run-state: interim releases entry $bad is not in its format" >&2; exit 2; }
+  printf '%s\n' "$val" | awk -F'; ' '{ for (i = 1; i <= NF; i++) print $i }'
+  exit 0
 fi
 if [ "$field" = items ]; then
   [ "$val" = none ] && exit 0

@@ -11,6 +11,7 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - Pass-through columns: when script B prints a column of script A's output to the tracker, check B validates it too, not only A (item 286, `run-timing.sh gaps` markers).
 - Per-minute loops: probe an absurd `started:` (1970) for CPU cost; rate informational.
 - Scripts that now print a failed git call's output: git 2.39 strips `user:token@` from URLs in push/ls-remote errors (probe with a fake origin), but `branch -D` / worktree errors carry absolute paths, so check the home-path route. Item 326.
+- New subcommands that reuse a shared clean-up or push/merge path (`merge-train.sh cut`): probe a pre-existing remote branch of the same name (the shared clean-up deletes it) and pre-existing commits on the branch (merged under the new approval). Stub `gh` on PATH; a bare local origin is enough. Item 347.
 
 ## Skills used
 

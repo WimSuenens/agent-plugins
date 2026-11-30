@@ -26,7 +26,7 @@ _Avoid_: task, story; slice (outside a map-route run)
 
 **Release mode** — the per-project setting `release: per-run | per-item` in `docs/agents/factory.md`, default `per-run`: one release at the run close (also for a stopped run), or one per merged item. An **interim release** is one the Lead cuts during a run, with its reason in the A3. See [0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md).
 
-**Worktree folder** — `.claude/worktrees`, inside the project: every item, frontier-round and settle-round worktree is created there (`<id>`, `frontier-<map>`, `settle-<map>`). It is ignored in `.gitignore` and excluded from test, lint and search runs. The path rules, ownership text and clean-up guard name it.
+**Worktree folder** — `.claude/worktrees`, inside the project: every item, frontier-round and settle-round worktree is created there (`<id>`, `frontier-<map>`, `settle-<map>`); the settle-round worktree is also where the run's release is cut (ADR 0027). It is ignored in `.gitignore` and excluded from test, lint and search runs. The path rules, ownership text and clean-up guard name it.
 _Avoid_: `../wt`, sibling folder (the location before 2.4.0)
 
 **Frontier round** — the factory work of clearing the map's one-way doors outside any item; it ends in one PR to main carrying its ADRs and glossary changes.
@@ -96,7 +96,7 @@ _Avoid_: A/B test, trial
 **Gemba** — going to where the work was done and looking at it, instead of reading a report of it. In the factory it is the **walk**: at each item's close the Lead picks one stage by a counted rule from the stage log, reads what that stage's agent did (its transcript, else its commits and result file, never its own summary) up to a fixed cap, compares it with the stage's brief and log row, and leaves one `gemba` line in the hansei record. A difference goes to a 5 Whys that blames the process. Honesty rule: a walk that could not be done reads `not captured`, never "found nothing".
 _Avoid_: audit, inspection, spot check (it checks the process, not the person)
 
-**Role task** — one role's piece of work on a slice or frontier ticket, kept as a sub-issue: the brief is its body, the result its closing comment, and rework is a new one. See [0014](docs/adr/0014-each-role-task-is-a-sub-issue-with-its-brief-as-body-and-its-result-as-closing-comment.md).
+**Role task** — one role's piece of work on a slice or frontier ticket, kept as a sub-issue: the brief is its body, the result its closing comment, and rework is a new one. The integrator's task for a release of the run is the one role task under the run ticket ([0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md)). See [0014](docs/adr/0014-each-role-task-is-a-sub-issue-with-its-brief-as-body-and-its-result-as-closing-comment.md).
 _Avoid_: job, step, subtask (the tracker's word for the link, not for the work)
 
 **Factory status** — the board field that answers "what do I do now": Backlog, Ready, Running, Waiting on you, Blocked, Done. It sits beside the `Kind` and `Role` fields; the stage of a slice is whichever role task is Running. See [0015](docs/adr/0015-factory-status-has-six-values-plus-kind-and-role.md).

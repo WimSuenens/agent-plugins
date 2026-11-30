@@ -105,8 +105,10 @@ _Avoid_: Status (the project's built-in field, which the factory does not use)
 **Needs you view** — the board view filtered to `Factory status` = Waiting on you: every card that is waiting for the person, and nothing else.
 _Avoid_: inbox, queue
 
-**Path list** — the files and directory prefixes an item may touch, plus its shared paths: first the Lead's estimate per ticket, then the architect's contract when the item has one. Tickets whose lists overlap form one item; two items run side by side only when their lists do not overlap. See [0016](docs/adr/0016-slices-run-in-parallel-when-their-path-lists-do-not-overlap.md) and [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
+**Path list** — the files and directory prefixes an item may touch, plus its shared paths: first the Lead's estimate per ticket, then the architect's contract when the item has one. Tickets whose lists overlap form one item (a shared entry alone does not bundle them); two items run side by side only when their lists do not overlap. See [0016](docs/adr/0016-slices-run-in-parallel-when-their-path-lists-do-not-overlap.md) and [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
 _Avoid_: lock, scope
+
+**Late overlap** — an overlap between two items that an architect's contract shows and the Lead's estimates missed. The integrator merges the two items when neither build has started, and otherwise the later item waits. See [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
 
 **Ledger** — the one comment the Lead keeps on an item's slice ticket, holding three tables: the role tasks (agents, peak context, result, notes), the waits, and the person's touches. A task's start and end are the sub-issue's created and closed times, never copied. The hansei record and the five hansei fields are computed from it at close. See [64-ledger-and-fields](contracts/64-ledger-and-fields.md).
 _Avoid_: log, journal (the 1.x **Stage log** is the term it replaces)

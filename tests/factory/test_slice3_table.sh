@@ -137,7 +137,8 @@ PROOF=$'## Summary\nx\n\n## Proof\n\n![home page](https://example.test/home.png)
 LOCAL=$'\n## Local run\n\n- sha: 0123456789ab\n- command: bash tests/run.sh\n- last line: ALL PASSED\n- time: 2026-11-14T10:00Z\n'
 run() { out="$(bash "$MG" check "$@" 2>&1)"; rc=$?; }
 mkdir -p "$T/g/docs/agents"; cd "$T/g" || exit 1
-printf 'factory-state: 2\n' >docs/agents/factory.md
+FT="$REPO/tests/factory/fixtures/items350/factory-table.md"   # #350 round 3: a light plan's full check reads the flow table, so the files that expect a merge carry it
+printf 'factory-state: 2\n' >docs/agents/factory.md; cat "$FT" >>docs/agents/factory.md
 args=(7 --qa pass --qa-file "$QAF" --kind cli --plan "$REPO/tests/factory/fixtures/items350/plan-light.md" --security pass --paths "README.md")   # #350: a light plan; without it the gate pauses
 # it prints which checks it read, in every case
 pr "$PROOF" "$HEAD40" SUCCESS; run "${args[@]}"
@@ -151,7 +152,7 @@ ck neither-blocked 11 "$rc"
 ck neither-names-workflow "yes" "$(printf '%s\n' "$out" | grep '^reason: CI is not green' | grep -q 'a workflow that runs the test command on pull requests' && echo yes || echo no)"
 ck neither-names-declaration "yes" "$(printf '%s\n' "$out" | grep '^reason: CI is not green' | grep -q 'declare `ci: none`' && echo yes || echo no)"
 # ci: none and a recorded local run on the PR head: accepted, and it says so
-printf 'factory-state: 2\n\nci: none (no workflow runs `bash tests/run.sh`)\n' >docs/agents/factory.md
+printf 'factory-state: 2\n\nci: none (no workflow runs `bash tests/run.sh`)\n' >docs/agents/factory.md; cat "$FT" >>docs/agents/factory.md
 pr "$PROOF$LOCAL" "$HEAD40"; run "${args[@]}"
 ck local-run-accepted 0 "$rc"
 ck local-run-says-so "yes" "$(printf '%s\n' "$out" | grep -qx 'ci: none (local run on 0123456789ab)' && echo yes || echo no)"

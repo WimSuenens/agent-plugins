@@ -5,6 +5,7 @@
 QAF="$REPO/tests/factory/fixtures/slice5/qa-ok.md"   # a verdict that links its one criterion to a run-log (slice 5: the gate reads it)
 PA="$PLUGIN/scripts/protected-areas.sh"; SK="$PLUGIN/scripts/skip.sh"; MG="$PLUGIN/scripts/merge-gate.sh"
 LP="$REPO/tests/factory/fixtures/items350/plan-light.md"   # #350: a light plan (lightest band, no product-owner, architect or devops); without --plan the gate pauses
+FT="$REPO/tests/factory/fixtures/items350/factory-table.md"   # #350 round 3: the flow table the light plan's full check reads where the gate runs
 PT="$PLUGIN/scripts/post-text.sh"; AD="$PLUGIN/scripts/andon-detect.sh"; HANSEI="$PLUGIN/references/hansei.md"
 cd "$T" || exit 1
 mkdir -p "$T/bin"
@@ -32,7 +33,7 @@ printf 'factory-state: 2\nprotected-paths: infra/*\n' >"$R2b/docs/agents/factory
 ( cd "$R2b" && bash "$SK" protected "$T/infra.md" >/dev/null ); ck item2-working-tree-line-where-main-has-none 1 "$?"
 
 # --- item 1: a changed path with a space keeps its components; --paths is one path per line, a one-line list still splits on whitespace
-printf 'factory-state: 2\nprotected-paths: my docs/*\n' >"$T/ws.fm"
+printf 'factory-state: 2\nprotected-paths: my docs/*\n' >"$T/ws.fm"; cat "$FT" >>"$T/ws.fm"   # #350 round 3: R1's gate call with a light plan reads its flow table
 R1="$T/r1"; mkdir -p "$R1/docs/agents"; ( cd "$R1" && git init -q -b main . && cp "$T/ws.fm" docs/agents/factory.md && git add -A && git commit -qm b )
 printf 'Paths:\n- plugins/x/a.md\nshared: none\n' >"$T/plain.md"
 ( cd "$R1" && bash "$SK" protected --paths "my docs/page.md" "$T/plain.md" >/dev/null ); ck item1-skip-space-path-protected-by-glob 1 "$?"
@@ -42,7 +43,8 @@ printf 'Paths:\n- plugins/x/a.md\nshared: none\n' >"$T/plain.md"
 bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "contracts/my notes.md" >/dev/null 2>&1; ck item1-gate-space-path-in-contracts 10 "$?"
 bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths $'plugins/x/a.md\nsrc/my secrets/k.txt' >/dev/null 2>&1; ck item1-gate-newline-list 10 "$?"
 ( cd "$R1" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "my docs/page.md" >/dev/null 2>&1 ); ck item1-gate-space-path-protected-by-glob 10 "$?"
-bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "plugins/x/a.md docs/b.md" >/dev/null 2>&1; ck item1-gate-legacy-one-line-list-clean 0 "$?"
+mkdir -p "$T/lt/docs/agents"; cp "$FT" "$T/lt/docs/agents/factory.md"
+( cd "$T/lt" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "plugins/x/a.md docs/b.md" >/dev/null 2>&1 ); ck item1-gate-legacy-one-line-list-clean 0 "$?"
 
 # review: a newline list is not also split into pieces (a harmless path with a space is not read as its tail)
 ( cd "$R1" && bash "$SK" protected --paths $'plugins/x/my .env.md\nplugins/x/b.md' "$T/plain.md" >/dev/null ); ck review-newline-list-not-split-into-pieces 0 "$?"

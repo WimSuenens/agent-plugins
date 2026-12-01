@@ -18,6 +18,10 @@ chmod +x "$T/bin/gh"; export PATH="$T/bin:$PATH"; export PRJSON="$T/pr.json"
 jq -n --arg b $'## Summary\nx\n\n## Proof\n\n```\n$ run\nok\n```\n' '{body:$b,statusCheckRollup:[{name:"ci",conclusion:"SUCCESS"}]}' >"$PRJSON"
 run() { out="$(bash "$MG" check 7 --security pass "$@" 2>&1)"; rc=$?; }
 reason() { printf '%s\n' "$out" | grep -c "$1"; }
+# #350 round 3: for a light plan the gate also runs the full plan check against the project's table; a call that expects a merge runs in a folder
+# whose docs/agents/factory.md holds the flow table (no git there: the working tree's copy is read)
+FT="$REPO/tests/factory/fixtures/items350/factory-table.md"; LT="$T/lt"; mkdir -p "$LT/docs/agents"; cp "$FT" "$LT/docs/agents/factory.md"
+runl() { out="$(cd "$LT" && bash "$MG" check 7 --security pass "$@" 2>&1)"; rc=$?; }
 
 # ---- proof-kind.sh: the artefact kind from --kind, the plan or the table, and what proof it takes
 ck pk-exists yes "$([ -f "$PK" ] && echo yes || echo no)"
@@ -66,7 +70,7 @@ cp "$T/qa-md.md" "$T/qa-says-block.md"; sed -i.bak 's/^Verdict: pass/Verdict: bl
 cp "$T/qa-md.md" "$T/qa-nohuman.md"; grep -v '^Human-only criteria' "$T/qa-md.md" >"$T/qa-nohuman.md"
 cp "$T/qa-md.md" "$T/qa-noref.md"; sed -i.bak 's#^- P2 \[scenario-transcript\]: .*#- P2 [scenario-transcript]:#' "$T/qa-noref.md"
 
-run --qa pass --qa-file "$T/qa-md.md" --kind instruction-markdown --plan "$LP" --paths "plugins/x/skills/a/SKILL.md"
+runl --qa pass --qa-file "$T/qa-md.md" --kind instruction-markdown --plan "$LP" --paths "plugins/x/skills/a/SKILL.md"
 ck md-plugin-verdict-auto-merge 0 "$rc"
 ck md-plugin-gate-prints-what-it-read 1 "$(reason '^verdict read: .*qa-md.md: 2 criteria, 2 proof items (scenario-transcript)')"
 ck md-plugin-gate-prints-kind 1 "$(reason '^artefact kind: instruction-markdown (proof: scenario-transcript)')"
@@ -94,9 +98,9 @@ run --qa pass --kind cli;                      ck no-qa-file-blocked 11 "$rc"; c
 run --qa pass --qa-file "$T/nosuch.md" --kind cli; ck unreadable-qa-file-blocked 11 "$rc"
 run --qa pass --qa-file "$T/qa-md.md";         ck no-kind-blocked 11 "$rc"; ck no-kind-says 1 "$(reason '^reason: the artefact kind is not known')"
 # the kind from the plan's `artefact:` line, and from the project's table (the working tree's docs/agents/factory.md where there is no origin/main)
-printf -- '- artefact: instruction-markdown\n- band: Light\n- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more\n' >"$T/plan-md.md"   # #350: band Light, so the item is light and the kind still comes from the plan
-run --qa pass --qa-file "$T/qa-md.md" --plan "$T/plan-md.md"; ck kind-from-plan 0 "$rc"
-mkdir -p "$T/proj/docs/agents"; printf 'project-type: markdown/LLM plugin\nfloor: x\n' >"$T/proj/docs/agents/factory.md"
+{ cat "$LP"; echo '- artefact: instruction-markdown'; } >"$T/plan-md.md"   # #350: a full light plan, so the item is light and the kind still comes from the plan
+runl --qa pass --qa-file "$T/qa-md.md" --plan "$T/plan-md.md"; ck kind-from-plan 0 "$rc"
+mkdir -p "$T/proj/docs/agents"; printf 'project-type: markdown/LLM plugin\nfloor: x\n' >"$T/proj/docs/agents/factory.md"; cat "$FT" >>"$T/proj/docs/agents/factory.md"   # #350 round 3: and the flow table
 out="$(cd "$T/proj" && bash "$MG" check 7 --security pass --qa pass --qa-file "$T/qa-md.md" --plan "$LP" 2>&1)"; rc=$?; ck kind-from-table 0 "$rc"
 # QA verdict must also be `pass` on the command line, as before
 run --qa findings --qa-file "$T/qa-md.md" --kind instruction-markdown; ck qa-flag-still-needed 11 "$rc"
@@ -118,9 +122,9 @@ Suite: bash tests/run.sh pass
 
 - P1 [run-log]: work/302/run.log
 V
-printf -- '- artefact: cli\n- band: Light\n- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more\n' >"$T/plan-light.md"
-printf -- '- artefact: cli\n- band: Normal\n- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more\n' >"$T/plan-normal.md"
-run --qa pass --qa-file "$T/qa-light.md" --plan "$T/plan-light.md" --paths "docs/a.md"
+{ cat "$LP"; echo '- artefact: cli'; } >"$T/plan-light.md"   # #350 round 3: a full light plan (the two-line plan now pauses, 350-merge-gate M11)
+sed 's/^- band: Light$/- band: Normal/' "$T/plan-light.md" >"$T/plan-normal.md"
+runl --qa pass --qa-file "$T/qa-light.md" --plan "$T/plan-light.md" --paths "docs/a.md"
 ck light-in-light-band-auto-merge 0 "$rc"; ck light-prints-scope 1 "$(reason '^verdict scope: light (band Light)')"
 run --qa pass --qa-file "$T/qa-light.md" --kind cli --paths "docs/a.md"
 ck light-without-plan-blocked 11 "$rc"; ck light-without-plan-says 1 "$(reason '^reason: a light verdict needs the plan (--plan) to show the slice is in the lightest band')"
@@ -147,7 +151,7 @@ for st in fail Pass pending n/a; do
   ck "status-$st-blocks" 11 "$rc"; ck "status-$st-names-it" 1 "$(reason "^reason: criterion AC-2 is $st in the QA verdict")"
 done
 sed 's/$/\r/' "$T/qa-md.md" >"$T/qa-crlf.md"
-run --qa pass --qa-file "$T/qa-crlf.md" --kind instruction-markdown --plan "$LP"; ck crlf-verdict-reads 0 "$rc"
+runl --qa pass --qa-file "$T/qa-crlf.md" --kind instruction-markdown --plan "$LP"; ck crlf-verdict-reads 0 "$rc"
 tbl "mobile app with a REST client"; ck pk-client-is-not-cli 3 "$pcode"
 tbl "Webhook service"; ck pk-webhook-is-not-web 3 "$pcode"
 tbl "command line tool"; ck pk-command-line-tool-is-cli "0 kind: cli" "$pcode $(printf '%s\n' "$pout" | head -1)"

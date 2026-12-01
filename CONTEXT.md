@@ -96,8 +96,10 @@ _Avoid_: A/B test, trial
 **Gemba** — going to where the work was done and looking at it, instead of reading a report of it. In the factory it is the **walk**: at each item's close the Lead picks one stage by a counted rule from the stage log, reads what that stage's agent did (its transcript, else its commits and result file, never its own summary) up to a fixed cap, compares it with the stage's brief and log row, and leaves one `gemba` line in the hansei record. A difference goes to a 5 Whys that blames the process. Honesty rule: a walk that could not be done reads `not captured`, never "found nothing".
 _Avoid_: audit, inspection, spot check (it checks the process, not the person)
 
-**Role task** — one role's piece of work on a slice or frontier ticket, kept as a sub-issue: the brief is its body, the result its closing comment, and rework is a new one. The integrator's task for a release of the run is the one role task under the run ticket ([0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md)). See [0014](docs/adr/0014-each-role-task-is-a-sub-issue-with-its-brief-as-body-and-its-result-as-closing-comment.md).
+**Role task** — one role's piece of work on a slice or frontier ticket, kept as a sub-issue: the brief is its body, the result its closing comment, and rework is a new one. A light item's role tasks are file tasks instead. The integrator's task for a release of the run is under the run ticket ([0027](docs/adr/0027-a-project-releases-once-per-run-by-default.md)), and so are its tasks for a light item. See [0014](docs/adr/0014-each-role-task-is-a-sub-issue-with-its-brief-as-body-and-its-result-as-closing-comment.md).
 _Avoid_: job, step, subtask (the tracker's word for the link, not for the work)
+
+**File task** — a role task of a light item: no sub-issue and no card. The Lead commits its brief as a file in the item's work folder and names that commit in the spawn prompt, and the role reads the brief from the commit. See [0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-item-runs-lean.md).
 
 **Factory status** — the board field that answers "what do I do now": Backlog, Ready, Running, Waiting on you, Blocked, Done. It sits beside the `Kind` and `Role` fields; the stage of a slice is whichever role task is Running. See [0015](docs/adr/0015-factory-status-has-six-values-plus-kind-and-role.md).
 _Avoid_: Status (the project's built-in field, which the factory does not use)
@@ -110,7 +112,7 @@ _Avoid_: lock, scope
 
 **Late overlap** — an overlap between two items that an architect's contract shows and the Lead's estimates missed. The integrator merges the two items when neither build has started, and otherwise the later item waits. See [0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md).
 
-**Ledger** — the one comment the Lead keeps on an item's slice ticket, holding three tables: the role tasks (agents, peak context, result, notes), the waits, and the person's touches. A task's start and end are the sub-issue's created and closed times, never copied. The hansei record and the five hansei fields are computed from it at close. See [64-ledger-and-fields](contracts/64-ledger-and-fields.md).
+**Ledger** — the one comment the Lead keeps on an item's slice ticket, holding three tables: the role tasks (agents, peak context, result, notes), the waits, and the person's touches. A task's start and end are the sub-issue's created and closed times, never copied. A light item's file task is timed by the author times of its brief and result commits. The hansei record and the five hansei fields are computed from it at close. See [64-ledger-and-fields](contracts/64-ledger-and-fields.md).
 _Avoid_: log, journal (the 1.x **Stage log** is the term it replaces)
 
 **Board** — the GitHub Project of the repo, where each map, slice, frontier ticket and role task is a card with a `Factory status`, a `Kind` and (for a role task) a `Role`. The only place a status lives.

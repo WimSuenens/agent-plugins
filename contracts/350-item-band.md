@@ -172,7 +172,7 @@ Insertions in `references/hansei.md`; every existing sentence stays byte for byt
 - ADR 0029: `status: accepted`; a `## Consequences` section after *Considered options* that records, in prose, what this slice built and the two-way choices of the four `350-*` contracts (their decision tables), the deferrals with their triggers ([350-router-items](350-router-items.md) section 6), and what stays unverified until a live run (whether light items are as small as the band says). *Decision* and *Considered options* do not change. ADRs 0014 and 0018 already read `amended by 0029`.
 - `CONTEXT.md`:
   - **Item band** (line 25) does not change.
-  - **Role task** (line 99): after `rework is a new one.` add `A light item's role tasks are file tasks instead.`
+  - **Role task** (line 99): after `rework is a new one.` add `A light item's role tasks are file tasks instead.`, and `The integrator's task for a release of the run is the one role task under the run ticket ([0027](…))` becomes `The integrator's task for a release of the run is under the run ticket ([0027](…)), and so are its tasks for a light item`.
   - **Ledger** (line 113): after `never copied.` add `A light item's file task is timed by the author times of its brief and result commits.`
   - New term **File task**, directly after **Role task**: `a role task of a light item: no sub-issue and no card; the lead commits its brief as a file in the item's work folder and names that commit in the spawn prompt, and the role reads the brief from the commit. See [0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-item-runs-lean.md).`
 

@@ -14,6 +14,8 @@ The decision is [ADR 0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-it
 - **A light item runs lean.** It runs the developer and QA, with security and docs only for the areas they own. QA and the proof are never left out. A light item shows no role-task sub-issues on the board: its briefs and results are files in its work folder.
 - **A light item merges on the gate.** When everything passes, it merges without your yes. A normal or heavy item now waits for your yes before it merges, even when the gate passes.
 - **A light item keeps the short record.** Its ledger and hansei record stay per item, and its rework is counted from its feedback brief files.
+- **The plan the gate reads is checked in full.** The gate reads only the newest plan comment that the Lead itself wrote, and for a light plan it also runs the full plan check against the table on main. A plan whose band or role path cannot be read with certainty (a repeated line, a missing role path, a role name that is not one of the eight roles) counts as standard, so its merge waits for you.
+- **An item that gains tickets is sized again.** A join re-sizes the item upwards only, and a light item's brief ends with its path list, which QA checks the diff against.
 - **A direct run's tickets show the kind `item`.** On an existing board, add the option `item` to the `Kind` field and to the History view's filter (setup step 8); until then they show `slice`.
 - **The run skill's shared text speaks of items.** The map route and the machine names keep their words for now.
 
@@ -23,7 +25,7 @@ The decision is [ADR 0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-it
 
 **Unverified.** Nothing ran in a live factory session. What only a live run with light items shows: whether light items are as small as their band says, and how often a light item is sized up mid-way.
 
-Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-01: standard `0f40db7519f9f909d95176929605400c4e9819b433994b9d6cb6bd936bc704ad`, tooling `27ef6149c4c1ea71cd74822d11a01fbf24f8476ef5fc29c8e74de33af5f858d1`.
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-01: standard `eeb7b3005cc69a98115089f911bea2a6a8d8c15cfb8fd51b18c389952d93d4b7`, tooling `09b037c78261a9a3c592843a700c56c335a515ac101a0f0dbd0c3dbd7f448547`.
 
 ## factory 3.16.0 (#349)
 

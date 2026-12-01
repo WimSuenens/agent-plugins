@@ -67,6 +67,8 @@ Build verified (rounds 1 and 2): commit f11ebdb on `item/350`, the head of PR #4
 
 **Release, round 3**: fingerprints of the round 3 tree equal the 3.17.0 entry (ac19 green); stale texts T19 to T28 gone, pin rows 22 to 27 green.
 
+**Whole suite, round 3** (`bash tests/run.sh` on 9b553af): ALL PASSED, 82 test files, 7,909 ok, 0 FAIL, 22 named skips, all from earlier slices.
+
 **Paths check**: `paths.sh check --own-role-files` with the item ignores on `origin/main...item/350` (75 paths) against the four 350 contracts printed nothing, exit 0.
 
 ## P2 — scenario-transcript: walks through the text as the Lead and a role read it

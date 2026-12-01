@@ -127,7 +127,7 @@ if [ -s "$IB" ]; then
   # no run reference named but run-publish.md, which the part *File tasks* names (350-release section 5, test_work_content_231 row)
   ck s3-names-no-run-reference 0 "$(grep -o 'references/run-[a-z0-9-]*\.md' "$IB" | grep -vcx 'references/run-publish.md')"
   ck s3-no-guard-word 0 "$(grep -cE 'plugins/factory|plugin\.json|CHANGELOG\.md|factory-v|check-bump|release-class|forgotten bump' "$IB")"
-  ck s3-no-home-path 0 "$(grep -cE '/Users/[A-Za-z]|/home/[a-z]|~/\.claude/projects' "$IB")"
+  # no home path: test_standard_text.sh path-rule-no-home-path-in-plugin covers every plugin file, item-band.md included
   ck s3-not-a-run-reference yes "$(yn sh -c "! ls '$PLUGIN'/references/run-*.md | grep -q item-band")"
 else
   ck s3-item-band-exists yes no

@@ -22,10 +22,29 @@
 #       it prints `release-crossed`, then `plan written under factory <old>; running <new>`, and exits 0 once every field is present. The resume question follows (run-route.md).
 #       A plan written under the running release is checked as before.
 # Exit: 0 ok; 1 the plan is wrong; 2 usage, or the plan or the table file is unreadable (`release`: or the plugin root is not a factory plugin root).
+# Item band (#350, ADR 0029): plan-check.sh item <plan file> reads only the first band, bands and role path lines and prints one line, exit 0:
+#   `item: light (band <band>)` when the band is the first band of the plan's own bands line and the role path names none of product-owner,
+#   architect, devops; otherwise `item: standard (<why>)`. Exit 2 with the usage on stderr: no plan file, an unreadable file, or a further argument.
+#   merge-gate.sh reads the same command: one definition of a light item.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-usage() { echo "usage: plan-check.sh <plan file> [--table <factory.md>] [--release <plugin root>] | plan-check.sh release <plan file> <plugin root>" >&2; exit 2; }
+usage() { echo "usage: plan-check.sh <plan file> [--table <factory.md>] [--release <plugin root>] | plan-check.sh release <plan file> <plugin root> | plan-check.sh item <plan file>" >&2; exit 2; }
 mode=check
+if [ "${1:-}" = item ]; then
+  [ $# -eq 2 ] && [ -n "$2" ] && [ -f "$2" ] && [ -r "$2" ] || usage
+  first_val() { grep -m 1 "^- $1:" "$2" | sed "s/^- $1:[[:space:]]*//" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+  band="$(first_val band "$2")"; bands="$(first_val bands "$2")"; rpath="$(first_val "role path" "$2")"
+  if [ -z "$band" ] || [ -z "$bands" ]; then echo "item: standard (the plan has no band or bands line)"; exit 0; fi
+  lightest="${bands%%[[:space:]]*}"
+  is_name() { printf '%s' "$1" | grep -Eq '^[A-Za-z][A-Za-z0-9-]{0,30}$'; }
+  if ! is_name "$band" || ! is_name "$lightest"; then echo "item: standard (the plan's band is not a name)"; exit 0; fi
+  if [ "$band" != "$lightest" ]; then echo "item: standard (band $band; the lightest is $lightest)"; exit 0; fi
+  roles="$(printf '%s\n' "$rpath" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+  for r in product-owner architect devops; do
+    if printf '%s\n' "$roles" | grep -qxF "$r"; then echo "item: standard (band $band, but its role path names $r)"; exit 0; fi
+  done
+  echo "item: light (band $band)"; exit 0
+fi
 if [ "${1:-}" = release ]; then mode=release; shift; fi
 plan="${1:-}"; shift 2>/dev/null
 table="docs/agents/factory.md"; relroot=""

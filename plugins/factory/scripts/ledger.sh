@@ -1,14 +1,14 @@
 #!/bin/bash
 # Edits a local copy of the lead's ledger comment body (references/hansei.md, *The ledger*): file in, file out. The lead posts the result with the existing
 # *Edit ledger* path; this script never calls the tracker. It replaces the hand edit that once overwrote two tables (#253).
-# Usage: bash ledger.sh add-task <in> <out> --task <#n> --stage <s> --role <r> --agents <a> --waits <W1,W2|-> --peak <n|text> --result <r> --notes <text|->
+# Usage: bash ledger.sh add-task <in> <out> --task <#n|f<NN>> --stage <s> --role <r> --agents <a> --waits <W1,W2|-> --peak <n|text> --result <r> --notes <text|->
 #        bash ledger.sh add-wait <in> <out> --kind <k> --agent <a|-> --start <UTC> --end <UTC> --held <yes|no> --what <text>
 #        bash ledger.sh add-touch <in> <out> --time <UTC> --kind <k> --what <text>
 #        bash ledger.sh set-wait-end <in> <out> --id <W<n>> --end <UTC>
 #        bash ledger.sh check <before> <after>
 # A table is found by its `###` heading (`Tasks`, `Waits`, `Person's touches`) and its column header (first cell `#`, `Id`, `Time (UTC)`), and its rows run to the
 # first line that does not start with `|`: never by a separator line, which every table has. add-task numbers the row (last number + 1); add-wait gives the next
-# `W<n>` id. A row already there (same task; same wait fields; same touch) is not added again: the same call twice changes nothing.
+# `W<n>` id. A --task of `f` and digits (a light item's file task, `f03`) is written as given; any other value gains a leading `#` when it has none. A row already there (same task; same wait fields; same touch) is not added again: the same call twice changes nothing.
 # Before writing, <in> is copied to `<in>.bak` (the previous body), and the edit is compared with it (`check`): no table may lose a row, and the edited table
 # grows by at most one. `check` does the same for any two bodies, for a hand edit. out may equal in. A cell may not hold `|` or a newline.
 # Exit: 0 written (or `check` ok); 1 an edit would shrink a table (named on stderr), or set-wait-end names no such wait; 2 usage or an unreadable file or a bad cell;
@@ -79,7 +79,7 @@ for v in "$task" "$stage" "$role" "$agents" "$waits" "$peak" "$result" "$notes" 
 done
 need() { local n; for n in "$@"; do eval "[ -n \"\${$n}\" ]" || { echo "ledger: $cmd needs --$n" >&2; exit 2; }; done; }
 case "$cmd" in
-  add-task) need task stage role agents waits peak result notes; case "$task" in '#'*) ;; *) task="#$task" ;; esac
+  add-task) need task stage role agents waits peak result notes; case "$task" in '#'*) ;; f*[!0-9]*|f) task="#$task" ;; f[0-9]*) ;; *) task="#$task" ;; esac
     heading="Tasks"; first="#"; ncols=9; row="| @N | $task | $stage | $role | $agents | $waits | $peak | $result | $notes |" ;;
   add-wait) need kind agent start end held what; heading="Waits"; first="Id"; ncols=7; row="| @N | $kind | $agent | $start | $end | $held | $what |" ;;
   add-touch) need time kind what; heading="Person's touches"; first="Time (UTC)"; ncols=3; row="| $time | $kind | $what |" ;;

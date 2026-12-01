@@ -4,6 +4,7 @@
 . "$(dirname "$0")/lib.sh"
 QAF="$REPO/tests/factory/fixtures/slice5/qa-ok.md"   # a verdict that links its one criterion to a run-log (slice 5: the gate reads it)
 PA="$PLUGIN/scripts/protected-areas.sh"; SK="$PLUGIN/scripts/skip.sh"; MG="$PLUGIN/scripts/merge-gate.sh"
+LP="$REPO/tests/factory/fixtures/items350/plan-light.md"   # #350: a light plan (lightest band, no product-owner, architect or devops); without --plan the gate pauses
 PT="$PLUGIN/scripts/post-text.sh"; AD="$PLUGIN/scripts/andon-detect.sh"; HANSEI="$PLUGIN/references/hansei.md"
 cd "$T" || exit 1
 mkdir -p "$T/bin"
@@ -41,11 +42,11 @@ printf 'Paths:\n- plugins/x/a.md\nshared: none\n' >"$T/plain.md"
 bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "contracts/my notes.md" >/dev/null 2>&1; ck item1-gate-space-path-in-contracts 10 "$?"
 bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths $'plugins/x/a.md\nsrc/my secrets/k.txt' >/dev/null 2>&1; ck item1-gate-newline-list 10 "$?"
 ( cd "$R1" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "my docs/page.md" >/dev/null 2>&1 ); ck item1-gate-space-path-protected-by-glob 10 "$?"
-bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "plugins/x/a.md docs/b.md" >/dev/null 2>&1; ck item1-gate-legacy-one-line-list-clean 0 "$?"
+bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "plugins/x/a.md docs/b.md" >/dev/null 2>&1; ck item1-gate-legacy-one-line-list-clean 0 "$?"
 
 # review: a newline list is not also split into pieces (a harmless path with a space is not read as its tail)
 ( cd "$R1" && bash "$SK" protected --paths $'plugins/x/my .env.md\nplugins/x/b.md' "$T/plain.md" >/dev/null ); ck review-newline-list-not-split-into-pieces 0 "$?"
-( cd "$R1" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths $'plugins/x/my .env.md\nplugins/x/b.md' >/dev/null 2>&1 ); ck review-gate-newline-list-not-split-into-pieces 0 "$?"
+( cd "$R1" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths $'plugins/x/my .env.md\nplugins/x/b.md' >/dev/null 2>&1 ); ck review-gate-newline-list-not-split-into-pieces 0 "$?"
 
 # --- item 3: render checks Status and Summary first, scans second; scan lines go to stderr
 hp="/Us""ers/bob/work"

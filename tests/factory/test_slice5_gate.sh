@@ -5,6 +5,7 @@
 # shellcheck disable=SC1091
 . "$(dirname "$0")/lib.sh"
 MG="$PLUGIN/scripts/merge-gate.sh"; PK="$PLUGIN/scripts/proof-kind.sh"
+LP="$REPO/tests/factory/fixtures/items350/plan-light.md"   # #350: a light plan (lightest band, no product-owner, architect or devops); without --plan the gate pauses
 FX="$REPO/tests/factory/fixtures/slice5"
 cd "$T" || exit 1
 mkdir -p "$T/bin"
@@ -65,7 +66,7 @@ cp "$T/qa-md.md" "$T/qa-says-block.md"; sed -i.bak 's/^Verdict: pass/Verdict: bl
 cp "$T/qa-md.md" "$T/qa-nohuman.md"; grep -v '^Human-only criteria' "$T/qa-md.md" >"$T/qa-nohuman.md"
 cp "$T/qa-md.md" "$T/qa-noref.md"; sed -i.bak 's#^- P2 \[scenario-transcript\]: .*#- P2 [scenario-transcript]:#' "$T/qa-noref.md"
 
-run --qa pass --qa-file "$T/qa-md.md" --kind instruction-markdown --paths "plugins/x/skills/a/SKILL.md"
+run --qa pass --qa-file "$T/qa-md.md" --kind instruction-markdown --plan "$LP" --paths "plugins/x/skills/a/SKILL.md"
 ck md-plugin-verdict-auto-merge 0 "$rc"
 ck md-plugin-gate-prints-what-it-read 1 "$(reason '^verdict read: .*qa-md.md: 2 criteria, 2 proof items (scenario-transcript)')"
 ck md-plugin-gate-prints-kind 1 "$(reason '^artefact kind: instruction-markdown (proof: scenario-transcript)')"
@@ -93,10 +94,10 @@ run --qa pass --kind cli;                      ck no-qa-file-blocked 11 "$rc"; c
 run --qa pass --qa-file "$T/nosuch.md" --kind cli; ck unreadable-qa-file-blocked 11 "$rc"
 run --qa pass --qa-file "$T/qa-md.md";         ck no-kind-blocked 11 "$rc"; ck no-kind-says 1 "$(reason '^reason: the artefact kind is not known')"
 # the kind from the plan's `artefact:` line, and from the project's table (the working tree's docs/agents/factory.md where there is no origin/main)
-printf -- '- artefact: instruction-markdown\n- band: Normal\n- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more\n' >"$T/plan-md.md"
+printf -- '- artefact: instruction-markdown\n- band: Light\n- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more\n' >"$T/plan-md.md"   # #350: band Light, so the item is light and the kind still comes from the plan
 run --qa pass --qa-file "$T/qa-md.md" --plan "$T/plan-md.md"; ck kind-from-plan 0 "$rc"
 mkdir -p "$T/proj/docs/agents"; printf 'project-type: markdown/LLM plugin\nfloor: x\n' >"$T/proj/docs/agents/factory.md"
-out="$(cd "$T/proj" && bash "$MG" check 7 --security pass --qa pass --qa-file "$T/qa-md.md" 2>&1)"; rc=$?; ck kind-from-table 0 "$rc"
+out="$(cd "$T/proj" && bash "$MG" check 7 --security pass --qa pass --qa-file "$T/qa-md.md" --plan "$LP" 2>&1)"; rc=$?; ck kind-from-table 0 "$rc"
 # QA verdict must also be `pass` on the command line, as before
 run --qa findings --qa-file "$T/qa-md.md" --kind instruction-markdown; ck qa-flag-still-needed 11 "$rc"
 

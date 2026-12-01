@@ -1,0 +1,2 @@
+- band: Light
+- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more

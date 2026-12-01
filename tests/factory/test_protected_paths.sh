@@ -82,7 +82,7 @@ chmod +x "$T/bin/gh"; export PATH="$T/bin:$PATH"; export PRJSON="$T/pr.json"
 jq -n --arg b $'## Proof\n\n```\nok\n```\n' '{body:$b,statusCheckRollup:[{name:"ci",conclusion:"SUCCESS"}]}' >"$PRJSON"
 for list in "plugins/x/a.md contracts/168-fix.md" "plugins/x/a.md src/oauth/cb.js" "plugins/x/a.md docs/author.md" "plugins/x/a.md"; do
   ( cd "$T" && bash "$SK" check security-reviewer --reason r --paths "$list" plain.md >/dev/null ); s=$?
-  bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security skipped --skip-reason r --paths "$list" >/dev/null 2>&1; g=$?
+  bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$REPO/tests/factory/fixtures/items350/plan-light.md" --security skipped --skip-reason r --paths "$list" >/dev/null 2>&1; g=$?   # #350: a light plan
   want=0; [ $s = 1 ] && want=11
   ck "skip-and-gate-agree-[$list]" "$want" "$g"
 done

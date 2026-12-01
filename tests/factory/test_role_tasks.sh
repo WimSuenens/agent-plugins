@@ -231,7 +231,7 @@ bash "$PT" scan "$T/hpres.md" >"$T/scan.out"; rc=$?
 ck ac18-home-path-result-scan-exit-1 1 "$rc"
 ck ac18-home-path-result-both-hits-reported "scan: hpres.md:3: home-path
 scan: hpres.md:3: secret" "$(cat "$T/scan.out")"
-has ac18-run-scan-before-post-brief "$RUN" '**Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the slice `Running`.'
+has ac18-run-scan-before-post-brief "$RUN" '**Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the item `Running`.'
 has ac18-run-scan-before-post-closing "$RUN" 'which scans the draft itself: a hit prints the file and line, writes nothing and exits 1; then post nothing, tell the person, keep the task `Running` and the issue open'  # the script enforces it: test_post_text_scan.sh
 has ac18-run-scan-needs-you "$RUN" 'post-text.sh" scan --needs-you <file>'
 # --needs-you: work/ paths and branches
@@ -270,7 +270,7 @@ ck ac5-run-example-first-line "<!-- factory:needs-you v1 -->" "$(printf '%s\n' "
 ck ac5-run-example-line-order "Asked: Cause: Ask: Options: After you answer:" "$(printf '%s\n' "$SC" | sed -n '2,6p' | sed 's/:.*$/:/' | paste -sd' ' -)"
 printf '%s\n' "$SC" >"$T/ny-run.md"; bash "$PT" scan --needs-you "$T/ny-run.md"; ck ac5-run-example-passes-its-own-scan 0 "$?"
 for cause in "decision card" "merge approval" "task request" "delivery approval" "resurvey pause" "missing permission" "tracker limit" "run decision"; do has "ac5-run-names-cause-$cause" "$RUN" "\`$cause\`"; done
-has ac5-run-comment-before-status "$RUN" 'first post **one comment** on that card'"'"'s issue (the slice, the frontier ticket or the map; a role task never waits on the person), then set the status.'
+has ac5-run-comment-before-status "$RUN" 'first post **one comment** on that card'"'"'s issue (the item, the frontier ticket or the map; a role task never waits on the person), then set the status.'
 has ac5-run-never-reverse "$RUN" 'Never the reverse order.'
 has ac5-run-reask-new-comment "$RUN" 'Re-asking is a new comment, not an edit.'
 has ac5-run-rejected-not-posted "$RUN" 'A rejected text is not posted, the card stays `Running`, and you tell the person which line.'

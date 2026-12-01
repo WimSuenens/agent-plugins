@@ -138,7 +138,7 @@ LOCAL=$'\n## Local run\n\n- sha: 0123456789ab\n- command: bash tests/run.sh\n- l
 run() { out="$(bash "$MG" check "$@" 2>&1)"; rc=$?; }
 mkdir -p "$T/g/docs/agents"; cd "$T/g" || exit 1
 printf 'factory-state: 2\n' >docs/agents/factory.md
-args=(7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "README.md")
+args=(7 --qa pass --qa-file "$QAF" --kind cli --plan "$REPO/tests/factory/fixtures/items350/plan-light.md" --security pass --paths "README.md")   # #350: a light plan; without it the gate pauses
 # it prints which checks it read, in every case
 pr "$PROOF" "$HEAD40" SUCCESS; run "${args[@]}"
 ck checks-read-line "yes" "$(printf '%s\n' "$out" | grep -qx 'checks read: ci=SUCCESS' && echo yes || echo no)"; ck green-check-merges 0 "$rc"

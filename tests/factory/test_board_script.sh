@@ -107,7 +107,7 @@ ck ac38-priority-values-kept '["high","high","low"]' "$(jq -c '[.items[] | selec
 ck ac38-priority-of-item-108-kept "high" "$(jq -r '.items[] | select(.id == "PVTI_8") | .values.priority' "$T/board.json")"
 ck ac38-estimate-of-done-item-kept "3" "$(jq -r '.items[] | select(.id == "PVTI_11") | .values.estimate' "$T/board.json")"
 # AC-20 / AC-2: the fields exist with the fixed options, none twice
-ck ac2-kind-options '["map","slice","role task","frontier ticket","idea"]' "$(jq -c '[.fields[] | select(.name == "Kind") | .options[].name]' "$T/board.json")"
+ck ac2-kind-options '["map","slice","item","role task","frontier ticket","idea"]' "$(jq -c '[.fields[] | select(.name == "Kind") | .options[].name]' "$T/board.json")"
 ck ac2-role-options '["product-owner","architect","developer","qa-engineer","security-reviewer","devops","docs-writer"]' "$(jq -c '[.fields[] | select(.name == "Role") | .options[].name]' "$T/board.json")"
 for f in Tokens Minutes Hours "Rework rounds" "Person touches"; do
   ck "ac20-field-$f-created-once-as-text" "ProjectV2Field 1" "$(jq -r --arg f "$f" '[.fields[] | select(.name == $f)] | "\(.[0].type) \(length)"' "$T/board.json")"
@@ -140,9 +140,9 @@ ck ac36-reads-come-before-first-mutation 1 "$([ "$first_mut" -gt 3 ] && echo 1 |
 need=$(jq -s '([.[] | select(.op == "B-vcreate") | .stdin | fromjson | .variables.input | {name, layout}]) as $c | ([.[] | select(.op == "B-vupdate") | .stdin | fromjson | .variables.input.filter]) as $f | [range(0; $c | length) | $c[.] + {filter: $f[.]}]' "$T/gh.log")
 ck ac69-create-sends-no-filter 0 "$(jq -s '[.[] | select(.op == "B-vcreate") | .stdin | fromjson | .variables.input | select(has("filter"))] | length' "$T/gh.log")"
 ck ac6-needs-you-view-requested '{"name":"Needs you","layout":"TABLE_LAYOUT","filter":"factory-status:\"Waiting on you\""}' "$(printf '%s' "$need" | jq -c '.[0]')"
-ck ac21-history-view-requested '{"name":"History","layout":"TABLE_LAYOUT","filter":"is:closed kind:slice,\"role task\""}' "$(printf '%s' "$need" | jq -c '.[0 + 1]')"
+ck ac21-history-view-requested '{"name":"History","layout":"TABLE_LAYOUT","filter":"is:closed kind:slice,item,\"role task\""}' "$(printf '%s' "$need" | jq -c '.[0 + 1]')"
 has ac6-accepted-asks-to-open-and-confirm "$T/bs.out" 'view: Needs you: requested; open it once and confirm it shows the filter factory-status:"Waiting on you"'
-has ac21-history-asks-to-confirm "$T/bs.out" 'view: History: requested; open it once and confirm it shows the filter is:closed kind:slice,"role task"'
+has ac21-history-asks-to-confirm "$T/bs.out" 'view: History: requested; open it once and confirm it shows the filter is:closed kind:slice,item,"role task"'
 hasnt ac6-no-done-reported-for-unconfirmed-views "$T/bs.out" "apply done"
 has ac6-asks-for-confirmation-then-rerun "$T/bs.out" "views: confirm that both views exist and filter, then run apply --yes --views-confirmed and finish --views-confirmed"
 # finish refuses until confirmed
@@ -169,7 +169,7 @@ board_load "$FX64/board-v1.json"; rm -rf "$SD"; log_reset
 FAKE_BOARD_REFUSE_VIEW=1 bsa apply --yes
 ck ac6-refused-view-exit-10 10 "$BS_RC"
 has ac6-refused-prints-manual-needs-you "$T/bs.out" 'view: Needs you: NOT created. Build it by hand: name "Needs you", table layout, filter factory-status:"Waiting on you"'
-has ac21-refused-prints-manual-history "$T/bs.out" 'view: History: NOT created. Build it by hand: name "History", table layout, filter is:closed kind:slice,"role task", show Title, Kind, Role, Parent issue, Tokens, Minutes, Hours, Rework rounds, Person touches, order by closed, newest first'
+has ac21-refused-prints-manual-history "$T/bs.out" 'view: History: NOT created. Build it by hand: name "History", table layout, filter is:closed kind:slice,item,"role task", show Title, Kind, Role, Parent issue, Tokens, Minutes, Hours, Rework rounds, Person touches, order by closed, newest first'
 hasnt ac6-refused-not-reported-created "$T/bs.out" "Needs you: requested"
 hasnt ac6-refused-no-done "$T/bs.out" "apply done"
 ck ac6-refused-no-view-in-board 0 "$(jq '[.views[] | select(.name == "Needs you" or .name == "History")] | length' "$T/board.json")"
@@ -344,7 +344,7 @@ for k in Designed "In progress" "In review" "Ready to deploy"; do
   hasnt "ac1-no-row-for-old-value-$k" "$T/factory.md" "| $k |"
 done
 ck ac1-status-table-has-six-rows 6 "$(awk '/^\| Status \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
-ck ac2-kind-table-five-rows 5 "$(awk '/^\| Kind \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
+ck ac2-kind-table-six-rows 6 "$(awk '/^\| Kind \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
 ck ac2-role-table-seven-rows 7 "$(awk '/^\| Role \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
 for f in "Factory status" Kind Role Tokens Minutes Hours "Rework rounds" "Person touches"; do
   want="$(jq -r --arg f "$f" '.fields[] | select(.name == $f) | .id' "$T/board-final.json")"

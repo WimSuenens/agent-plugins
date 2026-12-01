@@ -160,7 +160,7 @@ for o in direction 'slice candidate' 'research ticket' parked rejected; do has "
 has run-outcome-and-reason "$SK" 'Every idea ends with one outcome and a reason, posted as a comment'
 has run-triage-skill-read "$SK" 'Read the upstream triage skill and follow it'
 has run-one-way-door-card "$SK" 'An idea that touches a one-way door is put to the person as a decision card; you do not decide it'
-has run-kind-idea-row "$SK" '| `Kind` | single select | `map`, `slice`, `role task`, `frontier ticket`, `idea` |'
+has run-kind-idea-row "$SK" '| `Kind` | single select | `map`, `slice`, `item`, `role task`, `frontier ticket`, `idea` |'
 has run-kind-idea-rule "$SK" 'a tracker issue labelled `idea` is `idea`'
 has idea-skill-name "$ID" 'name: idea'
 has idea-skill-calls-file "$ID" 'scripts/intake.sh" file'
@@ -175,6 +175,6 @@ has glossary-idea "$REPO/CONTEXT.md" '**Idea**'
 has glossary-inbox "$REPO/CONTEXT.md" '**Inbox**'
 has adr-0015-idea "$REPO/docs/adr/0015-factory-status-has-six-values-plus-kind-and-role.md" '`idea`'
 has contract-exists "$REPO/contracts/110-idea-intake.md" 'Issue [#110]'
-has board-creates-idea-kind "$PLUGIN/scripts/board.sh" 'map,slice,role task,frontier ticket,idea'
+has board-creates-idea-kind "$PLUGIN/scripts/board.sh" 'map,slice,item,role task,frontier ticket,idea'
 
 done_

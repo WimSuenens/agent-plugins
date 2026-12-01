@@ -38,7 +38,7 @@ has ac1-template-field-id-factory-status "$TPL" '| field id (`Factory status`) |
 for k in owner "project number" "project id"; do has "ac1-template-key-$k" "$TPL" "| $k |"; done
 ck ac1-template-id-cells-empty "0" "$(awk '/^\| (Backlog|Ready|Running|Waiting on you|Blocked|Done|map|slice|role task|frontier ticket|idea|product-owner) \| [^ |]/{n++} END{print n+0}' "$TPL")"
 ck ac1-run-board-table-options "\`Backlog\`, \`Ready\`, \`Running\`, \`Waiting on you\`, \`Blocked\`, \`Done\`" "$(grep -m1 '^| `Factory status` | single select |' "$RUN" | sed 's/^| `Factory status` | single select | //;s/ |$//')"
-ck ac2-run-board-table-kind "\`map\`, \`slice\`, \`role task\`, \`frontier ticket\`, \`idea\`" "$(grep -m1 '^| `Kind` | single select |' "$RUN" | sed 's/^| `Kind` | single select | //;s/ |$//')"
+ck ac2-run-board-table-kind "\`map\`, \`slice\`, \`item\`, \`role task\`, \`frontier ticket\`, \`idea\`" "$(grep -m1 '^| `Kind` | single select |' "$RUN" | sed 's/^| `Kind` | single select | //;s/ |$//')"
 has ac2-role-only-on-role-task "$RUN" 'set only on a `role task` card'
 has ac2-kind-mapping-wayfinder-slice "$RUN" 'a child of the map labelled `wayfinder:slice` is `slice`; a child of any other `wayfinder:*` type is `frontier ticket`'
 has ac1-board-built-in-status-unused "$RUN" 'The project'"'"'s built-in `Status` field is not used.'
@@ -62,11 +62,11 @@ ck ac4-no-row-needs-work-folder-or-branch 0 "$(printf '%s\n' "$BT" | grep -cE 'w
 has ac4-precedence-rule "$RUN" 'the precedence is `Waiting on you`, then `Blocked`, then `Running`'
 has ac4-observable-without-work-or-branch "$RUN" 'Every status below is tied to an event you can observe without `work/` or a branch.'
 has ac4-stage-is-the-running-role-task "$RUN" 'The **stage** of a slice is the role task that is `Running`; no field holds it.'
-has ac4-running-event-first-spawn "$RUN" '| slice | the first role task of the item is spawned | `Running` |'
-has ac4-done-event-merge "$RUN" '| slice | its PR is merged | `Done` |'
+has ac4-running-event-first-spawn "$RUN" '| item | the first role task of the item is spawned | `Running` |'
+has ac4-done-event-merge "$RUN" '| item | its PR is merged | `Done` |'
 has ac4-blocked-role-task "$RUN" '| role task | its result is `blocked`, comment posted and issue closed | `Blocked` |'
 has ac4-andon-stops-agent-blocked "$RUN" '| role task | you stop its agent for an andon | `Blocked`; `Running` when the agent is resumed |'
-has ac4-slice-blocked-on-andon "$RUN" '| slice | you stop work on the slice for an andon |'
+has ac4-slice-blocked-on-andon "$RUN" '| item | you stop work on the item for an andon |'
 has ac4-working-stays-running "$RUN" '| role task | its result is `working` (cut off) | stays `Running`, issue open |'
 has ac4-ready-waits-on-overlap "$RUN" '| slice | the start gate fails (budget reached, or a path overlap) | stays `Ready`; you say why |'
 has ac4-map-done-on-close "$RUN" '| map | the run is reported closed (step 9) | `Backlog`; `Running` when the next run starts |'
@@ -91,7 +91,7 @@ has ac4-lead-state-no-status-line "$RUN" '**The lead state carries no status lin
 has ac3-run-start-adds-map-and-children "$RUN" 'Add the map and every child ticket of the map to the board (*Add to board*, then *Set status* for `Factory status` and `Kind`)'
 has ac3-resume-adds-missing-cards "$RUN" 'On a resumed run read the board (*List board*) and add any card that is missing; *Add to board* never makes one twice.'
 has ac3-step-2-adds-map "$RUN" 'Add the map and every child ticket of the map to the board now'
-has ac3-step-4-adds-slice "$RUN" 'Add the new ticket to the board now: `Kind` slice, `Factory status` `Ready`.'
+has ac3-step-4-adds-slice "$RUN" 'Add the new ticket to the board now: `Kind` (*The board*), `Factory status` `Ready`.'
 has ac3-role-task-three-sets "$RUN" '*Add to board*, then *Set status* three times'
 has ac3-frontier-role-task-parent "$RUN" 'Each role task is a sub-issue of the **frontier ticket** (never the map'
 has ac3-ops-add-twice-returns-existing "$OPS" 'Adding twice returns the existing item.'

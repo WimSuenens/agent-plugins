@@ -1,7 +1,7 @@
 # Security review — item 350 (roles sized per item, a light item runs lean)
 
-Verdict: pass
-Reviewer: security-reviewer, role task #412
+Verdict: pass (round 3 re-verify, whole PR #409 at its head: see the last section)
+Reviewer: security-reviewer, role tasks #412 and #419
 Scope: every path in `git diff --no-renames --name-only origin/main...item/350` (60 paths: 17 plugin files, 4 contracts, ADR 0029, CONTEXT, README, CHANGELOG, four role files, the reference doc, QA's review files, the tests and fixtures, `work/350/`).
 
 No critical or high finding (the gate cases M1 to M8 named below are those of contract 350-merge-gate, not findings). One medium and three low findings, none blocking. All are hardening of the new light-item path. None widens the auto-merge compared with main.
@@ -70,3 +70,49 @@ Recommended fix (architect; the sentence is pinned): require the subject to **eq
 - Dependency audit: no manifest or lock file changed. The slice is bash, jq and markdown, so there is nothing for a package audit to read.
 - Suites I ran: `test_item_band_350.sh` 196/196, `test_merge_gate.sh` 56/56, `test_slice5_gate.sh` 70/70, `test_protected_paths.sh` 55/55.
 - Logs: the new gate and plan-check lines echo only validated band names (`^[A-Za-z][A-Za-z0-9-]{0,30}$`) and fixed role names.
+
+## Round 3 re-verify (role task #419)
+
+Head reviewed: the branch after the QA round 3 verdict (3561d9e). Every path changed since the first review was read: the two scripts, the four agent sentences, `item-band.md`, `items.md`, the three contracts, ADR 0029, CONTEXT, the reference and changelog lines, the tests and fixtures.
+
+Verdict: pass. No critical, high or medium finding is open. SEC-1 to SEC-4 are resolved; one new low finding (SEC-5) and three info notes.
+
+### Status of the earlier findings
+
+- **SEC-1 (medium): resolved.** `item-band.md` *Sizing an item* step 2 now reads only the newest `## Plan` comment whose author is the lead's own login (`gh api user`), saves it to a `mktemp` file in the same Bash call as its reader, and forbids a worktree or earlier file. I replayed the command's jq filter on a forged list: a light plan by another account, a plan by a login differing only in case, a comment with `## Plan` mid-body and one with a leading space are all ignored, and the lead's own newest plan is picked. No match, or a failed `gh api user`, leaves the file empty, which pauses (M12). The merge-gate header and *The merge* say the same. Residual: the run's plan and the record's plan (`run-route.md`, `hansei.md`) keep the old wording; they do not feed the gate, and contract section 11 defers them with a trigger.
+- **SEC-2 (low): resolved.** `plan-check.sh item` is one awk pass that fails closed. My probes read standard: a repeated band, bands or role path line (also without a final newline), a missing role path, a trailing comma, a non-breaking space before `architect`, a carriage return inside the list. The five role paths of the first review read standard in QA's suite (318/318).
+- **SEC-3 (low): resolved for points.** For a plan read light, the gate runs the full plan check against `origin/main`'s table, without `--release`, and echoes none of its output (M9 to M14). A plan with `points: 9` and `band: Light` now pauses (full check exit 1). Re-sizing from the PR's paths stays deferred (contract section 11), as recommended optionally.
+- **SEC-4 (low): resolved.** The sentence in all four agent files and in *File tasks* step 2 requires the exact subject, a commit whose `git show --name-only --format=` lists only that file, and the `work/<id>/NN-brief-<role>.md` name. A merge commit lists no file, so it fails closed.
+
+### New finding
+
+#### SEC-5 — A light item's path list is read from the brief file in the worktree — low
+
+Location: `plugins/factory/references/item-band.md`, *A light item* (`skip.sh check ... --plan "$p" <brief file>`; "A QA or security brief's diff check names its own brief file").
+
+The brief file's `## Paths` section now stands in for contracts at three places: `skip.sh`, the start gate and QA's diff check. The role verifies its brief at the brief commit (`git show <sha>:<file>`), but `skip.sh` and `paths.sh check` are given the file path, so they read the worktree copy, which any role can edit. This is the reason SEC-1's fix gives for not reading a plan from the worktree. A developer commit that drops a path from the list would hide it from QA's off-list check. Dropping a protected path would also let `skip.sh` allow a security skip. The merge gate still blocks a skipped security review for a protected path it sees in `--paths` (line 121), and such an edit would show as a kind-3 commit. Contracts have the same exposure today, which is why this is rated low.
+
+Recommended fix (architect for the text): pass the brief file to `skip.sh` and `paths.sh check` as of its brief commit, saved first with `git show <sha>:<file>` to a `mktemp` file in the same call. The QA and security diff check then names that file too.
+
+### New surface reviewed, no finding
+
+- `merge-gate.sh` full check: `mktemp` with an EXIT trap (the script has no other trap); the table comes from `git show origin/main:` with the branch's copy used only when no `origin/main` exists; the check's stdout and stderr go to `/dev/null`, and the pause reason carries only the exit code. An unreadable or missing table gives an empty file, and the check fails, so the gate pauses.
+- `plan-check.sh item` output: only a band that matched the name pattern and fixed role names are printed.
+- `test_round2_64.sh` pin row 27: `sed` cuts only the exact `git show --name-only --format= <` occurrence, so any other `--name-only` on the same line still counts. A quoted non-ASCII name in that form fails the brief check closed. I see no widening beyond the intended five lines.
+- `items.md`: estimates are now read by the lead's own login, and `join` and `merge-items` re-size before the next role. This only moves items towards standard.
+
+### Info (not findings)
+
+- QA's F3 (a carriage return or tab in a plan still reads light): agreed, info. The names are the same, and the full check still runs.
+- The plan's own `bands` line defines Light: `bands: Light 0 to 99` passes both checks. Since SEC-1 the plan is the lead's own comment, so this is the lead's decision, not an attacker's.
+- An indented `  - role path: architect` or a NUL byte in the role path are read past by both checks alike. Neither reaches the gate from a tracker comment written by another account.
+- All roles share one `gh` identity, so the login filter separates the lead from other GitHub accounts, not from role agents. It is the same trust root as the issue-brief author check (protocol *Shell*).
+
+### Standard checks, round 3
+
+- Secrets: no token, key or private-key pattern in any added line of the PR.
+- Home paths: none in the item's commits under `work/`, and none in the HEAD tree (`git log -S`, `git grep`).
+- `work/` file names: every file is `00-lead-state.md` or `NN-<type>-<role>.md`.
+- Changed paths against the item's list: `paths.sh check --own-role-files ...` against `contracts/350-*.md`, exit 0, no `off-list:` line.
+- Dependency audit: no manifest or lock file changed. The slice is bash, jq and markdown.
+- Suites I ran: `test_item_band_350.sh` 318/318, `test_merge_gate.sh` 56/56, `test_slice5_gate.sh` 70/70, `test_protected_paths.sh` 55/55, `test_round2_64.sh` 160/160.

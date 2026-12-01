@@ -99,7 +99,7 @@ The same file twice gives the same line (the command reads no time, no tracker, 
 
 ## 5. `references/item-band.md` (S3)
 
-A new reference, not named `run-*.md` (outside both walks, proof A and the run-size cap). It holds no shipped-plugin guard word ([350-release](350-release.md) section 5), no home path, no `slice`, no `beachhead`, no `one at a time`; its code fences balance; it names no `references/run-` file. Its parts in this order, with the key phrase QA checks once for each (exact; the prose around it is the developer's):
+A new reference, not named `run-*.md` (outside both walks, proof A and the run-size cap). It holds no shipped-plugin guard word ([350-release](350-release.md) section 5), no home path, no `slice` except inside the italic citation `*Parallel slices*` (the kept heading name, [350-router-items](350-router-items.md) D5, which the part *A light item* cites), no `beachhead`, no `one at a time`; its code fences balance; it names no `references/run-` file except `references/run-publish.md` (the part *File tasks*; the run references' own check `b4` does not read this file, which is not named `run-*.md`). Its parts in this order, with the key phrase QA checks once for each (exact; the prose around it is the developer's):
 
 | Part | Says | Key phrase |
 |---|---|---|
@@ -110,7 +110,7 @@ A new reference, not named `run-*.md` (outside both walks, proof A and the run-s
 | `## The ledger and the record` | the Tasks row of a file task has `Task` `f<NN>`, `<NN>` its brief file's number (`ledger.sh add-task --task f<NN>`); its Start is the author time of the brief commit, its End the author time of the result commit the Lead read (Status other than `working`), each read with `TZ=UTC git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%ad <sha>` (for the End: `… -- <result file>`); the kind 4 times file takes `f<NN><TAB><start><TAB><end>` for such a row. The record is the short record (`hansei.md`, *The lite record*) whatever the `measurement` line says: the close scan, the token totals and the gemba walk run only when the person asks (`factory-config.sh analysis --asked`); measure 3 counts the item's feedback brief files (line 3 `# Feedback:`) by their marker's role and runs `overturns.sh` on them; the item card's `Rework rounds` is that count; there is no role-task card to fill | `f<NN>` |
 | `## The merge` | the gate of step 8.1 always gets `--plan <the item's plan>`; a light item merges on the gate when everything else passes; a standard item, or a gate run without a plan, pauses for the person's yes, asked as for any pause; a light item that touches a protected area, by its estimate or by its pull request's paths, pauses (always human) and its security review is not skipped ([350-merge-gate](350-merge-gate.md)) | `without a plan` |
 
-What QA observes: the six `## ` headings in this order (`grep -n '^## '`), each key phrase at least once, and the negative checks above.
+What QA observes: the `# ` title, then the five `## ` headings in this order (`grep -n '^## '`: *Sizing an item*, *A light item*, *File tasks*, *The ledger and the record*, *The merge*; the table's first part is the title, not a `## ` heading), each key phrase at least once, and the negative checks above.
 
 ## 6. `references/run-roles.md`, `## Item band` (S4)
 

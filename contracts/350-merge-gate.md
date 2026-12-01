@@ -75,14 +75,30 @@ The merge gate of 8.1 also reads QA's verdict file: its command takes `--qa-file
 to:
 
 ```
-The merge gate of 8.1 also reads QA's verdict file: its command takes `--qa-file <verdict>` (required), `--plan <the item's plan>` (without it the gate pauses) and, as it applies, `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.
+The merge gate of 8.1 also reads QA's verdict file: its command takes `--qa-file <verdict>` (required), `--plan <the item's plan>` and, as it applies, `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.
 ```
 
-**3.2 The `auto-merge` bullet** (line 326): `QA and security pass, CI is green, proof is attached and no one-way door is open (` becomes `QA and security pass, CI is green, proof is attached and no one-way door is open, and the item is light (` ; the rest of the line is unchanged.
+That the gate pauses without `--plan` is said once, in `run-roles.md` (section 4), which this line sends the Lead to read before the run; the router does not repeat it (round 2: byte budget).
 
-**3.3 The `pause` bullet** (line 328): `a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human.` becomes `a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human; or the item is not light, and the person approves each merge of a standard item.` ; the rest of the line is unchanged (the validation script goes in the needs-you comment in both cases).
+**3.2 The `auto-merge` bullet** (line 326), the whole new line:
+
+```
+   - **`auto-merge`** (exit 0): QA and security pass, CI is green, proof is attached and no one-way door is open, and the item is light (a security review the lead skipped under *Skipping roles* counts as `skipped`, with its `--skip-reason`; QA and the proof are never skipped). No question is asked: stamp `date -u +%FT%TZ` as the merge time (no person touch is written), and go on with the merge train and the clean-up below as if the person had said yes.
+```
+
+The only change is the insertion `, and the item is light` (unchanged from round 1).
+
+**3.3 The `pause` bullet** (line 328), the whole new line:
+
+```
+   - **`pause`** (exit 10): a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human; or the item is not light. Post the script's validation script in the needs-you comment (`Cause: validation`, `Options: yes or no`), set the slice `Waiting on you`, and continue with the person's answer as with the question below.
+```
+
+The only change is the insertion `; or the item is not light` before the first full stop (round 1's `, and the person approves each merge of a standard item` is cut: the bullet itself says the merge pauses for the person, and the validation script and the answer path cover both causes). F1's meaning holds: every merge that is not `auto-merge` still waits for the person's yes, and `auto-merge` is only narrowed.
 
 No other line of 8.1 changes, and the always-human paragraph, the *merge and clean up?* paragraph and the production sentence stay as they are.
+
+**3.4 Bytes of these three lines** (hand count, **unverified**: QA measures): line 323 +3 (the reordered words −3, `<plan file>` → `<the item's plan>` +6), line 326 +23, line 328 +26: **+52** for step 8.1 and the line before it (round 1 built at +136).
 
 ## 4. `references/run-roles.md`, *Proof per artefact kind* (G3)
 

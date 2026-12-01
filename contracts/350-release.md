@@ -128,9 +128,9 @@ Found by searching `tests/` for each file's path or name (`SKILL.md`, `RUN_ROUTE
 
 | Test, check | Guards | The slice's text must |
 |---|---|---|
-| `test_slice4_text.sh` `walk-light-item-reads-fewer-bytes-than-today` | router + `run-route.md` + six references < 129,587 (129,382 at `c40138a`) | router growth ≤ 180 bytes, `run-route.md` and the six references unchanged ([350-router-items](350-router-items.md) section 5; unverified, the developer measures) |
+| `test_slice4_text.sh` `walk-light-item-reads-fewer-bytes-than-today` | router + `run-route.md` + six references < 129,587 (129,382 at `c40138a`) | router growth ≤ 150 bytes (about +129 planned in round 2; round 1's text measured +213), `run-route.md` and the six references unchanged ([350-router-items](350-router-items.md) section 5; unverified, QA measures) |
 | `test_slice4_text.sh` `walk-heavy-…` | the six references' growth since 3.1.0 ≤ 6,000 | leave the six references alone |
-| `test_slice3_table.sh` `run-size-cap` | router + every `run-*.md` ≤ 165,000 (164,179 now) | together ≤ 800 bytes of growth (about 655 planned) |
+| `test_slice3_table.sh` `run-size-cap` | router + every `run-*.md` ≤ 165,000 (164,179 now) | together ≤ 800 bytes of growth (about 659 planned, unverified) |
 | router cap copies (`test_run_split.sh` `e1`, `test_bundle_b_text.sh`, `test_lead_gaps_230.sh`, `test_slice4_text.sh`, `test_slice5_text.sh`, `test_slice6_text.sh`, `test_work_content_231.sh`, `test_slice7_calibration.sh`) | router ≤ 70,000 | keep |
 | `test_run_split.sh` `h2`, `b1` to `b6`, `g1`, `g2`, `d-*` | no long router line also in a `run-*.md`; pointers resolve; a run reference names no `references/run-`; the scenario phrases (`the architect's result is read`, `when you brief QA or security`, `after each merge (the resurvey pause)`, …) | `run-roles.md`'s new section repeats no router line; it names `references/item-band.md` only; the reworded line 460 keeps its three scenario phrases |
 | `test_skill_frontmatter.sh` | the run skill's `description` byte-equal to its golden | leave the frontmatter alone |

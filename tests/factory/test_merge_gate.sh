@@ -5,6 +5,10 @@
 . "$(dirname "$0")/lib.sh"
 QAF="$REPO/tests/factory/fixtures/slice5/qa-ok.md"   # a verdict that links its one criterion to a run-log (slice 5: the gate reads it)
 MG="$PLUGIN/scripts/merge-gate.sh"
+LP="$REPO/tests/factory/fixtures/items350/plan-light.md"   # #350: a light plan (lightest band, no product-owner, architect or devops); without --plan the gate pauses
+# #350 round 3: for a light plan the gate also runs the full plan check against the project's table, so a call that expects auto-merge runs in a
+# folder whose docs/agents/factory.md holds the flow table (no git there: the working tree's copy is read)
+FT="$REPO/tests/factory/fixtures/items350/factory-table.md"
 RUN="$(run_all_file)"
 AG="$PLUGIN/agents/integrator.md"
 PROTO="$PLUGIN/references/protocol.md"
@@ -27,12 +31,14 @@ pr() { # pr <body> <check conclusion>...
 PROOF=$'## Summary\nx\n\n## Proof\n\n![home page](https://example.test/home.png)\n'
 LOG=$'## Proof\n\n```\n$ tool --version\n1.2.3\n```\n'
 run() { out="$(bash "$MG" check "$@" 2>&1)"; rc=$?; }
+LT="$T/lt"; mkdir -p "$LT/docs/agents"; cp "$FT" "$LT/docs/agents/factory.md"
+runl() { out="$(cd "$LT" && bash "$MG" check "$@" 2>&1)"; rc=$?; }   # run in the folder with the table
 
 pr "$PROOF" SUCCESS SUCCESS
-run 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "src/a.js README.md"
+runl 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "src/a.js README.md"
 ck all-gates-auto-merge 0 "$rc"; ck all-gates-line "yes" "$(printf '%s\n' "$out" | grep -qx 'gate 7: auto-merge' && echo yes || echo no)"
 pr "$LOG" SUCCESS
-run 7 --qa pass --qa-file "$QAF" --kind cli --security pass
+runl 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass
 ck log-proof-accepted 0 "$rc"
 
 pr $'## Summary\nonly words\n' SUCCESS
@@ -85,7 +91,7 @@ ck blocked-beats-pause 11 "$rc"
 
 # a legitimately skipped security role: accepted with a reason; QA and proof stay mandatory
 pr "$PROOF" SUCCESS
-run 7 --qa pass --qa-file "$QAF" --kind cli --security skipped --skip-reason "typo fix" --paths "docs/readme.md"
+runl 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security skipped --skip-reason "typo fix" --paths "docs/readme.md"
 ck skipped-security-auto-merge 0 "$rc"
 run 7 --qa pass --qa-file "$QAF" --kind cli --security skipped --paths "docs/readme.md"
 ck skipped-security-needs-reason 11 "$rc"
@@ -107,11 +113,11 @@ pr "$PROOF" SUCCESS
 for p in contracts/api.md src/oauth/cb.js web/login.ts db/migrate/1.rb config/secrets.yml; do
   printf 'Paths:\n- %s\nshared: none\n' "$p" >"$T/pa.md"
   bash "$PLUGIN/scripts/skip.sh" protected "$T/pa.md" >/dev/null; sk=$?
-  run 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "$p"
+  run 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "$p"
   ck "same-definition-$p" "$sk" "$([ $rc = 10 ] && echo 1 || echo 0)"
 done
 # paths are never glob-expanded
-mkdir -p "$T/g" && : >"$T/g/x.sql"; cd "$T/g" && run 7 --qa pass --qa-file "$QAF" --kind cli --security pass --paths "*"; cd "$T"
+mkdir -p "$T/g/docs/agents" && : >"$T/g/x.sql" && cp "$FT" "$T/g/docs/agents/factory.md"; cd "$T/g" && run 7 --qa pass --qa-file "$QAF" --kind cli --plan "$LP" --security pass --paths "*"; cd "$T"
 ck path-glob-not-expanded 0 "$rc"
 
 run

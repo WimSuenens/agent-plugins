@@ -362,7 +362,7 @@ create_fields() {
   local names f opts
   names="$(jq -r '.fields[].name' "$tmp/fields.json")"
   has() { printf '%s\n' "$names" | grep -Fxq -- "$1"; }
-  has Kind || mut B-fcreate gh project field-create "$project" --owner "$owner" --name Kind --data-type SINGLE_SELECT --single-select-options "map,slice,role task,frontier ticket,idea"
+  has Kind || mut B-fcreate gh project field-create "$project" --owner "$owner" --name Kind --data-type SINGLE_SELECT --single-select-options "map,slice,item,role task,frontier ticket,idea"
   has Role || mut B-fcreate gh project field-create "$project" --owner "$owner" --name Role --data-type SINGLE_SELECT --single-select-options "product-owner,architect,developer,qa-engineer,security-reviewer,devops,docs-writer"
   for f in Tokens Minutes Hours "Rework rounds" "Person touches"; do
     has "$f" || mut B-fcreate gh project field-create "$project" --owner "$owner" --name "$f" --data-type TEXT
@@ -370,7 +370,7 @@ create_fields() {
   return 0
 }
 
-view_filter() { case "$1" in "Needs you") echo 'factory-status:"Waiting on you"' ;; History) echo 'is:closed kind:slice,"role task"' ;; esac; }
+view_filter() { case "$1" in "Needs you") echo 'factory-status:"Waiting on you"' ;; History) echo 'is:closed kind:slice,item,"role task"' ;; esac; }
 
 make_views() {
   local v requested=0 flt

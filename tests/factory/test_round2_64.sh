@@ -77,7 +77,8 @@ cd "$T" || exit 1
 for f in "$PLUGIN/agents/qa-engineer.md" "$PLUGIN/agents/security-reviewer.md" "$RUN" "$REPO/plugins/wayfinding/skills/wayfinder/SKILL.md"; do
   has "r2-two-option-form-in-$(basename "$(dirname "$f")")-$(basename "$f")" "$f" 'git -c core.quotePath=false diff --no-renames --name-only'
 done
-bad="$(cd "$REPO" && grep -rn -- '--name-only' plugins | grep -v 'git -c core.quotePath=false diff --no-renames --name-only' | grep -v 'plugins/factory/scripts/check-bump.sh' | grep -v 'diff-tree -z --no-commit-id --name-only -r --no-renames' | grep -v '^plugins/toolkit' | wc -l | tr -d ' ')"
+# pin row 27 (#350 round 4): the light brief check `git show --name-only --format= <commit|sha>` is allowed; the occurrence is cut out, so another --name-only on the same line still counts
+bad="$(cd "$REPO" && grep -rn -- '--name-only' plugins | sed 's/git show --name-only --format= <//g' | grep -- '--name-only' | grep -v 'git -c core.quotePath=false diff --no-renames --name-only' | grep -v 'plugins/factory/scripts/check-bump.sh' | grep -v 'diff-tree -z --no-commit-id --name-only -r --no-renames' | grep -v '^plugins/toolkit' | wc -l | tr -d ' ')"
 ck r2-name-only-only-the-intended-forms 0 "$bad"
 ck r2-check-bump-uses-the-z-form "yes" "$(grep -q 'diff -z --no-renames --name-only' "$REPO/scripts/check-bump.sh" && echo yes || echo no)"
 

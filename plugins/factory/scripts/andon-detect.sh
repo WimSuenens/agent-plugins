@@ -17,8 +17,9 @@
 #       Prints `slow: <own> against median <m> of <n> earlier rows`, `not flagged`, or `no baseline: fewer than 3 earlier rows`.
 #   andon-detect.sh working (--ledger <ledger.md> --times <times.tsv> | --rows <file> --waits <file>)
 #       Prints `<row#> <role> <agent-working minutes>` for every row.
-#   --ledger is the ledger comment (its Tasks and Waits tables); --times has one line per role-task sub-issue:
-#   `<issue number>\t<createdAt>\t<closedAt>` (ISO UTC). Times count in whole minutes (seconds cut).
+#   --ledger is the ledger comment (its Tasks and Waits tables); --times has one line per role-task sub-issue and per file task:
+#   `<issue number>\t<createdAt>\t<closedAt>` (ISO UTC); a light item's file task `f<NN>` has `f<NN>\t<start>\t<end>`, the author
+#   times of its brief commit and of the result commit the lead read (references/item-band.md). Times count in whole minutes (seconds cut).
 #   --rows lines: `<row#> <stage> <role> <start> <end> <waits: W1,W2 or ->`; --waits lines: `<id> <kind> <held yes|no> <start> <end>`
 #   (numbers of minutes). Agent-working time = end - start less the union of the held waits of kind person, limits, stalled,
 #   interrupted or andon that the row lists, each cut to the row.

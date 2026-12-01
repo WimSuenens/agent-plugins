@@ -2,6 +2,31 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
 
+## factory 3.17.0 (#350)
+
+Release: `3.17.0`, a **minor** release: standard text changed (`skills/run/SKILL.md`, `references/run-roles.md`, `references/protocol.md`, `references/hansei.md`, the new `references/item-band.md` and the four agent files `developer.md`, `qa-engineer.md`, `security-reviewer.md` and `docs-writer.md`) and tooling changed (`scripts/merge-gate.sh`, `scripts/plan-check.sh`, `scripts/ledger.sh`, `scripts/andon-detect.sh` and `scripts/board.sh`, and the setup skill). Both fingerprints change. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1, the ledger at v1), and `factory-state` stays at 2. The board's `Kind` gains the option `item` for new boards only; an older board keeps working. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.
+
+The decision is [ADR 0029](docs/adr/0029-roles-are-sized-per-item-and-a-light-item-runs-lean.md), now accepted. The contracts are [350-item-band](contracts/350-item-band.md) (each item is sized, and a light item runs lean), [350-merge-gate](contracts/350-merge-gate.md) (a light item merges on the gate, a standard item waits for the person), [350-router-items](contracts/350-router-items.md) (the router's shared text speaks of items, and a direct run's card is an `item`) and [350-release](contracts/350-release.md) (the version, the changelog, the texts that state a changed rule, and the pins).
+
+**What changed for the person who runs the factory:**
+
+- **Each item is sized on its own.** The flow table sizes every item, not only the run, so a small ticket in a large run gets a light path. The item's band sets its roles and its test depth.
+- **A light item runs lean.** It runs the developer and QA, with security and docs only for the areas they own. QA and the proof are never left out. A light item shows no role-task sub-issues on the board: its briefs and results are files in its work folder.
+- **A light item merges on the gate.** When everything passes, it merges without your yes. A normal or heavy item now waits for your yes before it merges, even when the gate passes.
+- **A light item keeps the short record.** Its ledger and hansei record stay per item, and its rework is counted from its feedback brief files.
+- **The plan the gate reads is checked in full.** The gate reads only the newest plan comment that the Lead itself wrote, and for a light plan it also runs the full plan check against the table on main. A plan whose band or role path cannot be read with certainty (a repeated line, a missing role path, a role name that is not one of the eight roles) counts as standard, so its merge waits for you.
+- **An item that gains tickets is sized again.** A join re-sizes the item upwards only, and a light item's brief ends with its path list, which QA checks the diff against.
+- **A direct run's tickets show the kind `item`.** On an existing board, add the option `item` to the `Kind` field and to the History view's filter (setup step 8); until then they show `slice`.
+- **The run skill's shared text speaks of items.** The map route and the machine names keep their words for now.
+
+**Tests.** `tests/factory/test_item_band_350.sh` (new) checks the light-item rule on fixture plans, the procedure of `references/item-band.md`, the gate's outcomes for a light and a standard item, and the board's `item` kind. The pins of earlier tests that quote a moved sentence move with it, as contract 350-release section 4 lists. `bash tests/run.sh` prints `ALL PASSED` for this release.
+
+**Old texts confirmed, not changed.** The router's measurement profile still says that under `measurement: lite` the hansei record is the short form: a light item is a second way to it, stated in `references/item-band.md`. The map route's texts and the machine names (the snapshot's `slices` key, the start gate's flag and event, the flow table's "More than 3 expected slices" row) keep their wording, as ADR 0029 defers them. The entries of 1.x to 3.16.0 and the contracts of earlier slices state history.
+
+**Unverified.** Nothing ran in a live factory session. What only a live run with light items shows: whether light items are as small as their band says, and how often a light item is sized up mid-way.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-01: standard `eeb7b3005cc69a98115089f911bea2a6a8d8c15cfb8fd51b18c389952d93d4b7`, tooling `09b037c78261a9a3c592843a700c56c335a515ac101a0f0dbd0c3dbd7f448547`.
+
 ## factory 3.16.0 (#349)
 
 Release: `3.16.0`, a **minor** release: standard text changed (`skills/run/SKILL.md`, `references/run-route.md`, the new `references/items.md` and `agents/integrator.md`) and tooling changed (`scripts/integrator.sh`, `scripts/plan-check.sh` and `scripts/start-gate.sh`). Both fingerprints change. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1), and the integrator's board snapshot gains an optional `tickets` key: without it the plan is as before. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.

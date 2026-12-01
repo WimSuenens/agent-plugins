@@ -1,6 +1,6 @@
 # Run skill: the role path, the test depth, the verdict and the proof
 
-Read this when you size a slice (the role path and the test depth), when you brief QA or read its verdict, when a brief names a test command, when a brief starts a long-running process, when an item branch conflicts with `main`, when you run the merge gate, when you skip a role, and before a decision card or an acceptance demo of a slice with a visual result. It is part of the run skill; the router names the moments. Here `${CLAUDE_PLUGIN_ROOT}` is not substituted (only the router is): read it as the path on the `Plugin root:` line of `skills/run/SKILL.md`, and write that path in every shell command.
+Read this when you size a slice (the role path and the test depth), when an item starts (its band), when you brief QA or read its verdict, when a brief names a test command, when a brief starts a long-running process, when an item branch conflicts with `main`, when you run the merge gate, when you skip a role, and before a decision card or an acceptance demo of a slice with a visual result. It is part of the run skill; the router names the moments. Here `${CLAUDE_PLUGIN_ROOT}` is not substituted (only the router is): read it as the path on the `Plugin root:` line of `skills/run/SKILL.md`, and write that path in every shell command.
 
 ## Role path and test depth
 
@@ -16,6 +16,10 @@ Test depth, the dial QA reads from the plan:
 - `proof-only`: no new tests. The verdict rests on the runtime proof and, for the Light band, on the light verdict. The start for a markdown plugin or a static site.
 - `targeted`: tests first for new logic (a failing test before the build), no sweep of edge cases. The start for a code app; the floor for a protected area.
 - `full`: edge and failure paths and the full suite. Only after an escalation or an escaped defect; the lead writes it into the plan, the table never derives it.
+
+## Item band
+
+Every item is sized on its own at step 5, and its plan's band sets its role path and test depth. A light item (`plan-check.sh item` prints `item: light`) runs developer and QA, has no role-task sub-issues and merges on the gate: read `references/item-band.md` before the first brief of every item.
 
 ## The light verdict
 
@@ -51,7 +55,7 @@ The kind comes from the plan's optional `- artefact:` line, else from the table'
 | instruction markdown (`instruction-markdown`) | `scenario-transcript`, and the verdict's Human-only list |
 | docs (`docs`) | `render-log` or `link-check-log` |
 
-The merge gate (`merge-gate.sh check <pr> --qa pass --qa-file <verdict> [--plan <plan file>] [--kind <kind>] ...`) reads the verdict file, prints what it read, and blocks with the criterion named when a criterion has no proof item, links an item that is not listed or has no link, links none of the kind above, or is `block`. A light verdict is accepted only with the plan's lightest band and no protected area.
+The merge gate (`merge-gate.sh check <pr> --qa pass --qa-file <verdict> --plan <the item's plan> [--kind <kind>] ...`) reads the verdict file, prints what it read, and blocks with the criterion named when a criterion has no proof item, links an item that is not listed or has no link, links none of the kind above, or is `block`. A light verdict is accepted only with the plan's lightest band and no protected area. Without a readable plan, or with the plan of an item that is not light (`plan-check.sh item`), the gate pauses for the person's yes.
 
 ## UI self-review
 

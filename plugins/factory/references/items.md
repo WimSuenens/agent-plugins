@@ -14,15 +14,15 @@ Before any item holds a ticket, estimate the paths it will change, from its text
 
 ## The snapshot
 
-At every integrator event of a direct run the snapshot also carries `tickets`: every open ticket of the run and each Done ticket a dependency names, in priority order, each with its `status`, its `depends_on`, its `item` once an item holds it, and its `estimate` (the newest estimate comment saved to a scratch file). Each item's entry also carries `"build_started"` (true from its first developer role task) and `started` (its ledger's `started:`), and its contracts are read from its own worktree. The header of `scripts/integrator.sh` gives the shape.
+At every integrator event of a direct run the snapshot also carries `tickets`: every open ticket of the run and each Done ticket a dependency names, in priority order, each with its `status`, its `depends_on`, its `item` once an item holds it, and its `estimate` (the newest estimate comment by your own login, saved to a scratch file). Each item's entry also carries `"build_started"` (true from its first developer role task) and `started` (its ledger's `started:`), and its contracts are read from its own worktree. The header of `scripts/integrator.sh` gives the shape.
 
 ## The bundle lines
 
 They come first in the plan. Act on each before any start, merge or pause line of the items it names.
 
 - `item <id>: <t> ...`: start the item as step 5 does, with `<id>` as its number (worktree, lead state, ledger, role tasks and record on ticket `#<id>`). Its lead state lists its tickets (`- tickets: #<id>, #<t>`). Every other ticket gets one comment `Built in item #<id>.` and its card follows the item's card. Every brief names every ticket.
-- `join <id>: <t> ...`: add the tickets to the item the same way. When the item's contracts exist, brief its architect again with the joined tickets before its next build role.
-- `merge-items <x> <y>`: `<y>`'s running roles finish the step in hand, and no further role starts for it. Its tickets join `<x>`. Its contracts and requirement, read from its worktree, are inputs to `<x>`'s next product-owner or architect task, which writes them under `<x>`'s number. `<y>`'s ledger rows are copied into `<x>`'s ledger (below). The `in flight:` line drops `<y>`, and ticket `#<y>` gets the comment `Merged into item #<x>.` `<y>`'s worktree and branch go with `<x>`'s clean-up after `<x>`'s merge.
+- `join <id>: <t> ...`: add the tickets to the item the same way. When the item's contracts exist, brief its architect again with the joined tickets before its next build role. Then size the item again (`references/item-band.md`, *Sizing an item*) before its next role starts; a light item's next brief files carry the joined tickets' paths.
+- `merge-items <x> <y>`: `<y>`'s running roles finish the step in hand, and no further role starts for it. Its tickets join `<x>`. Its contracts and requirement, read from its worktree, are inputs to `<x>`'s next product-owner or architect task, which writes them under `<x>`'s number. Size `<x>` again first (`references/item-band.md`, *Sizing an item*). When `<y>` has contracts or a requirement and `<x>`'s plan names no architect or product-owner (a light item), the new plan adds the role that wrote them, so `<x>` runs as a standard item from its next role on and that role's task writes them under `<x>`'s number; when neither item has any, `<y>`'s path list joins `<x>`'s. `<y>`'s ledger rows are copied into `<x>`'s ledger (below). The `in flight:` line drops `<y>`, and ticket `#<y>` gets the comment `Merged into item #<x>.` `<y>`'s worktree and branch go with `<x>`'s clean-up after `<x>`'s merge.
 - `wait`: a ticket stays `Ready` without an item, and an item not started stays `Ready`. An item in flight takes the pause of a new overlap: needs-you comment `Cause: resurvey pause`, `Waiting on you`, its running roles finish the step in hand.
 
 **Copying a merged item's ledger.** After the merge `<y>` is no longer an item of the run: the `in flight:` line drops it, `closed in this run` never names it, and no reader reads its ledger again. Every wait, task and touch of `<y>` lives on only in `<x>`'s ledger, in the grammar its readers parse:
@@ -42,4 +42,4 @@ The architect's contracts join the item's estimates as its path list. At the pat
 
 ## Closing an item
 
-Every ticket of the item closes with it. After the merge, close each other ticket with the comment `Merged with item #<id>.` and set its card `Done`. QA's check of the diff against the list reads `contracts/<id>-*.md`, as for any item.
+Every ticket of the item closes with it. After the merge, close each other ticket with the comment `Merged with item #<id>.` and set its card `Done`. QA's check of the diff against the list reads `contracts/<id>-*.md`, as for any item, and a light item's brief file (`references/item-band.md`).

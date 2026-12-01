@@ -80,9 +80,10 @@ exit 99
 SH
 chmod +x "$T/bin/gh"; export PATH="$T/bin:$PATH"; export PRJSON="$T/pr.json"
 jq -n --arg b $'## Proof\n\n```\nok\n```\n' '{body:$b,statusCheckRollup:[{name:"ci",conclusion:"SUCCESS"}]}' >"$PRJSON"
+mkdir -p "$T/lt/docs/agents"; cp "$REPO/tests/factory/fixtures/items350/factory-table.md" "$T/lt/docs/agents/factory.md"   # #350 round 3
 for list in "plugins/x/a.md contracts/168-fix.md" "plugins/x/a.md src/oauth/cb.js" "plugins/x/a.md docs/author.md" "plugins/x/a.md"; do
   ( cd "$T" && bash "$SK" check security-reviewer --reason r --paths "$list" plain.md >/dev/null ); s=$?
-  bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --security skipped --skip-reason r --paths "$list" >/dev/null 2>&1; g=$?
+  ( cd "$T/lt" && bash "$MG" check 7 --qa pass --qa-file "$QAF" --kind cli --plan "$REPO/tests/factory/fixtures/items350/plan-light.md" --security skipped --skip-reason r --paths "$list" >/dev/null 2>&1 ); g=$?   # #350: a light plan, run where its full check finds the flow table
   want=0; [ $s = 1 ] && want=11
   ck "skip-and-gate-agree-[$list]" "$want" "$g"
 done

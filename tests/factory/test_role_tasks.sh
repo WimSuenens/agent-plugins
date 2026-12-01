@@ -231,7 +231,7 @@ bash "$PT" scan "$T/hpres.md" >"$T/scan.out"; rc=$?
 ck ac18-home-path-result-scan-exit-1 1 "$rc"
 ck ac18-home-path-result-both-hits-reported "scan: hpres.md:3: home-path
 scan: hpres.md:3: secret" "$(cat "$T/scan.out")"
-has ac18-run-scan-before-post-brief "$RUN" '**Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the slice `Running`.'
+has ac18-run-scan-before-post-brief "$RUN" '**Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the item `Running`.'
 has ac18-run-scan-before-post-closing "$RUN" 'which scans the draft itself: a hit prints the file and line, writes nothing and exits 1; then post nothing, tell the person, keep the task `Running` and the issue open'  # the script enforces it: test_post_text_scan.sh
 has ac18-run-scan-needs-you "$RUN" 'post-text.sh" scan --needs-you <file>'
 # --needs-you: work/ paths and branches
@@ -270,7 +270,7 @@ ck ac5-run-example-first-line "<!-- factory:needs-you v1 -->" "$(printf '%s\n' "
 ck ac5-run-example-line-order "Asked: Cause: Ask: Options: After you answer:" "$(printf '%s\n' "$SC" | sed -n '2,6p' | sed 's/:.*$/:/' | paste -sd' ' -)"
 printf '%s\n' "$SC" >"$T/ny-run.md"; bash "$PT" scan --needs-you "$T/ny-run.md"; ck ac5-run-example-passes-its-own-scan 0 "$?"
 for cause in "decision card" "merge approval" "task request" "delivery approval" "resurvey pause" "missing permission" "tracker limit" "run decision"; do has "ac5-run-names-cause-$cause" "$RUN" "\`$cause\`"; done
-has ac5-run-comment-before-status "$RUN" 'first post **one comment** on that card'"'"'s issue (the slice, the frontier ticket or the map; a role task never waits on the person), then set the status.'
+has ac5-run-comment-before-status "$RUN" 'first post **one comment** on that card'"'"'s issue (the item, the frontier ticket or the map; a role task never waits on the person), then set the status.'
 has ac5-run-never-reverse "$RUN" 'Never the reverse order.'
 has ac5-run-reask-new-comment "$RUN" 'Re-asking is a new comment, not an edit.'
 has ac5-run-rejected-not-posted "$RUN" 'A rejected text is not posted, the card stays `Running`, and you tell the person which line.'
@@ -404,13 +404,18 @@ ck ac16-architect-product-owner-may-read-tracker 1 "$(sect "$PROTO" Shell | grep
 # AC-17: Messages names exactly these files
 MSG="$(sect "$PROTO" Messages)"
 for t in "NN-result-<role>.md" "NN-question-<role>.md" "NN-decision-<slug>.md" "NN-andon-lead.md" "00-lead-state.md"; do case "$MSG" in *"$t"*) r=1 ;; *) r=0 ;; esac; ck "ac17-messages-names-$t" 1 "$r"; done
-case "$MSG" in *"NN-brief-"*|*"NN-feedback-"*) r=1 ;; *) r=0 ;; esac; ck ac17-messages-names-no-brief-or-feedback-file 0 "$r"
+# #350 (ADR 0029): a light item's brief is the lead's file NN-brief-<role>.md; Messages names it only in sentences about a light item, and never a feedback file
+ck ac17-messages-names-no-brief-or-feedback-file 0 "$(printf '%s\n' "$MSG" | grep -E 'NN-brief-|NN-feedback-' | grep -vc 'light item')"
+ck ac17-messages-brief-file-only-for-a-light-item 2 "$(printf '%s\n' "$MSG" | grep 'NN-brief-<role>.md' | grep -c 'light item')"
+ck ac17-messages-names-no-feedback-file 0 "$(printf '%s\n' "$MSG" | grep -c 'NN-feedback-')"
 has ac17-protocol-brief-feedback-are-sub-issue-text "$PROTO" 'The brief and the feedback are sub-issue text, not files.'
 has ac17-protocol-nn-rule-kept "$PROTO" 'are named `NN-<type>-<role>.md`; NN counts up per folder'
 has ac17-citations-rule-also-covers-needs-you "$PROTO" 'The same rule covers decision cards and needs-you comments'
 has ac17-run-answer-in-next-subissue-body "$RUN" 'your answer goes into the role'"'"'s **next sub-issue body**, never into a file the role did not write'
 has ac17-run-question-stays-a-file "$RUN" "A role's question stays a file the role writes"
 # no instruction in plugins tells anyone to write NN-brief or NN-feedback files
-ck ac17-no-nn-brief-file-instruction-in-plugins 0 "$(grep -rnE 'NN-brief|NN-feedback|-brief-<role>|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | wc -l | tr -d ' ')"
+# #350 (ADR 0029): except for a light item (references/item-band.md, and protocol sentences that say a light item)
+ck ac17-no-nn-brief-file-instruction-in-plugins 0 "$(grep -rnE 'NN-brief|NN-feedback|-brief-<role>|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | grep -v '/references/item-band\.md:' | grep -v 'light item' | wc -l | tr -d ' ')"
+ck ac17-no-feedback-file-instruction-in-plugins 0 "$(grep -rnE 'NN-feedback|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | wc -l | tr -d ' ')"
 
 done_

@@ -147,7 +147,7 @@ for st in fail Pass pending n/a; do
   ck "status-$st-blocks" 11 "$rc"; ck "status-$st-names-it" 1 "$(reason "^reason: criterion AC-2 is $st in the QA verdict")"
 done
 sed 's/$/\r/' "$T/qa-md.md" >"$T/qa-crlf.md"
-run --qa pass --qa-file "$T/qa-crlf.md" --kind instruction-markdown; ck crlf-verdict-reads 0 "$rc"
+run --qa pass --qa-file "$T/qa-crlf.md" --kind instruction-markdown --plan "$LP"; ck crlf-verdict-reads 0 "$rc"
 tbl "mobile app with a REST client"; ck pk-client-is-not-cli 3 "$pcode"
 tbl "Webhook service"; ck pk-webhook-is-not-web 3 "$pcode"
 tbl "command line tool"; ck pk-command-line-tool-is-cli "0 kind: cli" "$pcode $(printf '%s\n' "$pout" | head -1)"

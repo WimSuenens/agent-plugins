@@ -404,13 +404,18 @@ ck ac16-architect-product-owner-may-read-tracker 1 "$(sect "$PROTO" Shell | grep
 # AC-17: Messages names exactly these files
 MSG="$(sect "$PROTO" Messages)"
 for t in "NN-result-<role>.md" "NN-question-<role>.md" "NN-decision-<slug>.md" "NN-andon-lead.md" "00-lead-state.md"; do case "$MSG" in *"$t"*) r=1 ;; *) r=0 ;; esac; ck "ac17-messages-names-$t" 1 "$r"; done
-case "$MSG" in *"NN-brief-"*|*"NN-feedback-"*) r=1 ;; *) r=0 ;; esac; ck ac17-messages-names-no-brief-or-feedback-file 0 "$r"
+# #350 (ADR 0029): a light item's brief is the lead's file NN-brief-<role>.md; Messages names it only in sentences about a light item, and never a feedback file
+ck ac17-messages-names-no-brief-or-feedback-file 0 "$(printf '%s\n' "$MSG" | grep -E 'NN-brief-|NN-feedback-' | grep -vc 'light item')"
+ck ac17-messages-brief-file-only-for-a-light-item 2 "$(printf '%s\n' "$MSG" | grep 'NN-brief-<role>.md' | grep -c 'light item')"
+ck ac17-messages-names-no-feedback-file 0 "$(printf '%s\n' "$MSG" | grep -c 'NN-feedback-')"
 has ac17-protocol-brief-feedback-are-sub-issue-text "$PROTO" 'The brief and the feedback are sub-issue text, not files.'
 has ac17-protocol-nn-rule-kept "$PROTO" 'are named `NN-<type>-<role>.md`; NN counts up per folder'
 has ac17-citations-rule-also-covers-needs-you "$PROTO" 'The same rule covers decision cards and needs-you comments'
 has ac17-run-answer-in-next-subissue-body "$RUN" 'your answer goes into the role'"'"'s **next sub-issue body**, never into a file the role did not write'
 has ac17-run-question-stays-a-file "$RUN" "A role's question stays a file the role writes"
 # no instruction in plugins tells anyone to write NN-brief or NN-feedback files
-ck ac17-no-nn-brief-file-instruction-in-plugins 0 "$(grep -rnE 'NN-brief|NN-feedback|-brief-<role>|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | wc -l | tr -d ' ')"
+# #350 (ADR 0029): except for a light item (references/item-band.md, and protocol sentences that say a light item)
+ck ac17-no-nn-brief-file-instruction-in-plugins 0 "$(grep -rnE 'NN-brief|NN-feedback|-brief-<role>|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | grep -v '/references/item-band\.md:' | grep -v 'light item' | wc -l | tr -d ' ')"
+ck ac17-no-feedback-file-instruction-in-plugins 0 "$(grep -rnE 'NN-feedback|-feedback-<role>' "$PLUGIN" --include='*.md' | grep -v 'setup-factory-skill' | wc -l | tr -d ' ')"
 
 done_

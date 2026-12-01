@@ -37,6 +37,8 @@ The loop, in order:
 
 Test scope: executable behaviour and important safety invariants are automated. Instruction-following is assessed with realistic scenarios and human review, not broad exact-prose assertions. Exact text is asserted only where a machine-readable format or a safety rule needs it.
 
+Measurement: a figure only a process gives (a test's result, a size or line cap a test computes, the bytes a new text adds or has left under a cap) is measured by QA. The architect's shell starts no process (*Shell*): it checks a claim about the suite by reading, and names a figure it cannot read unverified in its contract, for QA to measure before it builds tests on it. A feedback to the architect asks for no measured figure; the lead asks QA for it. A light item has no architect, so QA owns every measurement there.
+
 ## Shell
 
 Every role has a shell. How far it reaches depends on the role:

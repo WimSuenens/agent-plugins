@@ -27,6 +27,7 @@ Tests come from the requirement; read the implementation only to locate the caus
 1. From the criteria and the contracts, write the next scenario test in `tests/`. It fails for the expected reason.
 2. Name the targeted test (command and expected failure) in the result, so the lead puts it in the developer's brief.
 3. An unclear contract is a question to the lead.
+4. Measure each figure the contracts name unverified (a byte budget, a cap or a result only a run gives) before you write tests that rest on it, and put each measured figure in your result; a figure that does not fit is a question to the lead. In a light item, which has no architect, every measurement is yours.
 
 **Verification**:
 

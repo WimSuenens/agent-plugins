@@ -1,7 +1,7 @@
 # Lead state: #350
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhM4rNY
-- next step: 6, read architect rework #406 (router text within 150 bytes); then QA regenerates slice350-added/replaced and measures bytes; then Build (developer), Documentation, QA and security, code review, merge (no roles in parallel). Ledger comment id is on #350 (Find ledger); lead tasks so far #404 to #406
+- next step: 6, security re-verify #419, code review re-check, proof in PR #409, CI, merge gate (no roles in parallel). Lead tasks so far #404 to #419; andons A1 to A3
 - open questions: none
 - frozen on: factory 3.13.0
 - ADR number: none (ADR 0029 exists on main)
@@ -9,7 +9,7 @@
 
 ## Running agents
 
-- role task #406: architect a0354855006fe2412
+- role task #419: security-reviewer aefb7f9729821663c
 
 
 
@@ -19,7 +19,7 @@ none yet
 
 ## Interrupted
 
-none
+- role task #410, docs-writer a47cacf7f848be55f, since 2026-12-01T17:01Z, kind interrupted (API connection error), draft work/350/07-result-docs-writer.md; resumed with SendMessage
 
 ## Label
 

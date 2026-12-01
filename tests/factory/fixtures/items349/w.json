@@ -1,0 +1,8 @@
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"801","status":"Running","started":"2026-12-01T09:00:00Z","contracts":["@D@/missing-contract.md"]}],
+ "tickets":[
+ {"id":"701","status":"Ready"},
+ {"id":"702","status":"Ready","estimate":"@D@/missing-estimate.md"},
+ {"id":"703","status":"Ready","estimate":"@D@/bad-estimate.md"},
+ {"id":"704","status":"Ready","estimate":"@D@/no-block.md"},
+ {"id":"705","status":"Ready","estimate":"@D@/e604.md"}]}

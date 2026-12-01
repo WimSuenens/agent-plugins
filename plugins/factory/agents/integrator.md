@@ -15,7 +15,7 @@ The board is your only source of truth. You keep no state between calls: you rea
 
 ## Input
 
-The lead gives you a snapshot of the board as a JSON file (the `Factory status`, `Kind`, `Role` fields and the path lists of each slice's contracts). Its shape is in the header of `${CLAUDE_PLUGIN_ROOT}/scripts/integrator.sh`.
+The lead gives you a snapshot of the board as a JSON file (the `Factory status`, `Kind`, `Role` fields and the path lists of each item's contracts; in a map run an item is a slice). In a direct run it also holds the tickets with the lead's path estimates and, per item, whether its build has started and when it started. Its shape is in the header of `${CLAUDE_PLUGIN_ROOT}/scripts/integrator.sh`.
 
 ## Plan
 
@@ -23,6 +23,7 @@ The lead gives you a snapshot of the board as a JSON file (the `Factory status`,
 
 Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/integrator.sh" plan <board.json>` (scripts/integrator.sh plan) and copy its lines into your result, in the order the script prints them:
 
+- Bundle lines (`merge-items`, `wait`, `join`, `item`), first, when the snapshot holds tickets: tickets whose estimated path lists overlap are one item; a late overlap merges two items when neither build has started, and otherwise the later item waits; a shared entry alone never bundles. Copy them unchanged, like every other line.
 - `merge` lines: approved PRs merge before any start, and their paths stay held until they merge.
 - A `merge` line comes after the `merge` line of every slice its `depends_on` names. An approved slice whose dependency is neither `Done` nor merging before it gets a `pause` line in place of its `merge` line (`waits for <id> (dependency not done)`), and still holds its paths.
 - `order` and `advise` lines: the Ready slices in the order that respects dependencies. Where a dependency changes the order you advise a different order and say why.

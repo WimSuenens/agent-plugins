@@ -4,6 +4,8 @@
 # The plan is `- <field>: <value>` lines, under a `## Plan` heading or not. Fields, all required:
 #   route (direct | map), role path (the roles that run, comma separated, in the canonical order), test depth (proof-only | targeted | full), triggers (`<row> (+<n>), ...` or `none`),
 #   points, band, bands (the boundaries as they stood at sizing), reason, release, expected slices, first slice leaves out (a list, or `none`).
+#   Either name of a pair counts, in either route: expected slices or expected items, first slice leaves out or first item leaves out (never both names of one pair);
+#   a missing pair is named by its item name in the direct route.
 #   An optional `artefact:` line (web-app | cli | library | instruction-markdown | docs) names the kind of proof the gate wants (proof-kind.sh).
 # The role path and the test depth are checked against what flow-size.sh derives from the plan's triggers: the plan may hold more (scaling up, any time,
 #   recorded in the plan) and never less (scaling down happens only at the next slice). The floor is checked on its own: developer, qa-engineer and
@@ -12,6 +14,7 @@
 # reads each trigger from the project's flow table (through flow-size.sh, which refuses a name that is not a row) and checks that the points and the route are the table's.
 # Output: the first failure as `missing: <field>` or `<field>: <what is wrong>` (exit 1); otherwise `plan ok` and, as they apply,
 #   tell the person in the stage summary: the first slice leaves out: <list>     (decision 16: an approved ADR is never contradicted unseen)
+#   tell the person in the stage summary: the first item leaves out: <list>      (the same, when the plan wrote first item leaves out)
 #   ask the person before running: Heavy band                                     (the open-ended last band of the plan's bands line)
 # Release (#207 slice 6, decision 14): the plan records the release it was written under (`release: factory <version>`).
 #   plan-check.sh release <plan file> <plugin root>   prints `same` or `release-crossed`: the plan's release against the `release:` line of fingerprint.sh for the plugin root.
@@ -67,10 +70,20 @@ if [ -n "$relroot" ] && crossed; then
   echo "plan written under factory $(plan_rel); running $cur_rel"
   exit 0
 fi
-for f in route "role path" "test depth" triggers points band bands reason release "expected slices" "first slice leaves out"; do
-  [ -n "$(get "$f")" ] || fail "missing: $f"
-done
 route="$(get route)"
+for f in route "role path" "test depth" triggers points band bands reason release "expected slices" "first slice leaves out"; do
+  # the two fields with an item name beside the slice name: either counts, never both
+  case "$f" in
+    "expected slices") alt="expected items" ;;
+    "first slice leaves out") alt="first item leaves out" ;;
+    *) [ -n "$(get "$f")" ] || fail "missing: $f"; continue ;;
+  esac
+  a="$(get "$f")"; b="$(get "$alt")"
+  [ -n "$a" ] && [ -n "$b" ] && fail "$alt: the plan has both $f and $alt; keep one"
+  if [ -z "$a$b" ]; then
+    if [ "$route" = direct ]; then fail "missing: $alt"; else fail "missing: $f"; fi
+  fi
+done
 case "$route" in direct | map) ;; *) fail "route: \"$route\" is neither direct nor map" ;; esac
 
 trig="$(get triggers)"
@@ -138,8 +151,9 @@ art="$(get artefact)"
 case "$art" in "" | web-app | cli | library | instruction-markdown | docs) ;; *) fail "artefact: \"$art\" is not web-app, cli, library, instruction-markdown or docs" ;; esac
 
 echo "plan ok"
-leave="$(get "first slice leaves out")"
-case "$leave" in none | None | "none.") ;; *) echo "tell the person in the stage summary: the first slice leaves out: $leave" ;; esac
+leave="$(get "first slice leaves out")"; lw=slice
+[ -n "$leave" ] || { leave="$(get "first item leaves out")"; lw=item; }
+case "$leave" in none | None | "none.") ;; *) echo "tell the person in the stage summary: the first $lw leaves out: $leave" ;; esac
 last="$(printf '%s\n' "$bands" | tr ',' '\n' | sed 's/^[[:space:]]*//' | grep ' or more' | tail -1 | cut -d' ' -f1)"
 [ -n "$last" ] && [ "$band" = "$last" ] && echo "ask the person before running: $last band"
 exit 0

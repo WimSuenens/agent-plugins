@@ -99,7 +99,7 @@ The plan's role path and test depth are the sizing's (`flow-size.sh`, checked by
 
 With the plan's route `direct` there is no map and no frontier round: steps 2 and 3 are skipped.
 
-When the plan's route is `direct`: read `references/run-route.md` (*The direct route*: the run ticket, the decision cards, the ADRs in one PR, the slices cut from Done when).
+When the plan's route is `direct`: read `references/run-route.md` (*The direct route*: the run ticket, the decision cards, the ADRs in one PR, the tickets bundled into items).
 
 When the plan's route is `map`, invoke `/wayfinding:wayfinder` to chart the map, passing the destination from step 1 in, so it skips its own naming step. Its frontier grilling and triage still talk to the person here, in the main session. Stop it before it names a beachhead; cutting slices is step 4.
 
@@ -167,7 +167,9 @@ A card decided after its round merged, or one-way doors reopened by a resurvey, 
 
 ## 4. Cut the next slice
 
-In the map route, invoke `/wayfinding:beachhead` to pick and frame the next slice from what is unblocked; in the direct route cut the slice from the destination's **Done when** (no beachhead skill, no map). Its number is `<id>`.
+In the map route, invoke `/wayfinding:beachhead` to pick and frame the next slice from what is unblocked; its number is `<id>`.
+
+In the direct route the person's tickets are bundled into items, each item numbered after one of its tickets: read `references/run-route.md` (*The direct route*).
 
 **The plan decides the beachhead.** The beachhead skill's "put the candidates to the user, wait for the choice" does not apply: choose among the candidates yourself, ask the person only when a candidate would put a one-way door under test or the candidates differ on something only the person can weigh (that question, `which slice next?`, is a `person` row of the Run waits table, `references/hansei.md`, section 8), write the candidates, the choice and the reason on the slice ticket, and tell the person at the next stage boundary. Overturning the choice is feedback and never stops the work (`references/run-route.md`, *The beachhead is the plan's*).
 

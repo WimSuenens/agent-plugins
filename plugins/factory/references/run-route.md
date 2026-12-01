@@ -32,9 +32,11 @@ Write the plan as one comment on the destination ticket (a slice: on the slice t
 - artefact: <web-app | cli | library | instruction-markdown | docs>      (optional: the kind of proof the gate wants)
 ```
 
+In the direct route the two fields just above `artefact` are named `expected items` and `first item leaves out`; `plan-check.sh` reads either name of each.
+
 `role path` and `test depth` are the ones `flow-size.sh` printed, or more (the roles reference of the run skill, *Role path and test depth*: the floor, scaling up, the depth dial). Check the plan with `bash "${CLAUDE_PLUGIN_ROOT}/scripts/plan-check.sh" <plan file> --table docs/agents/factory.md`: it refuses a missing field, points that are not the sum, a band that is not the one the plan's own bands line gives, a route that is not the table's, and a role path or test depth below the sizing's or that drops the floor.
 
-**Who is asked.** The person is asked on an open one-way door (a decision card, step 7, as always) and in the Heavy band (*Heavy band*). Nothing else in the plan waits for the person. Within a slice you may scale up (a row fires that you had not counted: write the changed plan, say so in the stage summary). You scale down, and change the route to a lighter one, only at the next slice.
+**Who is asked.** The person is asked on an open one-way door (a decision card, step 7, as always) and in the Heavy band (*Heavy band*). Nothing else in the plan waits for the person. Within a slice you may scale up (a row fires that you had not counted: write the changed plan, say so in the stage summary). You scale down, and change the route to a lighter one, only at the next slice. A wish of the person that breaks a repository rule is not asked either: keep the rule and say so in one line of the next stage summary (`Kept the rule: <rule>.`); only a one-way door goes to the person (step 7).
 
 **Before the first slice is built** (decision 16). `plan-check.sh` prints `tell the person in the stage summary: the first slice leaves out: ...` when the plan names something. Put that line in the stage summary before the first slice's developer starts. Every element of an approved ADR that the first slice leaves out is named there, so the frame cannot contradict an approved ADR unseen. The person's answer is feedback; if it changes the frame, change the slice, not the ADR (an ADR changes only through a decision card).
 
@@ -43,9 +45,9 @@ Write the plan as one comment on the destination ticket (a slice: on the slice t
 The route is `direct` when no fired row adds a map. There is no map and no frontier round: steps 2 and 3 do not run, and the wayfinding skills are not read.
 
 1. **Run identity.** The destination ticket is the run ticket (`bash "${CLAUDE_PLUGIN_ROOT}/scripts/run-state.sh" ticket --route direct --destination <n>`). Write the **Factory run** section of step 2 at the top of its body; wherever this skill or a reference says the map's Factory run section, or says the map identifies the run, read the run ticket's. `run-state.sh <started|closed|items|baseline|step|in-flight|freeze|hansei> <body file>` reads that section from either body, and `intake.sh filed-since --run-body` and `a3-events.sh --run-body` take the body instead of a time you copied by hand.
-2. **One-way doors.** Each open one-way door goes to the person as a decision card (step 7): the product owner writes it, and a prototype is built for the person when the door is visual. The decisions land as ADRs in one PR from a worktree made with `worktree.sh add frontier <destination>`, approved as the PR of step 3's end is (fence F1 is unchanged), before the first slice that rests on them is built.
-3. **Slices.** Cut each slice straight from the destination's **Done when**, as step 4's *No one-way doors* paragraph does (the four-part frame, **Under test** taken from the Done-when outcomes), without `/wayfinding:beachhead`. Take the order from `start-gate.sh` (`order:`), which prints the integrator's advice; the integrator advises and does not choose the route.
-4. **The board.** Slice tickets are added as in step 4. The destination ticket gets no map card.
+2. **One-way doors.** Each open one-way door goes to the person as a decision card (step 7): the product owner writes it, and a prototype is built for the person when the door is visual. The decisions land as ADRs in one PR from a worktree made with `worktree.sh add frontier <destination>`, approved as the PR of step 3's end is (fence F1 is unchanged), before the first item that rests on them is built.
+3. **Tickets and items.** Take the person's tickets, or cut tickets straight from the destination's **Done when** as step 4's *No one-way doors* paragraph does (the four-part frame, **Under test** taken from the Done-when outcomes). The integrator bundles them into items: read `references/items.md`. Take the order from `start-gate.sh` (`order:`), which prints the integrator's advice; the integrator advises and does not choose the route.
+4. **The board.** Tickets are added as in step 4. The destination ticket gets no map card.
 
 ## Resume after a release change
 

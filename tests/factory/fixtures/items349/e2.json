@@ -1,0 +1,6 @@
+{"now":"2026-12-01T10:00:00Z","slices":[
+ {"id":"201","status":"Ready"},
+ {"id":"202","status":"Ready"}],
+ "tickets":[
+ {"id":"201","status":"Ready","estimate":"@D@/e201.md","depends_on":["202"],"item":"201"},
+ {"id":"202","status":"Ready","estimate":"@D@/e202.md","item":"202"}]}

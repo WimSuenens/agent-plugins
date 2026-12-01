@@ -2,6 +2,28 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
 
+## factory 3.16.0 (#349)
+
+Release: `3.16.0`, a **minor** release: standard text changed (`skills/run/SKILL.md`, `references/run-route.md`, the new `references/items.md` and `agents/integrator.md`) and tooling changed (`scripts/integrator.sh`, `scripts/plan-check.sh` and `scripts/start-gate.sh`). Both fingerprints change. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1), and the integrator's board snapshot gains an optional `tickets` key: without it the plan is as before. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.
+
+The decision is [ADR 0028](docs/adr/0028-the-factory-bundles-tickets-into-items-by-path-overlap.md), now accepted. The contracts are [349-bundling](contracts/349-bundling.md) (the integrator's plan bundles tickets into items), [349-direct-route](contracts/349-direct-route.md) (the direct route's texts speak of tickets and items) and [349-release](contracts/349-release.md) (the version, the changelog and the texts that state a changed rule).
+
+**What changed for the person who runs the factory:**
+
+- **Tickets are bundled into items by path overlap.** In a direct run you give tickets and their dependencies. The Lead estimates each ticket's paths, and the integrator bundles tickets whose paths overlap into one item (one branch, one pull request), runs items that do not overlap side by side, and orders them by their dependencies. The same board gives the same bundling.
+- **A late overlap merges or waits.** When an architect's contract shows an overlap the estimate missed, the two items merge when neither has started building; otherwise the later one waits. A shared entry alone (the changelog, `CONTEXT.md`, the ADR number) does not bundle two tickets.
+- **A malformed board is refused by name.** A snapshot whose `tickets` is present and not an array, or whose ticket is malformed (no id, a `started` that is not a time, a line break or control character, an estimate with a space or a `*`, `?` or `[`), stops the plan with exit 2 and one line that names the file and the ticket, never the value.
+- **A direct run speaks of tickets and items.** Its texts and its plan say `expected items` and `first item leaves out`. The word slice stays for the map route, and for now in the run text both routes share (until ADR 0029's slice).
+- **A wish against a repository rule is settled by the Lead.** The Lead keeps the rule and tells you in one line; it asks you only on a one-way door.
+
+**Tests.** `tests/factory/test_items_349.sh` (new) checks the bundling on JSON fixtures (three tickets, two overlapping, and the same board twice gives the same plan), the late-overlap merge and wait, the direct route's texts, the plan's field names and the refusals of a bad snapshot. The pins of earlier tests that quote a moved sentence move with it, as contract 349-release section 4 lists. `bash tests/run.sh` prints `ALL PASSED` for this release.
+
+**Old texts confirmed, not changed.** The map route's texts and the machine names (the snapshot's `slices` key, the start gate's flag and event, the board's `slice` kind) keep their wording: a parser reads them, and ADR 0029's slice will change them. The run-parallel text on when a list is compared states the map route and still holds there. The entries of 1.x to 3.15.0 and the contracts of earlier slices state history.
+
+**Unverified.** Nothing ran in a live factory session. What only a direct run with real tickets shows: whether the Lead's path estimates are close enough that late overlaps stay rare.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-11-30: standard `ed48b17591164727acc2106fd4ea959175183408b50f51a9e5acbdf8838cb70b`, tooling `0bdbc2fa15792a9364f63756c9d20f27f778471d967ba3fa79a312cee09cf8ec`.
+
 ## factory 3.15.0 (#348)
 
 Release: `3.15.0`, a **minor** release: standard text changed (`references/baseline.md`, `references/a3.md` and `references/hansei.md`) and tooling changed (`scripts/a3-check.sh`). Both fingerprints change, so the baseline's series are regrouped at its next update. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1). Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.

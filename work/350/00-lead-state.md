@@ -1,7 +1,7 @@
 # Lead state: #350
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhM4rNY
-- next step: 6, security re-verify #419, code review re-check, proof in PR #409, CI, merge gate (no roles in parallel). Lead tasks so far #404 to #419; andons A1 to A3
+- next step: 8.6 close-item; then merge train (3.17.0), resurvey, measure 7, baseline
 - open questions: none
 - frozen on: factory 3.13.0
 - ADR number: none (ADR 0029 exists on main)
@@ -9,7 +9,7 @@
 
 ## Running agents
 
-- role task #419: security-reviewer aefb7f9729821663c
+none
 
 
 

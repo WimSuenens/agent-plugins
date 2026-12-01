@@ -1,7 +1,7 @@
 # Lead state: #342
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhM4rP0
-- next step: 8.1, CI on the PR head, then the merge gate and the person's yes. Lead tasks so far #422 to #428
+- next step: 8.6 close-item; then merge train (3.18.0), resurvey, measure 7, baseline, then step 9
 - open questions: none
 - frozen on: factory 3.13.0
 - ADR number: none (ADR 0029 decides who measures)

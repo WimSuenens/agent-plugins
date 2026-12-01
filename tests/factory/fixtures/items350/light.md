@@ -1,0 +1,12 @@
+## Plan
+- route: direct
+- role path: developer, qa-engineer, runtime-proof
+- test depth: proof-only
+- triggers: none
+- points: 0
+- band: Light
+- bands: Light 0 to 2, Normal 3 to 6, Heavy 7 or more
+- reason: one wording fix in a reference
+- release: factory 3.17.0
+- expected items: this item only
+- first item leaves out: none

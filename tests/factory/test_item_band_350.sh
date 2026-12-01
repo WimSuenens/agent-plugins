@@ -256,10 +256,13 @@ ck g1-reads-plan-check-item yes "$(hasl 'reason: not a light item (band Light; t
 ck g1-header-exit-names-standard-item yes "$(yn sh -c "grep '^# Exit:' '$MG' | grep -q 'standard item'")"
 ck g1-header-names-plan-check-item yes "$(yn grep -q '^#.*plan-check.sh item' "$MG")"
 
-# ---------- G2: router step 8.1 and the line before it (contract 350-merge-gate section 3) ----------
-has g2-line-before-8-1 "$ROUTER" 'its command takes `--qa-file <verdict>` (required), `--plan <the item'"'"'s plan>` (without it the gate pauses) and, as it applies, `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.'
-has g2-auto-merge-light "$ROUTER" '   - **`auto-merge`** (exit 0): QA and security pass, CI is green, proof is attached and no one-way door is open, and the item is light (a security review the lead skipped'
-has g2-pause-standard "$ROUTER" '   - **`pause`** (exit 10): a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human; or the item is not light, and the person approves each merge of a standard item. Post the script'"'"'s validation script'
+# ---------- G2: router step 8.1 and the line before it (contract 350-merge-gate sections 3.1 to 3.3, round 2: each line given whole) ----------
+wl() { ck "$1" 1 "$(grep -cxF -- "$2" "$ROUTER")"; }   # wl <name> <whole line>: the router holds the line exactly once
+wl g2-line-before-8-1 'The merge gate of 8.1 also reads QA'"'"'s verdict file: its command takes `--qa-file <verdict>` (required), `--plan <the item'"'"'s plan>` and, as it applies, `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.'
+wl g2-auto-merge-light '   - **`auto-merge`** (exit 0): QA and security pass, CI is green, proof is attached and no one-way door is open, and the item is light (a security review the lead skipped under *Skipping roles* counts as `skipped`, with its `--skip-reason`; QA and the proof are never skipped). No question is asked: stamp `date -u +%FT%TZ` as the merge time (no person touch is written), and go on with the merge train and the clean-up below as if the person had said yes.'
+wl g2-pause-standard '   - **`pause`** (exit 10): a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human; or the item is not light. Post the script'"'"'s validation script in the needs-you comment (`Cause: validation`, `Options: yes or no`), set the slice `Waiting on you`, and continue with the person'"'"'s answer as with the question below.'
+hasnt g2-round1-pause-text-cut "$ROUTER" 'and the person approves each merge of a standard item'
+hasnt g2-no-plan-pause-said-once-not-in-router "$ROUTER" '(without it the gate pauses)'
 hasnt g2-old-optional-plan-gone "$ROUTER" 'and, as they apply, `--plan <plan file>` and `--kind <kind>`'
 
 # ---------- R1: the router's shared text speaks of items (contract 350-router-items section 3) ----------
@@ -319,12 +322,12 @@ ck r2-asset-kind-rows "$(nl_ '| map | |' '| slice | |' '| item | |' '| role task
 ck r2-board-script-kind-options 1 "$(grep -cF '"map,slice,item,role task,frontier ticket,idea"' "$PLUGIN/scripts/board.sh")"
 ck r2-board-script-history-filter 1 "$(grep -cF "'is:closed kind:slice,item,\"role task\"'" "$PLUGIN/scripts/board.sh")"
 
-# ---------- the router's byte budget (contract 350-router-items section 5): growth at most 180 bytes over main before #350 ----------
+# ---------- the router's byte budget (contract 350-router-items section 5): growth at most 150 bytes over main before #350 (the lead's ceiling, round 2) ----------
 if git -C "$REPO" cat-file -e "$BASE^{commit}" 2>/dev/null; then
   ob="$(git -C "$REPO" cat-file -s "$BASE:plugins/factory/skills/run/SKILL.md")"; nb="$(wc -c <"$ROUTER" | tr -d ' ')"
-  echo "     router $ob bytes at $BASE, now $nb (growth $((nb - ob)); ceiling 180)"
-  ck budget-router-growth-at-most-180 yes "$([ $((nb - ob)) -le 180 ] && echo yes || echo no)"
+  echo "     router $ob bytes at $BASE, now $nb (growth $((nb - ob)); ceiling 150)"
+  ck budget-router-growth-at-most-150 yes "$([ $((nb - ob)) -le 150 ] && echo yes || echo no)"
 else
-  skip budget-router-growth-at-most-180 "base commit $BASE not in this checkout"
+  skip budget-router-growth-at-most-150 "base commit $BASE not in this checkout"
 fi
 done_

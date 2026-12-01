@@ -2,7 +2,7 @@
 Status: done
 Abnormality: 7 other — the architect ran python3 once to print the brief's JSON (gh's own --jq would have done), a process its shell scope does not allow; nothing else ran — work/350/01-result-architect.md
 Progress:
-  Done: brief read and checked (author WimSuenens, marker architect 1); 350-item-band (451ae9b); 350-merge-gate and 350-router-items (5196622); ADR 0029 accepted with Consequences and CONTEXT.md File task (bcb15ba); 350-release, role file note (this commit)
+  Done: brief read and checked (author WimSuenens, marker architect 1); 350-item-band (451ae9b); 350-merge-gate and 350-router-items (5196622); ADR 0029 accepted with Consequences and CONTEXT.md File task (bcb15ba); 350-release, role file note (3d2e513)
   Next: none
 Summary: Four contracts for #350 (ADR 0029), each with Paths, seams, worked examples and decisions.
 - 350-item-band: every item gets its own plan at step 5; `plan-check.sh item` prints `item: light|standard` (lightest band and no product-owner, architect or devops); new `references/item-band.md` (file tasks: briefs as lead commits read by sha, no sub-issue; `f<NN>` ledger rows; the short record); protocol, four agent files, hansei, ledger.sh.

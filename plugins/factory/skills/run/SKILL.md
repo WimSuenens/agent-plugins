@@ -67,11 +67,11 @@ At run start, before intake, to announce whether maintenance runs, and when `mai
 
 ## The integrator
 
-`factory:integrator` is the dispatcher. You call it at fixed events, and it returns a dispatch plan: which slices start, in which order, which merges come first, which pause and why. Note that subagents cannot spawn subagents, so you spawn the roles the plan names. Priority stays with you and the person; the integrator decides order only within it and advises when it notices a dependency.
+`factory:integrator` is the dispatcher. You call it at fixed events, and it returns a dispatch plan: which items start, in which order, which merges come first, which pause and why. Note that subagents cannot spawn subagents, so you spawn the roles the plan names. Priority stays with you and the person; the integrator decides order only within it and advises when it notices a dependency.
 
 The events: intake processed, slice ready, PR opened, merge done, map changed. At each one, take a board snapshot to a scratch file, create a role task for the integrator (*Role tasks*), spawn it, and read its plan. It keeps no state: the same board gives the same plan.
 
-**The merge train.** After the person approves *merge and clean up?* (step 8.1), the integrator does the mechanical merge: create a role task for it with `Approved: <time>`, the item number and the worktree of each approved slice, in the order of the plan's `merge` lines, and spawn it. It runs `scripts/merge-train.sh` for each slice in turn (rebase on the one before, ADR number, the project's release hook when it declares one, merge, clean-up) and stops at the first failed step with the worktree kept; each slice is approved by the person or has passed the gate (`scripts/merge-gate.sh`, step 8.1), and the card turning `Done` stays yours.
+**The merge train.** After the person approves *merge and clean up?* (step 8.1), the integrator does the mechanical merge: create a role task for it with `Approved: <time>`, the item number and the worktree of each approved item, in the order of the plan's `merge` lines, and spawn it. It runs `scripts/merge-train.sh` for each item in turn (rebase on the one before, ADR number, the project's release hook when it declares one, merge, clean-up) and stops at the first failed step with the worktree kept; each item is approved by the person or has passed the gate (`scripts/merge-gate.sh`, step 8.1), and the card turning `Done` stays yours.
 
 ## 1. Clarify the destination
 
@@ -165,7 +165,7 @@ A card decided after its round merged, or one-way doors reopened by a resurvey, 
 
 **Done when** no unblocked one-way door is left on the frontier, the person approved, the round's PR is merged, and its worktree and branch are gone.
 
-## 4. Cut the next slice
+## 4. The next item
 
 In the map route, invoke `/wayfinding:beachhead` to pick and frame the next slice from what is unblocked; its number is `<id>`.
 
@@ -175,27 +175,27 @@ In the direct route the person's tickets are bundled into items, each item numbe
 
 **No one-way doors.** When charting found none, the map has no `lock now` ticket and `/wayfinding:beachhead` finds an empty exposure list. Do not follow its route back to the wayfinder's Advance step, and do not dissolve the map: the factory never dissolves a map. Cut one slice that reaches the Destination's **Done when**. Take its **Under test** lines from the standing constraints recorded in the map's Notes, or from the Done-when outcomes themselves when Notes holds none.
 
-Add the new ticket to the board now: `Kind` slice, `Factory status` `Ready`. A slice may be cut while another is in flight; its path list is compared before it is built (*Parallel slices*).
+Add the new ticket to the board now: `Kind` (*The board*), `Factory status` `Ready`. An item may be added while another is in flight; its path list is compared before it is built (*Parallel slices*).
 
-**Done when** one slice ticket with a complete frame (Question, Behaviour, Under test, Deliberately faked) is the item and is on the board.
+**Done when** every ticket of the next item has a complete frame (Question, Behaviour, Under test, Deliberately faked) and is on the board.
 
 ## 5. Start the item
 
-0. **The start gate, budget part** (*The run cycle*, *Parallel slices*). When `factory-config.sh reached <spent>` exits 1, the slice stays `Ready` and you say `budget reached`. Otherwise go on. There is no count of slices in flight to check. The gate also asks the integrator: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/start-gate.sh" --board <snapshot> --slice <id> --event slice-ready|pr-opened --spent <n>` prints its order and its start or pause line, and you take them (*Parallel slices*).
-1. The ticket is on the board with `Kind` slice (added when it was cut). Add it if it is not (*Add to board*, *Set status*): `Factory status` `Ready`.
+0. **The start gate, budget part** (*The run cycle*, *Parallel slices*). When `factory-config.sh reached <spent>` exits 1, the item stays `Ready` and you say `budget reached`. Otherwise go on. There is no count of items in flight to check. The gate also asks the integrator: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/start-gate.sh" --board <snapshot> --slice <id> --event slice-ready|pr-opened --spent <n>` prints its order and its start or pause line, and you take them (*Parallel slices*).
+1. The ticket is on the board with its `Kind` (added in step 4). Add it if it is not (*Add to board*, *Set status*): `Factory status` `Ready`.
 2. `bash "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.sh" add item <id>` (it creates `.claude/worktrees/<id>` on `item/<id>` and prints the path; the location is in `docs/agents/factory.md`; exit 3 means the folder is not ignored yet: run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.sh" ignore` and commit `.gitignore` on main, or send the person to `/factory:setup-factory-skill`), then create `work/<id>/` in it. When this is the run's first worktree, bind `kept … for next run` overrides (`## Andon`, *Run identity*). Then, when step 8.10 decided that the run's experiment is written, commit it in this worktree, **after 5.2 and before the ledger of 5.3** (`#<id> lead: override <name>`, `andon: none (experiment)`; `references/a3.md`, section 5): the label's `overrides at start` lists it and this item is an after-item. On a resumed run apply the rule of `references/a3.md`, section 5 again from the records; nothing was stored between 8.10 and here.
 3. Stamp `date -u +%FT%TZ` (`started`). Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/fingerprint.sh" "${CLAUDE_PLUGIN_ROOT}"` and write the label (release, standard and tooling fingerprints, dependency versions, your session id) as `## Label` in the lead state; start `## Findings` and `## Abnormalities`, as `references/hansei.md` defines them. Write the label's `overrides at start` line after the binding of step 5.2 and the run-start sort of `## Andon`. Then run the item-start checks of `## Andon` (kind 6 (a) and (b), kind 5 on the item worktree's `docs/agents/factory.md`) and the baseline check of step 0 again (*Find baseline*, then the repair check, `references/baseline.md` sections 2 and 8.2). **Post the ledger** (*Find ledger*, then *Post ledger* when none exists): `started`, and the results of the checks on its `start checks` line.
-4. Write `work/<id>/00-lead-state.md`: the board item id, the next step, the open questions, the factory release the item is frozen on, the ADR number assigned to this slice (the next free number in `docs/adr/`, or `none`), a **Running agents** list with one line per running role task (`role task #<n>: <role> <agent id>`; the id is what you message to resume it), a **Shared resources** list once the architect's stage is done (see *Environment and shared resources*), and an **Interrupted** list (role task, agent id, since, kind, last commit, the path of its draft result). The sections of the label, findings and abnormalities follow these parts. **The lead state carries no status line**: the board holds the slice's status. The lead state and every brief follow the protocol's path rule (*Messages*): no absolute path under the home directory, only worktree-relative, `.claude/worktrees/<id>` or `~/` paths.
+4. Write `work/<id>/00-lead-state.md`: the board item id, the next step, the open questions, the factory release the item is frozen on, the ADR number assigned to this item (the next free number in `docs/adr/`, or `none`), a **Running agents** list with one line per running role task (`role task #<n>: <role> <agent id>`; the id is what you message to resume it), a **Shared resources** list once the architect's stage is done (see *Environment and shared resources*), and an **Interrupted** list (role task, agent id, since, kind, last commit, the path of its draft result). The sections of the label, findings and abnormalities follow these parts. **The lead state carries no status line**: the board holds the item's status. The lead state and every brief follow the protocol's path rule (*Messages*): no absolute path under the home directory, only worktree-relative, `.claude/worktrees/<id>` or `~/` paths.
 
-**A CI dependency.** At the start gate, ask whether this slice's CI proof needs a fix from another slice in flight; when it does, give it `depends_on` on that slice in the board snapshot: read `references/run-parallel.md` (*A CI dependency*).
+**A CI dependency.** At the start gate, ask whether this item's CI proof needs a fix from another item in flight; when it does, give it `depends_on` on that item in the board snapshot: read `references/run-parallel.md` (*A CI dependency*).
 
 **Worktrees at the old location.** Before step 5.2, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.sh" legacy`. It lists worktrees beside the repository (`../wt/<name>`, the location before 2.4.0) and exits 10 when it finds any; the setup skill offers to move them. An item that already has one finishes there: its branch, `work/<id>/` and lead state are unchanged, and the close guard finds it by branch. A new item, frontier round or settle round always gets a worktree in `.claude/worktrees`.
 
-Before the roles are briefed, take the role path and the test depth from the plan (a role off the path is a skip: `skip.sh check <role> --reason "<reason>" --plan <plan file> <contract file>...`), put the depth in QA's brief, and when the sizing says `ui self-review: yes` ask QA for the UI critique before any decision card or the demo: read `references/run-roles.md` (*Role path and test depth*, *UI self-review*).
+Before the roles are briefed, take the role path and the test depth from the item's plan (a role off the path is a skip: `skip.sh check <role> --reason "<reason>" --plan <plan file> <contract file>...`), put the depth in QA's brief, and when the sizing says `ui self-review: yes` ask QA for the UI critique before any decision card or the demo: read `references/run-roles.md` (*Role path and test depth*, *Item band*, *UI self-review*).
 
 QA's verdict is machine-readable (a light one for the lightest band, one proof item per criterion), and the gate command of step 8.1 also takes `--qa-file <verdict>`, `--plan <plan file>` and `--kind <kind>`: read `references/run-roles.md` (*The light verdict*, *Proof per artefact kind*) when you brief QA and when you run the gate.
 
-Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new slice gets a fresh agent, and a resume has a context limit. The same file holds the brief rules (a test command, a long-running process, a conflict with `main`).
+Before you create a role task, read `references/run-roles.md` (*Fresh or resumed*): a role's first task in a new item gets a fresh agent, and a resume has a context limit. The same file holds the brief rules (a test command, a long-running process, a conflict with `main`).
 
 On a resumed item, keep what exists and continue from the lead state.
 
@@ -320,12 +320,12 @@ The person's choice is final for this item; a later contradiction from running c
 
 The order below is fixed; [hansei.md](${CLAUDE_PLUGIN_ROOT}/references/hansei.md) holds the record's template and rules.
 
-The merge gate of 8.1 also reads QA's verdict file: its command takes `--qa-file <verdict>` (required) and, as they apply, `--plan <plan file>` and `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.
+The merge gate of 8.1 also reads QA's verdict file: its command takes `--qa-file <verdict>` (required), `--plan <the item's plan>` and, as it applies, `--kind <kind>`; read `references/run-roles.md` (*Proof per artefact kind*) before you run it.
 
 1. Once delivery and documentation are done, **run the application and capture proof**: browser screenshots for a web application, a run log for a command-line tool or a library. Put it in the PR description under `## Proof`. Then run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/merge-gate.sh" check <pr> --qa <verdict> --security <verdict> [--skip-reason "<reason>"] --touches <list> --paths "<files>"` (scripts/merge-gate.sh).
-   - **`auto-merge`** (exit 0): QA and security pass, CI is green, proof is attached and no one-way door is open (a security review the lead skipped under *Skipping roles* counts as `skipped`, with its `--skip-reason`; QA and the proof are never skipped). No question is asked: stamp `date -u +%FT%TZ` as the merge time (no person touch is written), and go on with the merge train and the clean-up below as if the person had said yes.
+   - **`auto-merge`** (exit 0): QA and security pass, CI is green, proof is attached and no one-way door is open, and the item is light (a security review the lead skipped under *Skipping roles* counts as `skipped`, with its `--skip-reason`; QA and the proof are never skipped). No question is asked: stamp `date -u +%FT%TZ` as the merge time (no person touch is written), and go on with the merge train and the clean-up below as if the person had said yes.
    - **`blocked`** (exit 11): a gate is not met (a non-pass verdict, CI not green, or no proof). No proof means no auto-merge. Do not merge; fix the cause or tell the person which reason the script printed.
-   - **`pause`** (exit 10): a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human. Post the script's validation script in the needs-you comment (`Cause: validation`, `Options: yes or no`), set the slice `Waiting on you`, and continue with the person's answer as with the question below.
+   - **`pause`** (exit 10): a contract, authentication, secrets, a data migration or a one-way door is touched, and these are always human; or the item is not light. Post the script's validation script in the needs-you comment (`Cause: validation`, `Options: yes or no`), set the slice `Waiting on you`, and continue with the person's answer as with the question below.
 
    The always-human list is fenced (F1): no override widens the auto-merge, and the person's earlier approvals are not widened by it: a yes covers that one PR, and a production action still needs its own explicit yes (the sentence on production actions at the end of step 6).
 
@@ -343,11 +343,11 @@ The board (the GitHub Project) is where every status lives. Its ids and option i
 | Field | Type | Options, in this order |
 |---|---|---|
 | `Factory status` | single select | `Backlog`, `Ready`, `Running`, `Waiting on you`, `Blocked`, `Done` |
-| `Kind` | single select | `map`, `slice`, `role task`, `frontier ticket`, `idea` |
+| `Kind` | single select | `map`, `slice`, `item`, `role task`, `frontier ticket`, `idea` |
 | `Role` | single select | the seven role names; set only on a `role task` card |
 | `Tokens`, `Minutes`, `Hours`, `Rework rounds`, `Person touches` | text | `references/hansei.md`, section 7 |
 
-**Kind** of a card: the map issue is `map`; a child of the map labelled `wayfinder:slice` is `slice`; a child of any other `wayfinder:*` type is `frontier ticket`; a role-task sub-issue is `role task`; a tracker issue labelled `idea` is `idea`. When the board has no `idea` option yet (a board made before 2.5.0; setup step 7 adds it), an idea is triaged from the tracker and stays off the board.
+**Kind** of a card: the map issue is `map`; a child of the map labelled `wayfinder:slice` is `slice`; a child of any other `wayfinder:*` type is `frontier ticket`; a role-task sub-issue is `role task`; a tracker issue labelled `idea` is `idea`. A direct run's ticket is `item` (`slice` on an older board); `item` below means either. When the board has no `idea` option yet (a board made before 2.5.0; setup step 7 adds it), an idea is triaged from the tracker and stays off the board.
 
 **Run start.** Add the map and every child ticket of the map to the board (*Add to board*, then *Set status* for `Factory status` and `Kind`); a child ticket cut later is added in the step that cuts it; a role task is added when it is created. On a resumed run read the board (*List board*) and add any card that is missing; *Add to board* never makes one twice. A child ticket that is neither cut nor worked is `Backlog`.
 
@@ -361,14 +361,14 @@ Every status below is tied to an event you can observe without `work/` or a bran
 | role task | its result is `blocked`, comment posted and issue closed | `Blocked` |
 | role task | you stop its agent for an andon | `Blocked`; `Running` when the agent is resumed |
 | role task | you create the next task that supplies what a `blocked` task lacked | the blocked task becomes `Done` |
-| slice | it is cut and may start (step 4) | `Ready` |
-| slice | the start gate fails (budget reached, or a path overlap) | stays `Ready`; you say why |
-| slice | the first role task of the item is spawned | `Running` |
-| slice | you ask the person for anything (a decision card, the merge approval, a task request, the delivery approval, a resurvey pause, a missing project permission) | `Waiting on you`, with the needs-you comment first |
-| slice | you read the person's answer | `Running` (or the status the answer's next event gives) |
-| slice | a role task of the item ends `blocked`, or a task waits on a missing input | `Blocked` until you spawn the next task, then `Running` |
-| slice | you stop work on the slice for an andon | `Blocked` until it is resumed or you carry on, then back to what it was |
-| slice | its PR is merged | `Done` |
+| item | it may start (step 4) | `Ready` |
+| item | the start gate fails (budget reached, or a path overlap) | stays `Ready`; you say why |
+| item | the first role task of the item is spawned | `Running` |
+| item | you ask the person for anything (a decision card, the merge approval, a task request, the delivery approval, a resurvey pause, a missing project permission) | `Waiting on you`, with the needs-you comment first |
+| item | you read the person's answer | `Running` (or the status the answer's next event gives) |
+| item | a role task of the item ends `blocked`, or a task waits on a missing input | `Blocked` until you spawn the next task, then `Running` |
+| item | you stop work on the item for an andon | `Blocked` until it is resumed or you carry on, then back to what it was |
+| item | its PR is merged | `Done` |
 | frontier ticket | it waits on the frontier | `Backlog`; `Running` while you or a role work it; `Waiting on you` on its decision card or task request; `Done` when its resolution comment is posted and the ticket closed |
 | idea | it is filed (a card is added only when the board has the `idea` option) | `Backlog`; `Running` while you triage it; `Waiting on you` on its decision card; `Done` when its outcome comment is posted |
 | map | you create or adopt it (step 2) | `Running` |
@@ -377,7 +377,7 @@ Every status below is tied to an event you can observe without `work/` or a bran
 
 ### Needs you
 
-When a card goes to `Waiting on you`, first post **one comment** on that card's issue (the slice, the frontier ticket or the map; a role task never waits on the person), then set the status. The comment is the person's instruction; the status alone is not. Never the reverse order. Re-asking is a new comment, not an edit.
+When a card goes to `Waiting on you`, first post **one comment** on that card's issue (the item, the frontier ticket or the map; a role task never waits on the person), then set the status. The comment is the person's instruction; the status alone is not. Never the reverse order. Re-asking is a new comment, not an edit.
 
 ```
 <!-- factory:needs-you v1 -->
@@ -403,7 +403,7 @@ One spawn of one role on one item is one **role task**: one sub-issue, one card 
 | marker | line 1 of the body, exactly `<!-- factory:task <role> <n> -->`: `<role>` one of the seven names, `<n>` counts that role's tasks in this item (or frontier ticket), the first being 1, **rework and re-briefs included** |
 | brief | the rest of the body after one blank line: the protocol's brief template, unchanged in fields. A brief never carries a path under the home directory as the substituted absolute path: write `~/...` in prose and `"$HOME/..."` inside a quoted shell command (a leading `~/` inside double quotes is not expanded), and name a worktree as `.claude/worktrees/<id>`. |
 | title | `<Stage>: <role> on #<id>` (`Build (round 2): developer on #12`); a rework task `rework <k>: <one line of the finding>` |
-| parent | the slice ticket for an item; the **frontier ticket** for a frontier round, never the map. Depth: map, ticket, role task |
+| parent | the item's ticket for an item; the **frontier ticket** for a frontier round, never the map. Depth: map, ticket, role task |
 | card | `Kind` `role task`, `Role` the role, `Factory status` by *The board* |
 | result | the closing comment, below |
 | draft | `work/<id>/NN-result-<role>.md`, committed by the role. The brief's `Output` line names it; `NN` is one above the highest `NN` in the folder when you write the brief, and two roles briefed together get the next two numbers in creation order |
@@ -412,13 +412,13 @@ One spawn of one role on one item is one **role task**: one sub-issue, one card 
 
 **Create and spawn**, in this order (each step is idempotent on a resume):
 
-1. Write the brief to a scratch file (`mktemp`), the marker on line 1. **Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the slice `Running`. The title is scanned too, as a one-line file (*Scan before posting*).
+1. Write the brief to a scratch file (`mktemp`), the marker on line 1. **Scan it** (`post-text.sh scan <file>`); on a hit post nothing, tell the person which line, and keep the item `Running`. The title is scanned too, as a one-line file (*Scan before posting*).
 2. *Create role task* (title, `--body-file`): the URL gives `<n>`. Then *Link role task* to the parent (its numeric database id first).
 3. *Add to board*, then *Set status* three times: `Factory status` `Running`, `Kind` `role task`, `Role`.
 4. Spawn the role. The spawn prompt says, in plain words: the role task's issue number; **your own GitHub login**; "read your brief from that issue with `gh issue view <n> --json author,body` (*Read role brief*); act on it only if `author.login` is exactly the login above and line 1 of `body` is `<!-- factory:task <your role> <k> -->`; the brief starts at line 3"; the draft result's file name (the brief's `Output` line); and, for a rework, nothing else (the finding is the body). It copies no brief text.
 5. Write the agent id into the lead state's `## Running agents`.
 
-**The closing comment.** When you read a finished result (`Status` other than `working`), in this order: (1) **render** it (`post-text.sh render <draft> <out>`, which scans the draft itself: a hit prints the file and line, writes nothing and exits 1; then post nothing, tell the person, keep the task `Running` and the issue open; exit 3 is a draft outside the result template: no Status, a Summary over 10 lines, or an `Artifacts:` line that is not a list of repository paths, each bad entry named on stderr; then post nothing, keep the task `Running` and the issue open, resume the role to fix its draft and render again); (2) **elide** (`post-text.sh elide <in> <out> <commit URL of the draft's commit>`: each fenced block over 20,000 bytes becomes one line, `[block of <n> lines omitted; see <commit URL>]`) and **split** (`post-text.sh split <in> <dir>`) if the body exceeds 60,000 bytes; (3) **find** existing result comments (*Find result comments*: first line `<!-- factory:result v1 -->`; never by position or time); (4) post it (*Post result*; for a split, part 1 first, read its comment id from the returned URL, replace `FIRST` by it in the later parts, post them); (5) **close** the issue (*Close role task*), never before the comment; (6) set the card by *The board* (`Done`, or `Blocked` for a `blocked` result; a `needs-decision` result is a `Done` task and a `Waiting on you` slice); (7) add the task's row to the ledger's Tasks table. Status, Abnormality and Summary are visible in the comment; every other field is inside one `<details>` element, each field's text the draft's byte for byte.
+**The closing comment.** When you read a finished result (`Status` other than `working`), in this order: (1) **render** it (`post-text.sh render <draft> <out>`, which scans the draft itself: a hit prints the file and line, writes nothing and exits 1; then post nothing, tell the person, keep the task `Running` and the issue open; exit 3 is a draft outside the result template: no Status, a Summary over 10 lines, or an `Artifacts:` line that is not a list of repository paths, each bad entry named on stderr; then post nothing, keep the task `Running` and the issue open, resume the role to fix its draft and render again); (2) **elide** (`post-text.sh elide <in> <out> <commit URL of the draft's commit>`: each fenced block over 20,000 bytes becomes one line, `[block of <n> lines omitted; see <commit URL>]`) and **split** (`post-text.sh split <in> <dir>`) if the body exceeds 60,000 bytes; (3) **find** existing result comments (*Find result comments*: first line `<!-- factory:result v1 -->`; never by position or time); (4) post it (*Post result*; for a split, part 1 first, read its comment id from the returned URL, replace `FIRST` by it in the later parts, post them); (5) **close** the issue (*Close role task*), never before the comment; (6) set the card by *The board* (`Done`, or `Blocked` for a `blocked` result; a `needs-decision` result is a `Done` task and a `Waiting on you` item); (7) add the task's row to the ledger's Tasks table. Status, Abnormality and Summary are visible in the comment; every other field is inside one `<details>` element, each field's text the draft's byte for byte.
 
 ```
 <!-- factory:result v1 -->
@@ -441,7 +441,7 @@ Open questions: none
 
 A resume finds the sub-issue and acts by this table (it never ends with two comments carrying the same marker and part number): issue open with the marker comment present: close it, post nothing; issue closed with the marker comment present: nothing; issue open with no marker comment: post once, then close; a split result with some parts posted: post the missing parts only (count `result-cont` comments with `of=<cid>`), then close. If Status and Summary alone exceed the cap, `split` exits 4: ask the role to shorten its Summary. A task whose result needed `<m>` comments gets `split <m>` in its Tasks row `Notes`.
 
-**Rework.** Findings from QA or security go to the developer (or the role that fixes) as a **new** sub-issue under the same parent: title `rework <k>: <one line>` (`<k>` counting the slice's rework tasks from 1); body: the marker line (the fixing role's own next `<n>`), then the protocol's feedback template (`Source`, `Overturns`, `Findings`, `Re-verify`; `Overturns: none` when the task overturns no decision); the card as for any role task. The earlier task issues stay closed and unedited; a finding is never written into one of them or into a file. A `Source: lead` feedback is a rework task whose body says so. The Tasks table's `Stage` cell reads `Build (round 2)` for the first rework of the build.
+**Rework.** Findings from QA or security go to the developer (or the role that fixes) as a **new** sub-issue under the same parent: title `rework <k>: <one line>` (`<k>` counting the item's rework tasks from 1); body: the marker line (the fixing role's own next `<n>`), then the protocol's feedback template (`Source`, `Overturns`, `Findings`, `Re-verify`; `Overturns: none` when the task overturns no decision); the card as for any role task. The earlier task issues stay closed and unedited; a finding is never written into one of them or into a file. A `Source: lead` feedback is a rework task whose body says so. The Tasks table's `Stage` cell reads `Build (round 2)` for the first rework of the build.
 
 **A cut-off role loses no Progress.** The draft is committed at every checkpoint. Resuming, tell the agent to read its `Progress` from the committed draft in `work/<id>/`, leave the sub-issue open and the card `Running`, and post no result comment for a `working` draft. Where the comment and the draft differ, the draft's commit decides.
 
@@ -457,7 +457,7 @@ Exit 0: post. Exit 1: **post nothing**, name the file and line to the person (ne
 
 ## Parallel slices
 
-After the architect's result is read (the path comparison), when another slice could start (the start gate), when you brief QA or security (the diff against the list) and after each merge (the resurvey pause): read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, the ADR number, the resurvey pause).
+After the architect's result is read (the path comparison), when another item could start (the start gate), when you brief QA or security (the diff against the list) and after each merge (the resurvey pause): read `references/run-parallel.md` (*Parallel slices*: path lists, overlap, the start gate, the ADR number, the resurvey pause).
 
 ## Interruptions
 

@@ -5,7 +5,8 @@
 # --plan pauses; examples M1 to M8; router step 8.1 and run-roles.md *Proof per artefact kind*) and 350-router-items (the router's shared words, the
 # board's `Kind` option `item`, the setup text). Written before the build. Plans, tables, ledgers and verdicts are fixtures (fixtures/items350/).
 # Exact lines are asserted where a script prints them or the contract gives the exact text; item-band.md is checked by its headings and one key
-# phrase per part only (research #343).
+# phrase per part only (research #343). Round 3 (security SEC-1 to SEC-4, code review): plan-check.sh item fails closed, the gate's full plan check
+# (M9 to M14), the plan file of 5.1 run against a fake gh, the exact file-task brief checks, the item's path list (5.2), items.md section 12.
 # shellcheck disable=SC1091
 . "$(dirname "$0")/lib.sh"
 PC="$PLUGIN/scripts/plan-check.sh"

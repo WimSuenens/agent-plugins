@@ -109,6 +109,7 @@ Resolved ids for the GitHub Project:
 |---|---|
 | map | |
 | slice | |
+| item | |
 | role task | |
 | frontier ticket | |
 | idea | |

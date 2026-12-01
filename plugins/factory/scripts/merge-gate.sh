@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# The auto-merge gate: decides whether the factory may merge its own PR without the person.
+# The auto-merge gate: decides whether the factory may merge its own PR without the person, which only a light item may.
+# Item band (#350, ADR 0029): the gate runs `plan-check.sh item` on the plan passed with --plan (the item's plan). The item is light exactly when that
+#   command exits 0 and prints `item: light`; without --plan, with an unreadable plan, or on a non-zero exit it is not light (`no readable plan (--plan)`).
+#   Order: any block reason blocks; any always-human area pauses as before; then an item that is not light pauses (`reason: not a light item (<why>):
+#   the person approves its merge` and a validation script); otherwise auto-merge, with `item read: light (band <band>)` as its last line.
 # Usage: bash merge-gate.sh check <pr> --qa <verdict> --security <verdict> [--skip-reason <text>] [--touches <list>] [--paths "<file> ..."]
 #   <pr>        the PR number or branch; its description and checks are read with `gh pr view <pr> --json body,statusCheckRollup`.
 #   --qa, --security   the verdicts of the QA and security tasks; QA must be `pass`; security is `pass`, or `skipped` with --skip-reason when the lead skipped the role by skip.sh's rule (a written reason, no protected area; a skip on a protected slice blocks). Anything else, or a missing verdict, blocks.
@@ -7,7 +11,7 @@
 #   --paths     the files the slice changed, one per line (a path may hold a space; a one-line list is still split on whitespace); migration, secret and authentication paths count as touches too.
 # Output: `gate <pr>: auto-merge | pause | blocked`, then `reason: ...` lines. A pause is followed by `validation script:`
 # and plain-language steps for the person; the lead posts them and sets the card `Waiting on you` (`Cause: validation`).
-# Exit: 0 auto-merge; 10 pause (a human must decide); 11 blocked (a gate is not met; the reasons say which); 2 usage or no PR.
+# Exit: 0 auto-merge (a light item); 10 pause (a human must decide: an always-human area, or a standard item); 11 blocked (a gate is not met; the reasons say which); 2 usage or no PR.
 # Checks: every outcome prints `checks read: <name>=<state>, ...` (or `none`) after the first line, so the reader sees which checks the gate read.
 # `ci:` line (column 0 of docs/agents/factory.md, read from origin/main so a branch cannot declare it for itself; the working tree's copy only where there is no origin/main): with `ci: none` a PR with no
 #   check at all is accepted on a recorded local run on its head: a `## Local run` section in the description with `sha:`, `command:`,
@@ -204,6 +208,30 @@ if [ -n "$humans" ]; then
   echo "4. Answer yes to merge and clean up, or tell the factory what to change."
   exit 10
 fi
+# the item band: one definition, plan-check.sh item
+itemline=""
+if [ -n "$plan" ] && [ -r "$plan" ]; then
+  itemline="$(bash "$here/plan-check.sh" item "$plan" 2>/dev/null)" || itemline=""
+fi
+case "$itemline" in
+  "item: light ("*")") ;;
+  "item: "*"("*")") why="${itemline#*(}"; why="${why%)}" ;;
+  *) itemline=""; why="no readable plan (--plan)" ;;
+esac
+case "$itemline" in
+  "item: light ("*) ;;
+  *)
+    echo "gate $pr: pause"
+    printf '%s' "$infos"
+    echo "reason: not a light item ($why): the person approves its merge"
+    echo "validation script:"
+    echo "1. Open the PR and read its description and the proof in it."
+    echo "2. Check the change is what you want, and that nothing else changed."
+    echo "3. Try the changed behaviour yourself the way the proof shows it, and compare what you see."
+    echo "4. Answer yes to merge and clean up, or tell the factory what to change."
+    exit 10 ;;
+esac
 echo "gate $pr: auto-merge"
 printf '%s' "$infos"
+echo "item read: ${itemline#item: }"
 exit 0

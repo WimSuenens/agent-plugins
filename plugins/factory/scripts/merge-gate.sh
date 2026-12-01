@@ -4,6 +4,10 @@
 #   command exits 0 and prints `item: light`; without --plan, with an unreadable plan, or on a non-zero exit it is not light (`no readable plan (--plan)`).
 #   Order: any block reason blocks; any always-human area pauses as before; then an item that is not light pauses (`reason: not a light item (<why>):
 #   the person approves its merge` and a validation script); otherwise auto-merge, with `item read: light (band <band>)` as its last line.
+#   For a plan `item` reads light, the gate also runs the full plan check, `plan-check.sh <plan file> --table <table>` without --release, against
+#   docs/agents/factory.md as origin/main holds it (the working tree's copy only where there is no origin/main); a non-zero exit pauses with
+#   `not a light item (the plan check did not pass (exit <rc>))`, and the check's own output is not echoed (it can quote plan text).
+#   The plan file is the Lead's: the newest `## Plan` comment by its own login, saved fresh in the same Bash call (references/item-band.md); an empty file pauses.
 # Usage: bash merge-gate.sh check <pr> --qa <verdict> --security <verdict> [--skip-reason <text>] [--touches <list>] [--paths "<file> ..."]
 #   <pr>        the PR number or branch; its description and checks are read with `gh pr view <pr> --json body,statusCheckRollup`.
 #   --qa, --security   the verdicts of the QA and security tasks; QA must be `pass`; security is `pass`, or `skipped` with --skip-reason when the lead skipped the role by skip.sh's rule (a written reason, no protected area; a skip on a protected slice blocks). Anything else, or a missing verdict, blocks.
@@ -217,6 +221,19 @@ case "$itemline" in
   "item: light ("*")") ;;
   "item: "*"("*")") why="${itemline#*(}"; why="${why%)}" ;;
   *) itemline=""; why="no readable plan (--plan)" ;;
+esac
+# a plan read light must also pass the full plan check against the table on origin/main (not the branch's), without --release; its output is not echoed
+case "$itemline" in
+  "item: light ("*)
+    ftbl="$(mktemp)"; trap 'rm -f "$ftbl"' EXIT
+    top="$(git rev-parse --show-toplevel 2>/dev/null)"
+    if [ -n "$top" ] && git -C "$top" rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+      git -C "$top" show origin/main:docs/agents/factory.md >"$ftbl" 2>/dev/null
+    elif [ -r "${top:-.}/docs/agents/factory.md" ]; then
+      cat "${top:-.}/docs/agents/factory.md" >"$ftbl"
+    fi
+    bash "$here/plan-check.sh" "$plan" --table "$ftbl" >/dev/null 2>&1; frc=$?
+    if [ "$frc" != 0 ]; then itemline=""; why="the plan check did not pass (exit $frc)"; fi ;;
 esac
 case "$itemline" in
   "item: light ("*) ;;

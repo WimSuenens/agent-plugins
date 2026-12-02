@@ -2,6 +2,27 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
 
+## factory 3.18.0 (#342)
+
+Release: `3.18.0`, a **minor** release: standard text changed (`references/protocol.md`, the architect's, product-owner's and QA-engineer's agent files). No tooling changed, so the tooling fingerprint is the same as 3.17.0's. No migration: no record, ledger, marker or file layout changes. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.
+
+The contracts are [342-standard](contracts/342-standard.md) (who measures a figure, the architect's shell, and the brief's read with `--jq`) and [342-release](contracts/342-release.md) (the version, the changelog, the texts that state a changed rule, and the pins).
+
+**What changed for the person who runs the factory:**
+
+- **The architect checks a claim about the test suite by reading.** Its shell starts no process, so a figure only a run gives (a test's result, a byte budget for new text) is named unverified in the contract, and QA measures it before it builds tests on it.
+- **A feedback to the architect asks for no measured figure.** The lead asks QA for it instead. In a light item, which has no architect, QA owns every measurement.
+- **A sentence that quotes a shell command is searched over the tests** by the command and its flags, not only by the sentence.
+- **The architect and the product-owner read their brief with `--jq`.** Their shell starts no interpreter, so the read prints the author's login on line 1 and the body from line 2.
+
+**Tests.** `tests/factory/test_suite_claims_342.sh` (new) checks the new texts and the architect's Done list of 16 items. `tests/factory/test_bundle_326.sh` counts the same 16 items. `bash tests/run.sh` prints `ALL PASSED` for this release.
+
+**Old texts confirmed, not changed.** The protocol's *Shell* section and ADR 0010 state the shell, which is the premise of this release. `docs/agents/issue-tracker.md` names the base brief read, which stays true. The other five agents read their brief without `--jq`, because they have an interpreter. The entries of 1.x to 3.17.0 state history.
+
+**Unverified.** Nothing ran in a live factory session. What only a live run shows: whether the architect and QA follow the new split, whether a light item's QA measures the figures its brief names, and whether the `--jq` read gives the same two lines for a body that starts with a blank line.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-01: standard `461bd8054c4266ef0c5721ae12bf3aa73f67f87ecbcb93fe072fc272d8f2aeb1`, tooling `09b037c78261a9a3c592843a700c56c335a515ac101a0f0dbd0c3dbd7f448547`.
+
 ## factory 3.17.0 (#350)
 
 Release: `3.17.0`, a **minor** release: standard text changed (`skills/run/SKILL.md`, `references/run-roles.md`, `references/protocol.md`, `references/hansei.md`, the new `references/item-band.md` and the four agent files `developer.md`, `qa-engineer.md`, `security-reviewer.md` and `docs-writer.md`) and tooling changed (`scripts/merge-gate.sh`, `scripts/plan-check.sh`, `scripts/ledger.sh`, `scripts/andon-detect.sh` and `scripts/board.sh`, and the setup skill). Both fingerprints change. No migration: no record, ledger, marker or file layout changes (the hansei record stays at v6, the A3 at v4, the baseline marker at v1, the ledger at v1), and `factory-state` stays at 2. The board's `Kind` gains the option `item` for new boards only; an older board keeps working. Restart Claude Code sessions after updating: a session keeps the factory skill text it read when it started.

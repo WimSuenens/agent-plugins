@@ -71,7 +71,7 @@ ck a313-follows-the-network-operations-item "$(E 1)" "$(nextline "$T/ar-done.md"
 ck a314-follows-a313 "$(E 2)" "$(nextline "$T/ar-done.md" "$(E 1)")"
 ck a321-follows-a314 "$(E 3)" "$(nextline "$T/ar-done.md" "$(E 2)")"
 starts a321-then-the-summary-item '- Summary at most 10 lines' "$(nextline "$T/ar-done.md" "$(E 3)")"
-ck a-done-list-has-15-items 15 "$(grep -c '^- ' "$T/ar-done.md")"   # 12 today, plus three
+ck a-done-list-has-16-items 16 "$(grep -c '^- ' "$T/ar-done.md")"   # 12 in 3.13.0, plus three (#326), plus one (#342: the commands-searched item)
 
 # ============================================================ #322, #316, #315: the protocol (section 2)
 sect "$PROTO" "Your place" >"$T/p-place.md"

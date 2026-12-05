@@ -4,7 +4,7 @@ A personal Claude Code marketplace. Its main plugins:
 
 - **`mattpocock-skills`** — upstream, unmodified, fetched straight from `mattpocock/skills`.
 - **`wayfinding`** — the planning overlay: `wayfinder`, `beachhead`, `reversibility`, `setup-wayfinding-skill`, `ask-me`.
-- **`design`** — the design overlay: `ux-psychology`, `ux-review`, `design-system`, `direction`, `setup-design-skill`. See [The design overlay](#the-design-overlay).
+- **`design`** — the design overlay: `ux-psychology`, `ux-review`, `screen`, `design-system`, `direction`, `setup-design-skill`. See [The design overlay](#the-design-overlay).
 - **`factory`** — a lead, seven role agents and the integrator (the dispatch plan) that take an idea to a destination, slice by slice: `run`, `setup-factory-skill`. See [The factory](#the-factory).
 
 It also lists `toolkit` (`source-to-pptx`) and `discover` (`debrief`).
@@ -32,6 +32,7 @@ Upstream has no design vocabulary: `/prototype` can generate UI variations and `
 |---|---|---|
 | `ux-psychology` | model | Glossary by **mechanism** (perception, memory, interaction cost, decisions, motivation, trust, accessibility). Every principle carries an evidence grade — *replicated*, *contested* or *folklore* — never a statistic. Ends with the **three-check test** for dark patterns: truthful framing, symmetric exit, endorsement. |
 | `ux-review` | model | Six-pass review of a screenshot, URL or component code. Findings carry severity, principle, evidence, fix, and a dark-pattern flag. Optional outputs: `design/reviews/` and the issue tracker. |
+| `screen` | model | Takes one real screen from reference examples to a built result: three variants when no direction exists, a screenshot critique, the owner's verdict kept in `design/`, then production code. |
 | `design-system` | user | Builds `design/system.md` plus tokens in the repo's stack (DTCG on request), from scratch or extracted from existing UI. Asks the one-way doors, chooses the two-way doors. Reads a `direction` brief when one exists. |
 | `direction` | user | Interviews a project into one design direction of counted commitments and writes a reusable brief. |
 | `setup-design-skill` | user | Writes `docs/agents/design.md` and its `AGENTS.md` pointer once per repo. |

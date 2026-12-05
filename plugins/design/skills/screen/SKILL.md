@@ -15,26 +15,26 @@ Take one screen from reference examples to a built result the owner approved. De
 - **Direction**: `design/direction.md` if present; it binds every choice.
 - **Baseline**: run the project and capture the screen at 1440 and 390 px.
 
-Done when: all five are written down.
+Done when: all five are written down in `design/` (the baseline as screenshots with a short note).
 
 ## 2. Commit
 
-Turn the references into counted commitments (concept, colour, type, shape, structure, motion): rules someone can build from, not mood words. Take qualities from references, never their logo, text or artwork. Give the project its own character.
+Turn the references into counted commitments (concept, colour, type, shape, structure, motion): rules someone can build from, not mood words. Take qualities from references, never their logo, text or artwork. Give the project its own character. Write the commitments down before building, in `design/direction.md` marked as proposed (per variant when there are several).
 
 ## 3. Build
 
-- **No direction yet**: build 3 variants that differ in structure and character, using `/prototype`'s UI branch for the switching. Each is fully finished, which overrides `/prototype`'s advice to skip the polish.
+- **No direction yet**: build 3 variants that differ in structure and character, using `/prototype`'s UI branch for the switching. Each is fully finished, which overrides `/prototype`'s advice to skip the polish. With one builder per variant (ask before spawning agents), each builds only its own on its own branch; tell them apart in colour as well as structure, since builders working alone drift to the same palette.
 - **Direction exists**: build one.
 
-Build in the project's own stack, on a throwaway branch while variants are open. Add a dependency only with the owner's yes.
+Build in the project's own stack, on a throwaway branch while variants are open. Add a dependency only with the owner's yes. List every text you add beyond the old screen for the owner's approval. Claim a feature, such as a keyboard shortcut, only after you have exercised it.
 
-Every version shows its real states: filled, empty, error or refusal, long values, and many items.
+Every version shows its real states: filled, empty, error or refusal, long values, and many items. When the real backend is costly to run, a throwaway stub that serves each state is enough for design work.
 
-Quality floor: WCAG 2.2 AA contrast, measured; visible keyboard focus; native controls and labels; reduced motion respected; no horizontal page scroll at 390 px.
+Quality floor: WCAG 2.2 AA contrast, measured as computed colours for text, control borders and focus, in each state and each colour scheme the screen offers; visible keyboard focus; native controls and labels; reduced motion respected; no horizontal page scroll at 390 px or any width up to 1440.
 
 ## 4. Critique
 
-Capture every state at 1440 and 390 px and look at each image. Fix what fails the commitments or the floor, then capture again. At most 2 rounds.
+Capture every state at 1440 and 390 px, plus one or two widths between, and look at each image. Fix what fails the commitments or the floor, then capture again. At most 2 rounds; after that, repair only what your own fixes broke, and list the rest.
 
 Done when: no known blocker or major fault remains, and what is still weak or unchecked is listed.
 
@@ -46,4 +46,4 @@ Write every verdict with its reason to `design/references/verdicts.md`. Write th
 
 ## 6. Make it real
 
-Rewrite the pick as production code: the prototype was written without that care. Remove the other variants and the switcher. Run the project's tests, repeat step 4 on the real screen, and compare it with the approved screenshots. Deliver as a pull request the owner decides on.
+Rewrite the pick as production code: the prototype was written without that care. Remove the other variants and the switcher. Shared styles or layout changed: check the other screens that use them, error pages included, and say which you could not render. Keep the exploration screenshots and variants off the branch you merge. Run the project's tests, repeat step 4 on the real screen, and compare it with the approved screenshots. Deliver as a pull request the owner decides on.

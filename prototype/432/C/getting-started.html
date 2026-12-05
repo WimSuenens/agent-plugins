@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Agent plugins</title>
+<meta name="description" content="Four steps take you from nothing to a first command.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="site.js" defer></script>
+</head>
+<body class="p-start">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="home.html">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#0e4f55"/><path d="M8 20V6h10v14" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 6l6 3v14l-6-3z" fill="#f4b942"/></svg>
+    <span>Agent plugins</span>
+  </a>
+  <div class="top-end">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" lang="en" aria-pressed="true"><span class="long">English</span><span class="short">EN</span></button>
+      <button type="button" lang="nl" aria-pressed="false"><span class="long">Nederlands</span><span class="short">NL</span></button>
+    </div>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="sidenav">Menu</button>
+  </div>
+</header>
+<p class="toast" role="status"></p>
+<div class="shell">
+<nav class="side" id="sidenav" aria-label="Documentation">
+  <ul>
+    <li><a href="home.html">Home</a></li>
+    <li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+    <li><a href="/reference/">Reference</a>
+      <ul>
+        <li><a href="/reference/skills/">Skills</a></li>
+        <li><a href="/reference/agents/">Agents</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main id="main" tabindex="-1">
+  <div class="doc">
+    <article>
+      <h1>Getting started</h1>
+      <p class="intro">Four steps take you from nothing to a first command.</p>
+      <div class="need">
+        <h2>Before you start</h2>
+        <ul>
+          <li>You need <strong>Claude Code</strong>.</li>
+          <li>The factory also needs a <strong>GitHub repository</strong> and the <code>gh</code> command-line tool.</li>
+        </ul>
+      </div>
+      <section class="step" id="add" aria-labelledby="add-h">
+  <h2 id="add-h"><span class="num"><span class="sr">Step </span>1<span class="sr">: </span></span>Add the marketplace</h2>
+  <p>Inside a Claude Code session:</p>
+<figure class="code cc">
+  <figcaption><span>Claude Code</span><button type="button" class="copy" aria-label="Copy command: /plugin marketplace add WimSuenens/agent-plugins">Copy</button></figcaption>
+  <pre><code><span class="ln">/plugin marketplace add WimSuenens/agent-plugins</span></code></pre>
+</figure>
+<p>Or from a terminal:</p>
+<figure class="code term">
+  <figcaption><span>Terminal</span><button type="button" class="copy" aria-label="Copy command: claude plugin marketplace add WimSuenens/agent-plugins">Copy</button></figcaption>
+  <pre><code><span class="ln">claude plugin marketplace add WimSuenens/agent-plugins</span></code></pre>
+</figure>
+</section>
+      <section class="step" id="install" aria-labelledby="install-h">
+  <h2 id="install-h"><span class="num"><span class="sr">Step </span>2<span class="sr">: </span></span>Install the plugins you want</h2>
+  <p>The marketplace is named <code>wimsuenens</code>. Each plugin installs on its own.</p>
+<figure class="code term">
+  <figcaption><span>Terminal</span><button type="button" class="copy" aria-label="Copy commands: claude plugin install mattpocock-skills@wimsuenens">Copy</button></figcaption>
+  <pre><code><span class="ln">claude plugin install mattpocock-skills@wimsuenens</span><span class="ln">claude plugin install wayfinding@wimsuenens</span><span class="ln">claude plugin install factory@wimsuenens</span></code></pre>
+</figure>
+<p>The factory builds on wayfinding and on <code>mattpocock-skills</code>, so install those two with it. The other plugins are optional; the <a href="/reference/">Reference</a> lists every skill of every plugin.</p>
+<div class="note">
+  <p>If the install says <code>Run /reload-plugins to activate.</code>, run it, then start a new session. A session keeps the skill text it read when it started, so an old session runs the old text.</p>
+</div>
+<details>
+  <summary>Install fails with an SSH error?</summary>
+  <p>If the upstream install fails with an SSH error, GitHub shorthand sources clone over SSH by default. Set <code>CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1</code> before the install command to use HTTPS.</p>
+</details>
+</section>
+      <section class="step" id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h"><span class="num"><span class="sr">Step </span>3<span class="sr">: </span></span>Set up your repository, once</h2>
+  <figure class="code cc">
+  <figcaption><span>Claude Code</span><button type="button" class="copy" aria-label="Copy commands: /wayfinding:setup-wayfinding-skill">Copy</button></figcaption>
+  <pre><code><span class="ln">/wayfinding:setup-wayfinding-skill</span><span class="ln">/factory:setup-factory-skill</span></code></pre>
+</figure>
+<p>The first wires the planning conventions into your issue tracker doc. The second writes <code>docs/agents/factory.md</code> and prepares the GitHub Project board. Only GitHub trackers are supported for the factory for now.</p>
+</section>
+      <section class="step" id="first" aria-labelledby="first-h">
+  <h2 id="first-h"><span class="num"><span class="sr">Step </span>4<span class="sr">: </span></span>Run your first command</h2>
+  <h3>To plan something large, start with the map:</h3>
+<figure class="code cc">
+  <figcaption><span>Claude Code</span><button type="button" class="copy" aria-label="Copy command: /wayfinding:wayfinder">Copy</button></figcaption>
+  <pre><code><span class="ln">/wayfinding:wayfinder</span></code></pre>
+</figure>
+<h3>To have the factory take an idea all the way to merged pull requests:</h3>
+<figure class="code cc">
+  <figcaption><span>Claude Code</span><button type="button" class="copy" aria-label="Copy command: /factory:run &quot;your idea in a sentence&quot;">Copy</button></figcaption>
+  <pre><code><span class="ln">/factory:run "your idea in a sentence"</span></code></pre>
+</figure>
+<div class="turn">
+  <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M3 38V3h28v35" fill="none" stroke="#0e4f55" stroke-width="2.5"/><path d="M3 3l17 7v29L3 38z" fill="#f4b942"/><circle cx="16" cy="24" r="2" fill="#16272b"/></svg>
+  <p>The factory asks a few questions about the destination, then works. It comes back to you only for the one-way doors.</p>
+</div>
+</section>
+    </article>
+    <nav class="toc" aria-labelledby="toc-h">
+      <p id="toc-h">On this page</p>
+      <ol><li><a href="#add"><span aria-hidden="true">1</span>Add the marketplace</a></li><li><a href="#install"><span aria-hidden="true">2</span>Install the plugins you want</a></li><li><a href="#setup"><span aria-hidden="true">3</span>Set up your repository, once</a></li><li><a href="#first"><span aria-hidden="true">4</span>Run your first command</a></li></ol>
+    </nav>
+  </div>
+  <footer class="foot">Generated from the plugin files in the repository.</footer>
+</main>
+</div>
+</body>
+</html>

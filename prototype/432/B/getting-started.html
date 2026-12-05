@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Agent plugins</title>
+<meta name="description" content="Four steps from nothing to a first command.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="home.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 9l3 3-3 3M13 15h3"/></svg><span>Agent plugins</span></a>
+    <nav class="lang" aria-label="Language">
+      <a href="getting-started.html" hreflang="en" lang="en" aria-current="true" aria-label="English"><span class="long">English</span><span class="short">EN</span></a>
+      <a href="nl/getting-started.html" hreflang="nl" lang="nl" aria-label="Nederlands"><span class="long">Nederlands</span><span class="short">NL</span></a>
+    </nav>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="tree"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  </div>
+</header>
+<div class="shell">
+<nav class="tree" id="tree" aria-label="Site">
+  <ul>
+    <li><a href="home.html">Home</a></li>
+    <li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+    <li><a href="reference/">Reference</a>
+      <ul>
+        <li><a href="reference/skills/">Skills</a></li>
+        <li><a href="reference/agents/">Agents</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main id="content" class="docs">
+<article>
+  <header class="page-title">
+    <h1>Getting started</h1>
+    <p>Four steps take you from nothing to a first command.</p>
+    <div class="card needs">
+      <h2 class="label">Before you start</h2>
+      <ul>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>You need Claude Code.</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>The factory also needs a GitHub repository and the <code>gh</code> command-line tool.</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <ol class="steps">
+    <li class="step" id="marketplace">
+      <h2>Add the marketplace</h2>
+      <p>Inside a Claude Code session:</p>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>In Claude Code</div>
+<div class="command__row"><code>/plugin marketplace add WimSuenens/agent-plugins</code><button class="copy" type="button" aria-label="Copy command: /plugin marketplace add WimSuenens/agent-plugins"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+      <p>Or from a terminal:</p>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>In a terminal</div>
+<div class="command__row"><code>claude plugin marketplace add WimSuenens/agent-plugins</code><button class="copy" type="button" aria-label="Copy command: claude plugin marketplace add WimSuenens/agent-plugins"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+    </li>
+
+    <li class="step" id="install">
+      <h2>Install the plugins you want</h2>
+      <p>The marketplace is named <code>wimsuenens</code>. Each plugin installs on its own.</p>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>In a terminal</div>
+<div class="command__row"><code>claude plugin install mattpocock-skills@wimsuenens</code><button class="copy" type="button" aria-label="Copy command: claude plugin install mattpocock-skills@wimsuenens"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+<div class="command__row"><code>claude plugin install wayfinding@wimsuenens</code><button class="copy" type="button" aria-label="Copy command: claude plugin install wayfinding@wimsuenens"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+<div class="command__row"><code>claude plugin install factory@wimsuenens</code><button class="copy" type="button" aria-label="Copy command: claude plugin install factory@wimsuenens"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+      <p>The factory builds on wayfinding and on <code>mattpocock-skills</code>, so install those two with it. The other plugins are optional; the <a href="reference/">Reference</a> lists every skill of every plugin.</p>
+      <div class="notes">
+        <div class="note">
+          <h3>Asked to reload plugins?</h3>
+          <p>If the install says <code>Run /reload-plugins to activate.</code>, run it, then start a new session. A session keeps the skill text it read when it started, so an old session runs the old text.</p>
+        </div>
+        <div class="note">
+          <h3>SSH error?</h3>
+          <p>If the upstream install fails with an SSH error, GitHub shorthand sources clone over SSH by default. Set <code>CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1</code> before the install command to use HTTPS.</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="step" id="setup">
+      <h2>Set up your repository, once</h2>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>In Claude Code</div>
+<div class="command__row"><code>/wayfinding:setup-wayfinding-skill</code><button class="copy" type="button" aria-label="Copy command: /wayfinding:setup-wayfinding-skill"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+<div class="command__row"><code>/factory:setup-factory-skill</code><button class="copy" type="button" aria-label="Copy command: /factory:setup-factory-skill"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+      <p>The first wires the planning conventions into your issue tracker doc. The second writes <code>docs/agents/factory.md</code> and prepares the GitHub Project board. Only GitHub trackers are supported for the factory for now.</p>
+    </li>
+
+    <li class="step" id="first-command">
+      <h2>Run your first command</h2>
+      <p>To plan something large, start with the map:</p>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>In Claude Code</div>
+<div class="command__row"><code>/wayfinding:wayfinder</code><button class="copy" type="button" aria-label="Copy command: /wayfinding:wayfinder"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+      <p>To have the factory take an idea all the way to merged pull requests:</p>
+      <div class="command">
+<div class="command__where"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>In Claude Code</div>
+<div class="command__row"><code>/factory:run <span class="placeholder">"your idea in a sentence"</span></code><button class="copy" type="button" aria-label="Copy command: /factory:run &quot;your idea in a sentence&quot;"><svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="i-done" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="copy__label">Copy</span></button></div>
+</div>
+      <p class="hint">Replace the quoted text with your own idea.</p>
+      <div class="decision">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01"/></svg>
+        <p>The factory asks a few questions about the destination, then works. It comes back to you only for the one-way doors.</p>
+      </div>
+    </li>
+  </ol>
+</article>
+<nav class="toc" aria-labelledby="toc-title">
+  <h2 class="label" id="toc-title">On this page</h2>
+  <ol>
+      <li><a href="#marketplace">Add the marketplace</a></li>
+      <li><a href="#install">Install the plugins you want</a></li>
+      <li><a href="#setup">Set up your repository, once</a></li>
+      <li><a href="#first-command">Run your first command</a></li>
+  </ol>
+</nav>
+</main>
+<footer class="footer"><p>Generated from the plugin files in the repository.</p></footer>
+</div>
+<p class="sr-only" id="status" role="status"></p>
+<script src="site.js"></script>
+</body>
+</html>

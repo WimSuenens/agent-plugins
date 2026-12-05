@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light dark;
+
+  --stone-0: #ffffff;
+  --stone-50: #fbf9f6;
+  --stone-100: #f3efe8;
+  --stone-200: #e5dfd5;
+  --stone-500: #847a6e;
+  --stone-700: #5f574d;
+  --stone-900: #221e19;
+  --teal-50: #e3f0ed;
+  --teal-700: #0b625c;
+  --teal-800: #084c47;
+  --amber-50: #fdf1d8;
+  --amber-600: #9a6200;
+
+  --color-bg: var(--stone-50);
+  --color-surface: var(--stone-0);
+  --color-surface-sunken: var(--stone-100);
+  --color-text: var(--stone-900);
+  --color-text-muted: var(--stone-700);
+  --color-border-subtle: var(--stone-200);
+  --color-border-control: var(--stone-500);
+  --color-accent: var(--teal-700);
+  --color-accent-hover: var(--teal-800);
+  --color-accent-soft: var(--teal-50);
+  --color-on-accent: var(--stone-0);
+  --color-focus: var(--teal-700);
+  --color-decision: var(--amber-600);
+  --color-decision-soft: var(--amber-50);
+
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-caption: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-title-sm: 1.25rem;
+  --text-title: 1.5625rem;
+  --text-heading: 2.4375rem;
+  --text-display: 3.8125rem;
+
+  --leading-body: 1.6;
+  --leading-heading: 1.2;
+  --leading-display: 1.05;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --shadow-overlay: 0 16px 32px -12px rgb(34 30 25 / 0.22);
+
+  --duration-feedback: 100ms;
+  --duration-small: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --target-min: 44px;
+  --measure: 68ch;
+  --header-height: 64px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #171512;
+    --color-surface: #201d19;
+    --color-surface-sunken: #292520;
+    --color-text: #f1ede6;
+    --color-text-muted: #b8afa3;
+    --color-border-subtle: #38332c;
+    --color-border-control: #847b6f;
+    --color-accent: #6fd0c4;
+    --color-accent-hover: #93ded4;
+    --color-accent-soft: #17322f;
+    --color-on-accent: #08211e;
+    --color-focus: #6fd0c4;
+    --color-decision: #f2c566;
+    --color-decision-soft: #33280f;
+    --shadow-overlay: 0 16px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}

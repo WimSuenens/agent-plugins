@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started, Agent plugins</title>
+<meta name="description" content="Four steps from nothing to a first command.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="home.html"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="frame" d="M4 22V2h16v20"/><path class="leaf" d="M6 4l10 3v12L6 22z"/></svg><span>Agent plugins</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" lang="en" aria-pressed="true">English</button>
+    <button type="button" lang="nl" aria-pressed="false">Nederlands</button>
+    <p class="lang-note" role="status" lang="nl"></p>
+  </div>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<div class="shell has-aside">
+<nav id="nav" class="side" aria-label="Documentation">
+  <ul>
+    <li><a href="home.html">Home</a></li>
+    <li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+    <li><a href="reference/">Reference</a>
+      <ul>
+        <li><a href="reference/skills/">Skills</a></li>
+        <li><a href="reference/agents/">Agents</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main id="main" tabindex="-1">
+<div class="intro">
+  <h1>Getting started</h1>
+  <p class="lede">Four steps take you from nothing to a first command.</p>
+  <div class="need">
+    <h2>Before you begin</h2>
+    <p>You need Claude Code. The factory also needs a GitHub repository and the <code>gh</code> command-line tool.</p>
+  </div>
+</div>
+<ol class="steps">
+<li>
+<section aria-labelledby="add">
+<h2 id="add">Add the marketplace</h2>
+<p>Inside a Claude Code session:</p>
+<div class="code session">
+  <div class="bar"><span>Claude Code session</span><button type="button" class="copy" aria-label="Copy: Claude Code session command">Copy</button></div>
+  <pre><code><span>/plugin marketplace add WimSuenens/agent-plugins</span></code></pre>
+</div>
+<p>Or from a terminal: <code>claude plugin marketplace add WimSuenens/agent-plugins</code>.</p>
+</section>
+</li>
+<li>
+<section aria-labelledby="install">
+<h2 id="install">Install the plugins you want</h2>
+<p>The marketplace is named <code>wimsuenens</code>. Each plugin installs on its own.</p>
+<div class="code term">
+  <div class="bar"><span>Terminal</span><button type="button" class="copy" aria-label="Copy: terminal commands">Copy</button></div>
+  <pre><code><span>claude plugin install mattpocock-skills@wimsuenens</span>
+<span>claude plugin install wayfinding@wimsuenens</span>
+<span>claude plugin install factory@wimsuenens</span></code></pre>
+</div>
+<p>The factory builds on wayfinding and on <code>mattpocock-skills</code>, so install those two with it. The other plugins are optional; the <a href="reference/">Reference</a> lists every skill of every plugin.</p>
+<div class="trouble">
+<h3>If something goes wrong</h3>
+<p>If the install says <code>Run /reload-plugins to activate.</code>, run it, then start a new session. A session keeps the skill text it read when it started, so an old session runs the old text.</p>
+<p>If the upstream install fails with an SSH error, GitHub shorthand sources clone over SSH by default. Set <code>CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1</code> before the install command to use HTTPS.</p>
+</div>
+</section>
+</li>
+<li>
+<section aria-labelledby="setup">
+<h2 id="setup">Set up your repository, once</h2>
+<div class="code session">
+  <div class="bar"><span>Claude Code session</span><button type="button" class="copy" aria-label="Copy: Claude Code session commands">Copy</button></div>
+  <pre><code><span>/wayfinding:setup-wayfinding-skill</span>
+<span>/factory:setup-factory-skill</span></code></pre>
+</div>
+<p>The first wires the planning conventions into your issue tracker doc. The second writes <code>docs/agents/factory.md</code> and prepares the GitHub Project board. Only GitHub trackers are supported for the factory for now.</p>
+</section>
+</li>
+<li>
+<section aria-labelledby="first">
+<h2 id="first">Run your first command</h2>
+<p>To plan something large, start with the map:</p>
+<div class="code session">
+  <div class="bar"><span>Claude Code session</span><button type="button" class="copy" aria-label="Copy: Claude Code session command">Copy</button></div>
+  <pre><code><span>/wayfinding:wayfinder</span></code></pre>
+</div>
+<p>To have the factory take an idea all the way to merged pull requests:</p>
+<div class="code session">
+  <div class="bar"><span>Claude Code session</span><button type="button" class="copy" aria-label="Copy: Claude Code session command">Copy</button></div>
+  <pre><code><span>/factory:run "your idea in a sentence"</span></code></pre>
+</div>
+<p class="yours"><svg class="door" viewBox="0 0 72 96" aria-hidden="true">
+<path class="frame" d="M6 94V4h60v90"/>
+<path class="leaf" d="M10 8l40 11v66L10 94z"/>
+<circle cx="42" cy="53" r="3.5"/>
+</svg><span>The factory asks a few questions about the destination, then works. It comes back to you only for the one-way doors.</span></p>
+</section>
+</li>
+</ol>
+<footer><p>Generated from the plugin files in the repository.</p></footer>
+</main>
+<aside class="toc"><nav aria-labelledby="toc-title"><p id="toc-title">On this page</p><ol><li><a href="#add">Add the marketplace</a></li><li><a href="#install">Install the plugins you want</a></li><li><a href="#setup">Set up your repository, once</a></li><li><a href="#first">Run your first command</a></li></ol></nav></aside>
+</div>
+</body>
+</html>

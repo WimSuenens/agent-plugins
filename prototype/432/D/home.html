@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent plugins</title>
+<meta name="description" content="Agents do the work; you decide only what can't be undone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="home.html"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path class="frame" d="M4 22V2h16v20"/><path class="leaf" d="M6 4l10 3v12L6 22z"/></svg><span>Agent plugins</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" lang="en" aria-pressed="true">English</button>
+    <button type="button" lang="nl" aria-pressed="false">Nederlands</button>
+    <p class="lang-note" role="status" lang="nl"></p>
+  </div>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<div class="shell">
+<nav id="nav" class="side" aria-label="Documentation">
+  <ul>
+    <li><a href="home.html" aria-current="page">Home</a></li>
+    <li><a href="getting-started.html">Getting started</a></li>
+    <li><a href="reference/">Reference</a>
+      <ul>
+        <li><a href="reference/skills/">Skills</a></li>
+        <li><a href="reference/agents/">Agents</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+<main id="main" tabindex="-1">
+<div class="hero">
+  <h1>Agent plugins</h1>
+  <p class="lede">Agents do the work; you decide only what can’t be undone.</p>
+  <p class="actions"><a class="button" href="getting-started.html">Get started</a>
+  <span>A marketplace of plugins for Claude Code</span></p>
+</div>
+
+<figure class="run">
+  <figcaption>
+    <span>How a factory run goes</span>
+    <code>/factory:run "your idea in a sentence"</code>
+  </figcaption>
+  <ol>
+    <li class="you">
+      <div class="art"><span class="node"></span></div>
+      <p class="who">You</p>
+      <p>Answer a few questions about the destination.</p>
+    </li>
+    <li class="agents">
+      <div class="art"><span class="ticks"><i></i><i></i><i></i><i></i></span></div>
+      <p class="who">Agents</p>
+      <p>The factory works.</p>
+    </li>
+    <li class="you gate">
+      <div class="art"><svg class="door" viewBox="0 0 72 96" aria-hidden="true">
+<path class="frame" d="M6 94V4h60v90"/>
+<path class="leaf" d="M10 8l40 11v66L10 94z"/>
+<circle cx="42" cy="53" r="3.5"/>
+</svg></div>
+      <p class="who">You</p>
+      <p>It comes back to you only for the one-way doors: the decisions that can’t be undone.</p>
+    </li>
+    <li class="agents done">
+      <div class="art"><span class="node"></span></div>
+      <p class="who">Agents</p>
+      <p>Your idea is taken all the way to merged pull requests.</p>
+    </li>
+  </ol>
+</figure>
+
+<section aria-labelledby="what">
+  <h2 id="what">What this site is</h2>
+  <p>A home for the plugins in this marketplace: the software factory, wayfinding, design and toolkit plugins, each a set of skills you run as commands.</p>
+</section>
+
+<section aria-labelledby="ref">
+  <h2 id="ref">Reference</h2>
+  <p>The skills and the agents of every plugin, with what each does, generated from the plugins themselves.</p>
+  <p><a class="more" href="reference/">Open the reference</a></p>
+</section>
+<footer><p>Generated from the plugin files in the repository.</p></footer>
+</main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const isHome = Boolean(Astro.locals.starlightRoute.entry.data.hero);
+---
+
+<Default><slot /></Default>
+{isHome && <p class="provenance" lang="en">Generated from the plugin files in the repository.</p>}
+
+<style>
+	.provenance {
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>

@@ -1,0 +1,93 @@
+---
+// Replaces Starlight's <select> with two real links and remembers the choice.
+import config from 'virtual:starlight/user-config';
+
+const { locale: current } = Astro.locals.starlightRoute;
+const currentPrefix = current ? `/${current}` : '';
+// The 404 page has no per-locale counterpart, so its links go to each home page.
+const is404 = Astro.locals.starlightRoute.entry.id.endsWith('404');
+const page = (!is404 && Astro.url.pathname.slice(currentPrefix.length)) || '/';
+
+const options = Object.entries(config.locales ?? {}).map(([code, locale]) => {
+	const key = code === 'root' ? undefined : code;
+	return {
+		code: key ?? 'en',
+		label: locale!.label,
+		lang: locale!.lang ?? code,
+		href: (key ? `/${key}` : '') + page,
+		selected: key === current,
+	};
+});
+---
+
+<docs-lang-switch>
+	<ul aria-label={Astro.locals.t('languageSelect.accessibleLabel')}>
+		{options.map((o) => (
+			<li>
+				<a href={o.href} hreflang={o.lang} lang={o.lang} data-locale={o.code} aria-current={o.selected ? 'true' : undefined}>
+					<span class="short" aria-hidden="true">{o.code.toUpperCase()}</span>
+					<span class="long">{o.label}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</docs-lang-switch>
+
+<script>
+	class DocsLangSwitch extends HTMLElement {
+		connectedCallback() {
+			this.addEventListener('click', (event) => {
+				const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-locale]');
+				if (!link) return;
+				try {
+					localStorage.setItem('docs-locale', link.dataset.locale!);
+				} catch {}
+			});
+		}
+	}
+	customElements.define('docs-lang-switch', DocsLangSwitch);
+</script>
+
+<style>
+	ul {
+		display: flex;
+		margin: 0;
+		padding: 2px;
+		list-style: none;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 99rem;
+	}
+	a {
+		display: block;
+		padding: 0.25rem 0.625rem;
+		border-radius: 99rem;
+		font-size: var(--sl-text-xs);
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	a[aria-current] {
+		background: var(--sl-color-white);
+		color: var(--sl-color-black);
+		font-weight: 600;
+	}
+	.long {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	@media (min-width: 50rem) {
+		.short {
+			display: none;
+		}
+		.long {
+			position: static;
+			width: auto;
+			height: auto;
+			clip-path: none;
+		}
+	}
+</style>

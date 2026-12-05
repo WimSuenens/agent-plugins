@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc72e">
+<title>Agent plugins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="home">
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="side" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+  <a class="brand" href="home.html"><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><path d="M5 10h24" stroke="#1d1b38" stroke-width="5"/><circle cx="6" cy="10" r="4.5" fill="#fff" stroke="#1d1b38" stroke-width="3"/><circle cx="28" cy="10" r="4.5" fill="#1d1b38" stroke="#1d1b38" stroke-width="3"/></svg>Agent plugins</a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" lang="en" aria-pressed="true">English</button>
+    <button type="button" lang="nl" aria-pressed="false">Nederlands</button>
+    <p class="lang-note" role="status"></p>
+  </div>
+</header>
+<div class="shell">
+  <div class="side" id="side">
+    <nav aria-label="Documentation">
+      <ul>
+        <li><a href="home.html" aria-current="page">Home</a></li>
+        <li><a href="getting-started.html">Getting started</a></li>
+        <li class="group"><a href="reference/">Reference</a>
+          <ul class="sub"><li><a href="reference/skills/">Skills</a></li><li><a href="reference/agents/">Agents</a></li></ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div>
+<main id="content" tabindex="-1">
+<div class="field">
+  <h1>Agent plugins</h1>
+  <p class="lede">Agents do the work; you decide only what can&rsquo;t be undone.</p>
+  <div class="start">
+    <a class="button" href="getting-started.html">Get started <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+    <p>Four steps take you from nothing to a first command.</p>
+  </div>
+</div>
+<section class="run" aria-labelledby="run-title">
+  <h2 id="run-title">How a <code>/factory:run</code> goes</h2>
+  <p>The factory takes an idea all the way to merged pull requests. The yellow stops are yours.</p>
+  <ol class="line">
+    <li class="yours"><span class="mark"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2"/><path d="M4 17c.6-3.600 3-5 6-5s5.400 1.400 6 5"/></svg></span><strong>Your idea</strong><span class="who">You say it in a sentence.</span></li>
+    <li class="yours"><span class="mark"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2"/><path d="M4 17c.6-3.600 3-5 6-5s5.400 1.400 6 5"/></svg></span><strong>A few questions</strong><span class="who">You answer them, about the destination.</span></li>
+    <li class=""><span class="mark"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4-4 4M11 6l4 4-4 4"/></svg></span><strong>The work</strong><span class="who">The factory gets on with it.</span></li>
+    <li class="yours door"><span class="mark"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17V3h10v14M3 17h14M12 10v.1"/></svg></span><strong>One-way doors</strong><span class="who">What can&rsquo;t be undone. It comes back to you only for these.</span></li>
+    <li class=""><span class="mark"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></span><strong>Merged pull requests</strong><span class="who">Where the run ends.</span></li>
+  </ol>
+</section>
+<div class="about">
+  <section aria-labelledby="what">
+    <h2 id="what">What this site is</h2>
+    <p>A home for the plugins in this marketplace: the software factory, wayfinding, design and toolkit plugins, each a set of skills you run as commands.</p>
+  </section>
+  <section aria-labelledby="ref">
+    <h2 id="ref">Reference</h2>
+    <p>The skills and the agents of every plugin, with what each does, generated from the plugins themselves.</p>
+    <a class="more" href="reference/">Open the reference <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></a>
+  </section>
+</div>
+</main>
+<footer><p>Generated from the plugin files in the repository.</p></footer>
+  </div>
+</div>
+<p id="copy-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
+<script src="app.js"></script>
+</body>
+</html>

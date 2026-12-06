@@ -100,7 +100,7 @@ Document order in `body`: skip link, `header`, the tree, `main`, "On this page".
 | `nav[data-nav="pages"]` | `aria-label` "Pages" / "Pagina's"; section 5 |
 | `main` | exactly one; one `h1` with `id="_top"` |
 | inside `main`, in order | `nav[data-nav="breadcrumb"]` (188 section 3, unchanged); `p[data-draft-notice]` on a draft Dutch page; the `h1`; `[data-page-body]`; `nav[data-nav="see-also"]` when it has entries; the previous and next links `a[rel="prev"]`, `a[rel="next"]`; a `footer` with the footer line |
-| `[data-page-body]` | holds the page's own content and nothing of the shell; no `section` element of the shell lies inside `main` |
+| `[data-page-body]` | holds the page's own content and no other part of the shell (`details[data-toc]` may sit inside it or between the `h1` and it); no `section` element of the shell lies inside `main` |
 | `nav[data-nav="contents"]` | outside `main`, after it; accessible name "On this page" / "Op deze pagina"; one link per `h2` and `h3` of `main`, `h3` nested; no entry for `#_top`; absent when the page has no `h2`. Its visible label may be a heading element. |
 | `details[data-toc]` | the narrow-screen form of the same list: present exactly when the nav is, closed by default, `summary` "On this page" / "Op deze pagina", same links in the same order, not a `nav`, placed after the `h1` and before the page's first `h2` |
 

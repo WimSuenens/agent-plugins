@@ -42,6 +42,10 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - **Suite claims and brief reads without a process (#342)**: check a claim by reading (`git grep`, `git show`, `git cat-file -s`); a figure only a run gives (byte budget, computed cap, test result) is named unverified, QA measures it before building tests on it. Read the brief with `gh issue view <n> --json author,body --jq '.author.login, .body'` (login line 1, marker line 2). Protocol text that is not a fence goes at the end of `## Tests` (the fence fixture excludes that section); a Done-list bullet is extended in place (substring pins hold), a new bullet moves `a-done-list-has-N-items`. Agent text must avoid `--name-only`, `git commit` and the release-split words.
 - **Version bumps of a marker**: grep the tests for the old "unknown version" case too (`v4` was the skipped example in `test_a3_check.sh`), and keep the sentences other tests pin while adding the new version beside them.
 
+- **Write early (#436)**: put the draft result on disk before reading widely, then commit one contract at a time; 20 minutes without a file reads as stalled. A listing of the role-file folder is refused: name only my own file and skills folder.
+- **No documentation tool (#436)**: my tools cannot check a library's docs. Do not go looking: state each library fact as an assumption marked "unverified, developer checks against the installed package", with a stop rule; ask the lead for registry versions and licences.
+- **Moving the documentation site's shell (#436)**: `tests/site/section.test.mjs` "AC-9" is a #225 slice guard (diff of `apps/site/` against 225's Paths) that fails on any later site branch; list it.
+
 ## Skills used
 
 ## Migrated memory

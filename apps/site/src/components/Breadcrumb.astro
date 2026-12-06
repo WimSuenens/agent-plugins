@@ -5,6 +5,7 @@ const { slug, lang } = Astro.props;
 const trail = getModel().breadcrumb(slug, lang);
 ---
 <nav data-nav="breadcrumb" aria-label={ui[lang].breadcrumbNav}>
+  <span data-dots aria-hidden="true"><i></i><i></i><i></i></span>
   <ol>
     {trail.map((c, i) => i < trail.length - 1 ? <li><a href={c.href}>{c.label}</a></li> : <li aria-current="page">{c.label}</li>)}
   </ol>

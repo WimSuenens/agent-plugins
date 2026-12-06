@@ -1,0 +1,13 @@
+---
+// The page body. A hand-written page gets its lede and steps marked in the rendered HTML; component pages mark their own.
+import { ui } from "../../i18n/ui.mjs";
+import { markContent } from "../../lib/contentHtml.mjs";
+import { getModel } from "../../lib/pages.mjs";
+import { pageOf } from "../../lib/route.mjs";
+const { slug, lang } = pageOf(Astro.locals.starlightRoute);
+const written = getModel().entry(slug).source === "markdown";
+const html = written
+  ? markContent(await Astro.slots.render("default"), { steps: Astro.locals.starlightRoute.entry.data.steps, word: ui[lang].stepWord })
+  : null;
+---
+<div data-page-body data-page={slug || "home"}>{written ? <Fragment set:html={html} /> : <slot />}</div>

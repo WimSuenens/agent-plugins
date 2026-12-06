@@ -1,0 +1,14 @@
+---
+// The end of main: see-also, previous and next (Starlight's, from the sidebar order) and the footer line.
+import SeeAlso from "../SeeAlso.astro";
+import { ui } from "../../i18n/ui.mjs";
+import { pageOf } from "../../lib/route.mjs";
+const { slug, lang } = pageOf(Astro.locals.starlightRoute);
+const { prev, next } = Astro.locals.starlightRoute.pagination;
+---
+<SeeAlso slug={slug} lang={lang} />
+<div class="pagination">
+  {prev && <a href={prev.href} rel="prev"><small>{Astro.locals.t("page.previousLink")}</small> <span>{prev.label}</span></a>}
+  {next && <a href={next.href} rel="next"><small>{Astro.locals.t("page.nextLink")}</small> <span>{next.label}</span></a>}
+</div>
+<footer>{ui[lang].footer}</footer>

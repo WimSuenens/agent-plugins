@@ -1,4 +1,11 @@
-Four steps take you from nothing to a first command. You need Claude Code. The factory also needs a GitHub repository and the `gh` command-line tool.
+---
+title: Getting started
+steps: true
+---
+
+Four steps take you from nothing to a first command.
+
+You need Claude Code. The factory also needs a GitHub repository and the `gh` command-line tool.
 
 ## Add the marketplace
 
@@ -22,9 +29,13 @@ claude plugin install factory@wimsuenens
 
 The factory builds on wayfinding and on `mattpocock-skills`, so install those two with it. The other plugins are optional; the [Reference](/reference/) lists every skill of every plugin.
 
+:::note[After the install]
 If the install says `Run /reload-plugins to activate.`, run it, then start a new session. A session keeps the skill text it read when it started, so an old session runs the old text.
+:::
 
+:::note[SSH error]
 If the upstream install fails with an SSH error, GitHub shorthand sources clone over SSH by default. Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` before the install command to use HTTPS.
+:::
 
 ## Set up your repository, once
 

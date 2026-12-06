@@ -1,0 +1,12 @@
+---
+// The "On this page" list: Starlight's table of contents without its entry for the page title, h3 nested under the h2.
+const { items } = Astro.props;
+---
+<ul>
+  {items.map((h) => (
+    <li>
+      <a href={`#${h.slug}`}>{h.text}</a>
+      {h.children.length > 0 && <Astro.self items={h.children} />}
+    </li>
+  ))}
+</ul>

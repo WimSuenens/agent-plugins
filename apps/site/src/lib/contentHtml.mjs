@@ -1,0 +1,15 @@
+// Marks the rendered HTML of a hand-written page: the lede, and on a page with `steps: true` the ordered list of its h2
+// sections and the "your turn" paragraph. Contract: contracts/436-look-g.md sections 3 and 5.
+const P = /<p(?=[\s>])/;
+
+export function markContent(html, { steps = false, word = "step" } = {}) {
+  const marked = html.replace(P, "<p data-lede");
+  if (!steps) return marked;
+  const [intro, ...sections] = marked.split(/(?=<h2[\s>])/);
+  if (sections.length === 0) return marked;
+  const last = sections.length - 1;
+  const at = sections[last].lastIndexOf("<p");
+  if (at >= 0) sections[last] = `${sections[last].slice(0, at)}<p data-your-turn${sections[last].slice(at + 2)}`;
+  const items = sections.map((s, i) => `<li><p data-step>${word} ${i + 1}/${sections.length}</p>${s}</li>`);
+  return `${intro}<ol data-steps>${items.join("")}</ol>`;
+}

@@ -57,6 +57,8 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - Widening an allow-list guard over text (`grep -v '<allowed form>'`, #350 pin row 27): cut the allowed occurrence out with `sed 's/<form>//g'` and grep again, rather than dropping the whole line, so a second, unallowed form on the same line still counts; kill-check with that mixed line.
 - Regression test for a security finding: kill-check with `FACTORY_ROOT=<git archive of the pre-fix commit>/plugins/factory` (lib.sh honours it), once per rework commit; controls (in-grammar input, the contract's worked example) must stay green on the old build too. A no-echo check greps stderr for the bad text and for other fields of the line.
 
+- Site on Starlight (#436): content is `src/content/docs/` (English at the top, `nl/`), the shell hooks are read in `lib.readPage` and judged in `oracle.checkPage`; the shell is `shell.test.mjs`, look G `look.test.mjs`. A missing selector costs a 30 s Playwright timeout, so a pre-build run of both files takes several minutes. At targeted depth the lead stopped a throwaway Starlight or HTML reference site as too costly (#436): ask before building one for a large UI change.
+
 ## Skills used
 
 ## Migrated memory

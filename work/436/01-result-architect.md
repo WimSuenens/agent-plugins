@@ -13,7 +13,7 @@ Summary:
 - QA: many tests/site checks become untrue; the #225 guard in section.test.mjs must go.
 Artifacts: contracts/436-starlight-shell.md, contracts/436-look-g.md, contracts/436-changed-expectations.md, docs/adr/0031-the-documentation-site-is-a-starlight-site-with-its-own-theme-and-switchable-looks.md, docs/adr/0022-the-documentation-site-has-an-editorial-wiki-look.md, CONTEXT.md, contracts/156-site-skeleton.md, contracts/188-page-tree.md, contracts/188-wiki-components.md, contracts/244-inline-names-check.md
 Decisions:
-- Hand-written pages go through Starlight's docs route, generated ones are custom pages / own route files rendering the shell (rejected: would contradict "routing used, not replaced") / days.
+- Starlight's docs route serves hand-written pages and custom pages serve generated ones / the site's own route files for every page / days.
 - Every page needs Dutch; `alsoListedIn` removed / Starlight's English fallback under /nl/ (today no page is affected) / hours.
 - Content moves to src/content/docs with a checked `title`, plus `steps: true` / own content loader / hours.
 - Sidebar: a page with children is a group that holds the page itself first / override that makes group labels links / hours.

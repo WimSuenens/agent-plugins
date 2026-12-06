@@ -46,6 +46,6 @@ UI work builds from the design system and is reviewed with the UX-psychology voc
 Tell the user setup is done and name the next step for their situation:
 
 - No `design/system.md` yet → `/design:design-system` (from scratch, or extracted from the existing UI).
-- No direction and the product's visual identity is still open → `/design:direction` first; `design-system` reads its brief.
+- No direction and the product's visual identity is still open → `/design:direction` first; `design-system` reads `design/direction.md`.
 
 Re-running this skill is only needed after design files move.

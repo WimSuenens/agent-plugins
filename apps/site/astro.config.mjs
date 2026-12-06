@@ -51,7 +51,7 @@ export default defineConfig({
         "./src/styles/base.css",
       ],
       components: Object.fromEntries(
-        ["PageFrame", "Header", "Sidebar", "SkipLink", "TwoColumnContent", "PageSidebar", "PageTitle", "ContentPanel", "MarkdownContent", "Footer"].map((name) => [name, override(name)]),
+        ["ThemeProvider", "PageFrame", "Header", "Sidebar", "SkipLink", "TwoColumnContent", "PageSidebar", "PageTitle", "ContentPanel", "MarkdownContent", "Footer"].map((name) => [name, override(name)]),
       ),
     }),
   ],

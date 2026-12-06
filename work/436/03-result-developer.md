@@ -2,11 +2,11 @@
 Status: working
 Abnormality: none
 Progress:
-  Done: read brief, contracts, ADR 0031, direction, QA result
-  Next: install the three packages, check A1 to A7, tracer bullet
+  Done: Starlight build with look G, shell test 41 of 41, own tests 32 of 32, first whole-suite run
+  Next: check the failing fixture tests with TMPDIR inside the home folder, then finish this result
 Summary:
 - in progress
-Artifacts: none
+Artifacts: apps/site/astro.config.mjs
 Decisions: none
 Open questions: none
 Missing: none

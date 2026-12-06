@@ -1,11 +1,12 @@
-// Slice 188, sections B, C and F on the real build: navigation tree (AC-5 to AC-9), breadcrumb (AC-10), contents (AC-11),
-// see-also (AC-13), draft notice (AC-21), the single reading column and the source order (AC-25), code blocks (AC-23), AC-24 parts.
+// Slice 188, sections B, C and F on the real build: navigation tree (AC-5 to AC-9), see-also (AC-13), draft notice (AC-21),
+// code blocks (AC-23), AC-24 parts. Slice 436 moved the shell to Starlight; the shell hooks, skip link, phone menu and
+// breakpoints are in shell.test.mjs and the order inside main in oracle.checkPage.
 // The per-page agreement with the page tree (labels, links, nesting, current, breadcrumb, contents, see-also, switcher) is
 // checked for every page in pages.test.mjs through oracle.checkPage; this file adds the behaviour in a browser.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { BASE, ROUTES, realBuild, htmlFiles, routeOf, serve, launch, readPage, parseColor, blend, ratio, bgFromLayers, PAGE_HELPERS } from "./lib.mjs";
-import { loadEntries, oracle, checkPage, pageOfRoute } from "./oracle.mjs";
+import { loadEntries, oracle, pageOfRoute } from "./oracle.mjs";
 
 let dist, srv, browser, o;
 before(async () => { dist = realBuild(); srv = await serve(dist); browser = await launch(); o = oracle(await loadEntries()); });
@@ -35,7 +36,7 @@ test("AC-9 each nav has its own name in the page's language: the Dutch names dif
     assert.deepEqual(Object.keys(a).sort(), ["breadcrumb", "contents", "language", "pages", "see-also", "site"]);
     assert.deepEqual(Object.keys(b).sort(), Object.keys(a).sort());
     for (const k of Object.keys(a)) assert.notEqual(a[k].toLowerCase(), b[k].toLowerCase(), `${k}: the Dutch name must be Dutch`);
-    // The names that 156 fixed stay: English "Language"; the contents list is "On this page" (reference.test relies on it)
+    // The names that 156 fixed stay; the contents list is "On this page" (436: by label or labelledby)
     assert.equal(a.language, "Language");
     assert.equal(a.contents, "On this page");
     assert.equal(a.breadcrumb, "Breadcrumb");
@@ -49,7 +50,7 @@ test("AC-6 / AC-24 the current tree entry differs from the others by more than c
     const m = await page.evaluate(() => {
       const st = (a) => {
         const cs = getComputedStyle(a), b = getComputedStyle(a, "::before"), af = getComputedStyle(a, "::after");
-        const li = getComputedStyle(a.closest("li"));
+        const li = getComputedStyle(a.closest("li") ?? a.parentElement);
         return [cs.fontWeight, cs.textDecorationLine, cs.textDecorationStyle, cs.fontStyle, cs.borderTopWidth, cs.borderBottomWidth, cs.borderLeftWidth, cs.boxShadow, cs.outlineStyle, b.content, af.content, li.borderLeftWidth].join("|");
       };
       const cur = document.querySelector('nav[data-nav=pages] a[aria-current=page]');
@@ -73,7 +74,7 @@ for (const route of ["/getting-started/", "/nl/getting-started/", "/reference/",
       await page.keyboard.press("Tab");
       const f = await page.evaluate(() => {
         const e = document.activeElement, cs = getComputedStyle(e);
-        return { inTree: !!e.closest("nav[data-nav=pages]"), href: e.getAttribute("href"), ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle };
+        return { inTree: e.tagName === "A" && !!e.closest("nav[data-nav=pages]"), href: e.getAttribute("href"), ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle };
       });
       if (f.inTree) { seen.push(f.href); outlines.push(f.os !== "none" && f.ow > 0); }
     }
@@ -86,90 +87,6 @@ for (const route of ["/getting-started/", "/nl/getting-started/", "/reference/",
     await ctx.close();
   });
 }
-
-test("AC-7 the tree adds no client script: still one inline script per page, no script file, no details/summary, no tabindex on the tree", async () => {
-  for (const route of routes()) {
-    const { ctx, page } = await open(route);
-    const m = await page.evaluate(() => ({ scripts: document.querySelectorAll("script").length, details: document.querySelectorAll("details, summary").length, tab: document.querySelectorAll("nav[data-nav=pages] [tabindex], nav[data-nav=pages] button").length }));
-    await ctx.close();
-    assert.deepEqual(m, { scripts: 1, details: 0, tab: 0 }, route);
-  }
-});
-
-// ---------- AC-8, AC-25: 320px and the column beside the reading column from 48rem ----------
-for (const route of ROUTES) {
-  test(`AC-8 / AC-25 320px ${route}: the tree is open in the flow above main, nothing clipped or overlapping, no horizontal scroll`, async () => {
-    const { ctx, page } = await open(route, { viewport: { width: 320, height: 640 } });
-    const m = await page.evaluate(() => {
-      const links = [...document.querySelectorAll("nav[data-nav=pages] a")].map((a) => {
-        const r = a.getBoundingClientRect(), cs = getComputedStyle(a);
-        return { t: a.textContent.trim(), x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, vis: cs.visibility === "visible" && cs.display !== "none", clipped: a.scrollWidth > a.clientWidth + 1 };
-      });
-      const tree = document.querySelector("nav[data-nav=pages]").getBoundingClientRect();
-      const main = document.querySelector("main").getBoundingClientRect();
-      return { links, treeBottom: tree.bottom, treeVisible: getComputedStyle(document.querySelector("nav[data-nav=pages]")).display !== "none", mainTop: main.top, docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth, vw: innerWidth, details: document.querySelectorAll("details").length };
-    });
-    await ctx.close();
-    assert.ok(m.docW <= m.vw && m.bodyW <= m.vw, `document ${m.docW}/${m.bodyW} wider than the viewport ${m.vw}`);
-    assert.ok(m.treeVisible && m.details === 0, "always open, no details");
-    assert.ok(m.treeBottom <= m.mainTop + 1, `below 48rem the tree sits above main (tree bottom ${m.treeBottom}, main top ${m.mainTop})`);
-    assert.equal(m.links.length, o.tree(pageOfRoute(route).lang).length);
-    for (const l of m.links) {
-      assert.ok(l.vis && l.w > 0 && l.h > 0, `${l.t} visible`);
-      assert.ok(l.x >= -0.5 && l.r <= m.vw + 0.5, `${l.t} inside the viewport (${l.x}..${l.r})`);
-      assert.ok(!l.clipped, `${l.t} clipped`);
-    }
-    for (let i = 0; i < m.links.length; i++) for (let j = i + 1; j < m.links.length; j++) {
-      const p = m.links[i], q = m.links[j];
-      assert.ok(!(p.x < q.r - 0.5 && q.x < p.r - 0.5 && p.y < q.b - 0.5 && q.y < p.b - 0.5), `${p.t} overlaps ${q.t}`);
-    }
-  });
-}
-
-for (const [width, side] of [[768, true], [1280, true], [767, false]]) {
-  test(`AC-25 at ${width}px the tree is ${side ? "a column beside" : "above"} the reading column (48rem = 768px)`, async () => {
-    const { ctx, page } = await open(`${BASE}/getting-started/`, { viewport: { width, height: 900 } });
-    const m = await page.evaluate(() => {
-      const t = document.querySelector("nav[data-nav=pages]").getBoundingClientRect();
-      const mn = document.querySelector("main").getBoundingClientRect();
-      const p = document.querySelector("main p");
-      return { t: { l: t.left, r: t.right, top: t.top, b: t.bottom }, m: { l: mn.left, r: mn.right, top: mn.top, b: mn.bottom }, para: p.getBoundingClientRect().width, fs: parseFloat(getComputedStyle(p).fontSize), docW: document.documentElement.scrollWidth, vw: innerWidth };
-    });
-    await ctx.close();
-    assert.ok(m.docW <= m.vw);
-    if (side) {
-      assert.ok(m.t.r <= m.m.l + 1, `tree (right ${m.t.r}) left of main (left ${m.m.l})`);
-      assert.ok(m.t.top < m.m.b && m.m.top < m.t.b, "side by side: the vertical ranges overlap");
-    } else assert.ok(m.t.b <= m.m.top + 1, "stacked: tree above main");
-    assert.ok(m.para / (m.fs * 0.5) <= 95, `one reading column of about 70 characters (${m.para}px at ${m.fs}px); the tree column is outside the measure`);
-  });
-}
-
-test("AC-25 the skip link is the first focusable and, activated, puts focus on main so the next Tab is inside main (past the tree)", async () => {
-  for (const route of routes()) {
-    const { ctx, page } = await open(route);
-    await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.className.includes("skip-link") && document.activeElement.getAttribute("href")), "#main", route);
-    await page.keyboard.press("Enter");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "main", route);
-    await page.keyboard.press("Tab");
-    assert.ok(await page.evaluate(() => !!document.activeElement.closest("main") && document.activeElement.id !== "main"), `${route}: the next Tab is inside main, not back in the tree or top bar`);
-    await ctx.close();
-  }
-});
-
-test("AC-25 inside main the order is breadcrumb, draft notice, h1, contents, text, see-also", async () => {
-  for (const route of routes()) {
-    const { lang, slug } = pageOfRoute(route);
-    const { ctx, page } = await open(route);
-    const seq = await page.evaluate(() => [...document.querySelectorAll("main nav[data-nav=breadcrumb], main [data-draft-notice], main h1, main nav[data-nav=contents], main nav[data-nav=see-also]")].map((e) => e.matches("nav") ? e.dataset.nav : e.matches("h1") ? "h1" : "draft"));
-    const body = await page.evaluate(() => { const m = document.querySelector("main"); const first = m.querySelector("h2"); const last = m.querySelector("nav[data-nav=see-also]"); return { h2After: !first || !!(m.querySelector("h1").compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING), seeAfter: !last || [...m.querySelectorAll("h2,h3,p,pre,li")].filter((x) => !x.closest("nav")).every((x) => !!(x.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
-    await ctx.close();
-    const want = ["breadcrumb", ...(lang === "nl" && o.isDraft(slug) ? ["draft"] : []), "h1", ...(seq.includes("contents") ? ["contents"] : []), ...(o.seeAlso(slug, lang).length ? ["see-also"] : [])];
-    assert.deepEqual(seq, want, route);
-    assert.ok(body.h2After && body.seeAfter, `${route}: body between h1 and see-also`);
-  }
-});
 
 // ---------- AC-13: Home and Getting started show see-also in both languages ----------
 test("AC-13 Home and Getting started each show at least one see-also link in each language, all inside the page's language", async () => {
@@ -184,7 +101,7 @@ test("AC-13 Home and Getting started each show at least one see-also link in eac
 });
 
 // ---------- AC-21: the notice ----------
-test("AC-21 the draft notice is a plain paragraph in Dutch before the h1, distinguished by a rule or border, not an alert", async () => {
+test("AC-21 the draft notice is a plain paragraph in Dutch, distinguished by a rule or border, not an alert", async () => {
   for (const route of routes().filter((r) => pageOfRoute(r).lang === "nl" && o.isDraft(pageOfRoute(r).slug))) {
     const { ctx, page } = await open(route);
     const m = await page.evaluate(() => {
@@ -202,13 +119,12 @@ test("AC-21 the draft notice is a plain paragraph in Dutch before the h1, distin
 
 // ---------- AC-23 on the real Getting started pages ----------
 for (const route of [`${BASE}/getting-started/`, `${BASE}/nl/getting-started/`]) {
-  test(`AC-23 320px ${route}: no horizontal scroll, every code block inside the viewport, focusable when it scrolls, text at least 4.5:1`, async () => {
+  test(`AC-23 320px ${route}: no horizontal scroll, every code block inside the viewport and wrapped, text at least 4.5:1`, async () => {
     const { ctx, page } = await open(route, { viewport: { width: 320, height: 640 } });
     const m = await page.evaluate(() => {
       const pres = [...document.querySelectorAll("main pre")].map((p) => {
-        const cs = getComputedStyle(p), code = p.querySelector("code") ?? p;
-        p.focus();
-        return { right: p.getBoundingClientRect().right, scrolls: p.scrollWidth > p.clientWidth, tab: p.getAttribute("tabindex"), focused: document.activeElement === p, ox: cs.overflowX, color: getComputedStyle(code).color, layers: window.__bg(code) };
+        const code = p.querySelector("[data-tok]") ?? p.querySelector("code") ?? p;
+        return { right: p.getBoundingClientRect().right, over: p.scrollWidth - p.clientWidth, color: getComputedStyle(code).color, layers: window.__bg(code) };
       });
       return { pres, docW: document.documentElement.scrollWidth, vw: innerWidth };
     });
@@ -217,23 +133,9 @@ for (const route of [`${BASE}/getting-started/`, `${BASE}/nl/getting-started/`])
     assert.ok(m.docW <= m.vw, `document ${m.docW} wider than ${m.vw}`);
     for (const p of m.pres) {
       assert.ok(p.right <= m.vw + 0.5, "inside the viewport");
-      assert.ok(p.tab === "0" || !p.scrolls, "a block that scrolls is focusable (tabindex=0)");
-      if (p.scrolls) assert.ok(p.focused && ["auto", "scroll"].includes(p.ox));
+      assert.ok(p.over <= 0, `a code block scrolls sideways by ${p.over}px`);
       const bg = bgFromLayers(p.layers), r = ratio(blend(parseColor(p.color), bg), bg);
       assert.ok(r >= 4.5, `code text contrast ${r.toFixed(2)}`);
     }
   });
 }
-
-test("AC-22 / AC-24 no inline style attribute, no highlighter class and no layout element in the built content of Getting started (225: the Reference section pages are generated, not content files)", async () => {
-  for (const route of [`${BASE}/getting-started/`, `${BASE}/nl/getting-started/`]) {
-    const { ctx, page } = await open(route);
-    const m = await page.evaluate(() => {
-      const els = [...document.querySelectorAll("main *")].filter((e) => !e.closest("nav") && !e.closest("[data-draft-notice]"));
-      return { styled: els.filter((e) => e.hasAttribute("style")).length, classed: els.filter((e) => e.hasAttribute("class")).map((e) => e.tagName + "." + e.className), divs: els.filter((e) => e.tagName === "DIV").length, anyStyle: document.querySelectorAll("main [style]").length };
-    });
-    await ctx.close();
-    assert.equal(m.anyStyle, 0, `${route}: inline style in main`);
-    assert.deepEqual([m.styled, m.classed, m.divs], [0, [], 0], `${route}`);
-  }
-});

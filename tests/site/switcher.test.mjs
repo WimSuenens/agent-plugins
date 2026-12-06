@@ -23,6 +23,10 @@ const setStored = (v) => page.evaluate(([k, v]) => localStorage.setItem(k, v), [
 const pathname = () => new URL(page.url()).pathname;
 const settle = () => page.waitForTimeout(600);
 
+// "Nothing stored" (156 section 6 table): no language is written on load. The theme control of the library may create its
+// own key with no choice in it, so any other key must be empty.
+const storedValues = () => page.evaluate(() => Object.keys(localStorage).filter((k) => localStorage.getItem(k) !== ""));
+
 test("AC-6 first visit: English, no redirect, nothing stored", async () => {
   await go(`${BASE}/`);
   await settle();
@@ -30,13 +34,14 @@ test("AC-6 first visit: English, no redirect, nothing stored", async () => {
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
   assert.equal(navs.length, 1, `navigations: ${navs}`);
   assert.equal(await stored(), null);
-  assert.equal(await page.evaluate(() => localStorage.length), 0, "nothing at all stored on load");
+  assert.deepEqual(await storedValues(), [], "no value is stored on load");
 });
 
 test("AC-6 a Dutch first visit directly at /nl/ stores nothing either", async () => {
   await go(`${BASE}/nl/`);
   await settle();
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.equal(await stored(), null);
+  assert.deepEqual(await storedValues(), []);
 });
 
 test("AC-7 choosing Dutch stores nl and lands on /nl/; choosing English stores en and lands on the root", async () => {
@@ -143,11 +148,13 @@ test("AC-8 an invalid stored value is treated as absent", async () => {
   }
 });
 
-test("AC-8 a storage error (private mode) is swallowed: the page still renders and the switcher works", async () => {
-  await ctx.addInitScript(() => {
-    const boom = () => { throw new DOMException("denied", "SecurityError"); };
-    Object.defineProperty(window, "localStorage", { get: boom, configurable: true });
-  });
+test("AC-8 a storage error on the language key is swallowed: no uncaught error and the switcher works", async () => {
+  await ctx.addInitScript((k) => {
+    for (const m of ["getItem", "setItem"]) {
+      const real = Storage.prototype[m];
+      Storage.prototype[m] = function (key, ...rest) { if (key === k) throw new DOMException("denied", "SecurityError"); return real.call(this, key, ...rest); };
+    }
+  }, KEY);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await go(`${BASE}/`);
@@ -156,6 +163,18 @@ test("AC-8 a storage error (private mode) is swallowed: the page still renders a
   await page.click("nav[data-lang-switcher] a[data-lang=nl]");
   await page.waitForURL(`**${BASE}/nl/`);
   assert.deepEqual(errors, [], "no uncaught error from the language script");
+});
+
+test("AC-8 no storage at all (private mode): the page still renders and the switcher works", async () => {
+  await ctx.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get: () => { throw new DOMException("denied", "SecurityError"); }, configurable: true });
+  });
+  await go(`${BASE}/`);
+  await settle();
+  assert.equal(pathname(), `${BASE}/`);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).visibility), "visible");
+  await page.click("nav[data-lang-switcher] a[data-lang=nl]");
+  await page.waitForURL(`**${BASE}/nl/`);
 });
 
 test("AC-9 stored nl: other pages are shown as requested, without a redirect", async () => {
@@ -180,9 +199,9 @@ test("AC-9 only the exact English Home path redirects: /agent-plugins/index.html
 test("AC-10 proxy: the script is inline in head before body; the body stays hidden while a Dutch return is pending", async () => {
   for (const f of htmlFiles(dist)) {
     const html = fs.readFileSync(path.join(dist, f), "utf8");
-    const s = html.indexOf("<script");
-    assert.ok(s > -1 && s < html.indexOf("<body"), `${f}: script before body`);
-    assert.ok(s < html.indexOf("</head>"), `${f}: script in head`);
+    const head = html.slice(0, html.indexOf("</head>"));
+    const inline = [...head.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    assert.ok(inline.some((s) => s.includes(KEY)), `${f}: the language script is inline in head`);
   }
   // Behaviour: hold the Dutch Home back and look at the English page while it is pending.
   await go(`${BASE}/reference/`);
@@ -212,33 +231,28 @@ test("AC-10 proxy: with no stored choice the root is visible at once", async () 
 });
 
 for (const route of ROUTES) {
-  test(`AC-11 320px wide, ${route}: no horizontal scroll, top bar items visible, inside the viewport, not overlapping`, async () => {
+  test(`AC-11 320px wide, ${route}: no horizontal scroll; brand, EN and NL visible in the top bar, GitHub hidden, nothing overlapping`, async () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await go(route);
     await settle();
     const m = await page.evaluate(() => {
-      const items = [
-        ...document.querySelectorAll("header[data-test=topbar] a"),
-      ].map((a) => {
-        const r = a.getBoundingClientRect();
-        const cs = getComputedStyle(a);
-        return { text: a.textContent.trim(), x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height,
-          visible: cs.visibility === "visible" && cs.display !== "none", clipped: a.scrollWidth > a.clientWidth + 1 };
-      });
+      const box = (e) => {
+        const r = e.getBoundingClientRect();
+        return { text: e.textContent.trim().replace(/\s+/g, " "), href: e.getAttribute("href"), x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height,
+          visible: e.checkVisibility({ visibilityProperty: true }) && r.width > 0 && r.height > 0 };
+      };
+      const items = [...document.querySelectorAll("header[data-test=topbar] :is(a, button)")].map(box);
       return { docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth, vw: window.innerWidth, items };
     });
     assert.ok(m.docW <= m.vw && m.bodyW <= m.vw, `document ${m.docW}/${m.bodyW} wider than viewport ${m.vw}`);
-    assert.ok(m.items.length >= 4, "site name, Reference and two switcher options");
-    if (route.startsWith(`${BASE}/nl/`)) assert.ok(m.items.some((i) => i.text === "Naslag"), "Dutch pages show the Dutch label Naslag (225: Reference is translated)");
-    for (const i of m.items) {
-      assert.ok(i.visible && i.w > 0 && i.h > 0, `${i.text} visible`);
-      assert.ok(i.x >= -0.5 && i.r <= m.vw + 0.5, `${i.text} inside the viewport (${i.x}..${i.r})`);
-      assert.ok(!i.clipped, `${i.text} clipped`);
-    }
-    for (let a = 0; a < m.items.length; a++) for (let b = a + 1; b < m.items.length; b++) {
-      const p = m.items[a], q = m.items[b];
-      const overlap = p.x < q.r - 0.5 && q.x < p.r - 0.5 && p.y < q.b - 0.5 && q.y < p.b - 0.5;
-      assert.ok(!overlap, `${p.text} overlaps ${q.text}`);
+    const shown = m.items.filter((i) => i.visible);
+    const links = shown.filter((i) => i.href !== null);
+    assert.equal(links.length, 3, `brand, EN, NL: ${links.map((l) => l.text)}`);
+    assert.ok(!shown.some((i) => /github\.com/.test(i.href ?? "")), "the GitHub link is hidden on a phone");
+    for (const i of shown) assert.ok(i.x >= -0.5 && i.r <= m.vw + 0.5, `${i.text} inside the viewport (${i.x}..${i.r})`);
+    for (let a = 0; a < shown.length; a++) for (let b = a + 1; b < shown.length; b++) {
+      const p = shown[a], q = shown[b];
+      assert.ok(!(p.x < q.r - 0.5 && q.x < p.r - 0.5 && p.y < q.b - 0.5 && q.y < p.b - 0.5), `${p.text} overlaps ${q.text}`);
     }
   });
 }
@@ -269,7 +283,7 @@ test("AC-14 Home and Getting started each lead to the counterpart with the keybo
   assert.equal(await stored(), "en");
 });
 
-test("AC-15 / 225 AC-13 the Dutch Reference link is a real Dutch link, in the top bar and the tree; the switcher of every section page finds its counterpart, never a 404", async () => {
+test("AC-15 / 225 AC-13 the Dutch tree's Reference link is the Dutch page; the switcher of every section page finds its counterpart, never a 404", async () => {
   for (const slug of ["reference", "skills", "agents"]) {
     await go(`${BASE}/${slug}/`);
     await page.click("nav[data-lang-switcher] a[data-lang=nl]");
@@ -278,9 +292,8 @@ test("AC-15 / 225 AC-13 the Dutch Reference link is a real Dutch link, in the to
   }
   for (const nlRoute of [`${BASE}/nl/`, `${BASE}/nl/getting-started/`]) {
     await go(nlRoute);
-    const links = await page.evaluate(() => [...document.querySelectorAll("header[data-test=topbar] a[href$='/reference/'], nav[data-nav=pages] a[href$='/reference/']")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.getAttribute("hreflang")]));
-    assert.ok(links.length >= 2, `${nlRoute}: Reference in the top bar and in the tree`);
-    for (const l of links) assert.deepEqual(l, ["Naslag", `${BASE}/nl/reference/`, null], `${nlRoute}: the Dutch Reference link is the Dutch page: no hreflang=en`);
+    const links = await page.evaluate(() => [...document.querySelectorAll("nav[data-nav=pages] a[href$='/reference/']")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.getAttribute("hreflang")]));
+    assert.deepEqual(links, [["Naslag", `${BASE}/nl/reference/`, null]], `${nlRoute}: the Dutch Reference link is the Dutch page: no hreflang=en`);
   }
 });
 
@@ -301,9 +314,9 @@ test("AC-17 stored nl: Getting started opened directly is shown as requested, wi
 test("AC-17 a first visit to Getting started stores nothing and the page is English", async () => {
   await go(`${BASE}/getting-started/`);
   await settle();
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.deepEqual(await storedValues(), []);
   await go(`${BASE}/nl/getting-started/`);
   await settle();
-  assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.deepEqual(await storedValues(), []);
   assert.equal(pathname(), `${BASE}/nl/getting-started/`);
 });

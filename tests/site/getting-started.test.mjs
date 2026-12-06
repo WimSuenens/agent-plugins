@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { BASE, REPO, SITE, PLUGINS, realBuild, htmlFiles, serve, launch, skillSources, parseFrontmatter } from "./lib.mjs";
+import { BASE, REPO, SITE, PLUGINS, CONTENT_DIR, contentRel, bodyOf, realBuild, htmlFiles, serve, launch, skillSources, parseFrontmatter } from "./lib.mjs";
 import { commandsIn, unknownCommands } from "./names.mjs";
 
 let srv, browser, ctx, en, nl;
@@ -12,18 +12,18 @@ const READ = () => {
   const t = (e) => e.textContent.trim().replace(/\s+/g, " ");
   const steps = [];
   let cur = null;
-  for (const e of main.querySelectorAll("h2, pre")) {
-    if (e.tagName === "H2") { cur = { h2: t(e), code: [] }; steps.push(cur); } else if (cur && !e.closest("nav")) cur.code.push(e.textContent.replace(/\s+$/, ""));
+  const content = main.querySelector("[data-page-body]");
+  const own = (s) => [...content.querySelectorAll(s)].filter((e) => !e.closest("nav, details[data-toc]"));
+  for (const e of own("h2, pre")) {
+    if (e.tagName === "H2") { cur = { h2: t(e), code: [] }; steps.push(cur); } else if (cur) cur.code.push(e.textContent.replace(/\s+$/, ""));
   }
-  const body = [...main.querySelectorAll("p, h2, h3, li")].filter((e) => !e.closest("nav") && !e.hasAttribute("data-draft-notice"));
   return {
     lang: document.documentElement.lang,
     h1: [...document.querySelectorAll("h1")].map(t),
     steps,
-    paras: [...main.querySelectorAll("p")].filter((e) => !e.closest("nav") && !e.hasAttribute("data-draft-notice")).map(t),
-    bodyLinks: [...main.querySelectorAll("a[href]")].filter((a) => !a.closest("nav")).map((a) => a.getAttribute("href")),
-    headings: [...main.querySelectorAll("h2, h3")].map(t),
-    notes: body.length,
+    paras: own("p").map(t),
+    bodyLinks: own("a[href]").map((a) => a.getAttribute("href")),
+    headings: own("h2, h3").map(t),
   };
 };
 before(async () => {
@@ -90,7 +90,7 @@ test("AC-20 the Dutch body links point at Dutch pages where a Dutch page exists,
 });
 
 // AC-22: the content files hold no layout markup.
-const CONTENT = path.join(SITE, "src/content/pages");
+const CONTENT = path.join(SITE, CONTENT_DIR);
 export function layoutFaults(text) {
   const noCode = text.replace(/^(```|~~~)[\s\S]*?^\1/gm, "").replace(/`[^`\n]*`/g, "");
   const f = [];
@@ -102,10 +102,10 @@ export function layoutFaults(text) {
   return f;
 }
 for (const lang of ["en", "nl"]) {
-  test(`AC-22 content/pages/${lang}/getting-started.md holds prose, headings, lists, code and links only`, () => {
-    const file = path.join(CONTENT, lang, "getting-started.md");
+  test(`AC-22 ${contentRel("getting-started", lang)} holds prose, headings, lists, code and links only`, () => {
+    const file = path.join(SITE, contentRel("getting-started", lang));
     assert.ok(fs.existsSync(file), "the content file exists where the contract says");
-    assert.deepEqual(layoutFaults(fs.readFileSync(file, "utf8")), []);
+    assert.deepEqual(layoutFaults(bodyOf(fs.readFileSync(file, "utf8"))), []);
   });
 }
 test("AC-22 control: the layout lint flags each kind of layout markup and ignores the same text inside code", () => {
@@ -114,8 +114,8 @@ test("AC-22 control: the layout lint flags each kind of layout markup and ignore
   }
   assert.deepEqual(layoutFaults("Use `<div class=\"x\">` and\n\n```html\n<div style=\"color:#fff\">\n```\n[link](#frag)\n"), []);
 });
-test("AC-22 every content file under content/pages is free of layout markup (any page added later too)", () => {
+test("AC-22 every content file under content/docs is free of layout markup (any page added later too)", () => {
   const out = [];
-  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith(".md")) out.push(...layoutFaults(fs.readFileSync(p, "utf8")).map((x) => `${path.relative(CONTENT, p)}: ${x}`)); } })(CONTENT);
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith(".md")) out.push(...layoutFaults(bodyOf(fs.readFileSync(p, "utf8"))).map((x) => `${path.relative(CONTENT, p)}: ${x}`)); } })(CONTENT);
   assert.deepEqual(out, []);
 });

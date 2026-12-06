@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { BASE, SITE, npm, node, realBuild, htmlFiles, scratch, siteCopy, editIn, addPageEntry, buildCopy, ROUTES } from "./lib.mjs";
+import { BASE, SITE, npm, node, realBuild, htmlFiles, scratch, siteCopy, editIn, addPageEntry, buildCopy, contentRel, withTitle, ROUTES } from "./lib.mjs";
 import { loadEntries, oracle } from "./oracle.mjs";
 
 const CHECK = "scripts/a11y-check.mjs";
@@ -110,8 +110,8 @@ test("check ignores dotfiles and counts every *.html (a copy with an extra page 
 test("AC-26 a page added through the page tree is checked too: one more page than the real build, and the build is still green", async () => {
   const copy = siteCopy();
   addPageEntry(copy, `{ slug: "credits", parent: "", title: { en: "Credits", nl: "Dank" }, source: "markdown" }`);
-  editIn(copy, "src/content/pages/en/credits.md", () => "## Thanks\n\nThanks.\n");
-  editIn(copy, "src/content/pages/nl/credits.md", () => "## Dank\n\nDank.\n");
+  editIn(copy, contentRel("credits"), () => withTitle("Credits", "## Thanks\n\nThanks.\n"));
+  editIn(copy, contentRel("credits", "nl"), () => withTitle("Dank", "## Dank\n\nDank.\n"));
   const b = buildCopy(copy, { script: "build" });
   assert.equal(b.status, 0, b.out.slice(-2500));
   const want = oracle(await loadEntries(copy)).pages.length;

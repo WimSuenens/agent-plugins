@@ -141,7 +141,7 @@ test("AC-4d control: a bad token only in the Dutch page is reported with nl/gett
     assert.ok(nl.includes(from), `the Dutch page holds ${from}`);
     assert.deepEqual(pageFaults([{ label, text: nl.replace(from, to) }]), [`${label}: ${fault}`]);
   }
-  const en = read("en/getting-started.md");
+  const en = read("getting-started.md");
   assert.deepEqual(pageFaults([{ label, text: en.replace("/wayfinding:wayfinder", "/wayfinding:no-such") }]), [`${label}: /wayfinding:no-such`]);
 });
 
@@ -197,13 +197,12 @@ test("unknownNames: the command and install results are those of unknownCommands
 
 // ---- AC-5: the set of pages comes from the folder
 
-test("AC-5 handWrittenPages: every .md at any depth under each language folder, sorted, no list in the check", () => {
+test("AC-5 handWrittenPages: every .md at any depth, the top level included, sorted, no list in the check", () => {
   const tmp = scratch("names-pages-");
   const w = (rel) => { const f = path.join(tmp, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "x"); };
-  w("nl/a.md"); w("en/a.md"); w("de/sub/b.md"); w("de/sub/skip.txt");
+  w("nl/a.md"); w("a.md"); w("de/sub/b.md"); w("de/sub/skip.txt");
   const got = handWrittenPages(tmp);
-  assert.deepEqual(got.map((p) => p.label), ["de/sub/b.md", "en/a.md", "nl/a.md"]);
-  assert.deepEqual(got.map((p) => [p.lang, p.file]), [["de", "sub/b.md"], ["en", "a.md"], ["nl", "a.md"]]);
+  assert.deepEqual(got.map((p) => p.label), ["a.md", "de/sub/b.md", "nl/a.md"]);
   assert.ok(got.every((p) => fs.existsSync(p.path)));
   w("fr/new.md");
   assert.ok(handWrittenPages(tmp).some((p) => p.label === "fr/new.md"), "a page added later is read without an edit");
@@ -219,13 +218,13 @@ test("AC-5/6 the real pages: a non-empty set from the folder, both Getting start
   const pages = handWrittenPages();
   assert.ok(pages.length > 0, "the set of hand-written pages is not empty");
   const labels = pages.map((p) => p.label);
-  assert.ok(labels.includes("en/getting-started.md") && labels.includes("nl/getting-started.md"), labels.join(", "));
+  assert.ok(labels.includes("getting-started.md") && labels.includes("nl/getting-started.md"), labels.join(", "));
   const f = pageFaults(pages.map((p) => ({ label: p.label, text: fs.readFileSync(p.path, "utf8") })));
   assert.deepEqual(f, [], `hand-written pages name something that does not exist:\n${f.join("\n")}`);
 });
 
 test("AC-6 the real pages hold tokens of every kind the rules cover (the check is not passing for lack of input)", () => {
-  const tokens = backtickedTokens(read("en/getting-started.md"));
+  const tokens = backtickedTokens(read("getting-started.md"));
   assert.ok(tokens.some((t) => /\/[a-z-]+:[a-z-]+/.test(t)), "a /plugin:skill");
   assert.ok(tokens.some((t) => /\binstall\s+\S+@\S+/.test(t)), "an install target");
   assert.ok(tokens.some((t) => agentPathsIn([t]).length), "a docs/agents path");
@@ -253,11 +252,11 @@ test("AC-7 the AC-19 control input gives the same result through unknownNames as
 test("AC-7 every fenced block of the real pages equals the rendered pre text, so the code-block result is identical", () => {
   const dist = realBuild();
   const decode = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x?27;|&#39;/g, "'").replace(/&amp;/g, "&");
-  for (const [lang, route] of [["en", "getting-started"], ["nl", "nl/getting-started"]]) {
+  for (const [lang, route, source] of [["en", "getting-started", "getting-started.md"], ["nl", "nl/getting-started", "nl/getting-started.md"]]) {
     const html = fs.readFileSync(path.join(dist, route, "index.html"), "utf8");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     const pres = [...main.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => decode(m[0].replace(/<[^>]+>/g, "")).replace(/\s+$/, ""));
-    const blocks = fencedBlocks(read(`${lang}/getting-started.md`)).map((b) => b.replace(/\s+$/, ""));
+    const blocks = fencedBlocks(read(source)).map((b) => b.replace(/\s+$/, ""));
     assert.ok(blocks.length > 0, `${lang} has code blocks`);
     assert.deepEqual(blocks, pres, `${lang}: fenced blocks equal the rendered pre text`);
     assert.deepEqual(unknownCommands(blocks), unknownCommands(pres));

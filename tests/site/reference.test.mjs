@@ -249,14 +249,19 @@ test("AC-18 breadcrumb back to Home and an on-page contents list that jumps to e
     assert.equal(crumb.items[2].text, "Skills");
     assert.equal(crumb.items[2].cur, "page");
     const plugins = [...new Set(skillSources().map((s) => s.plugin))].sort(cmp);
-    const toc = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="On this page"] > ol > li > a, nav[aria-label="On this page"] > ul > li > a')].map((a) => a.getAttribute("href")));
+    // "On this page" (436: a data-nav hook; its name may come from aria-labelledby, its list may be ol or ul)
+    const atDepth = (want) => page.evaluate((want) => {
+      const nav = document.querySelector("nav[data-nav=contents]");
+      return [...nav.querySelectorAll("li > a")].filter((a) => { let n = 0; for (let e = a.parentElement; e !== nav; e = e.parentElement) if (e.tagName === "LI") n++; return n === want; }).map((a) => a.getAttribute("href"));
+    }, want);
+    const toc = await atDepth(1);
     assert.deepEqual(toc, plugins.map((p) => `#${p}`), "one top-level contents link per plugin, alphabetical (the skills are nested h3 entries since 188)");
-    const nested = await page.evaluate(() => [...document.querySelectorAll('nav[aria-label="On this page"] li li > a')].map((a) => a.getAttribute("href")));
+    const nested = await atDepth(2);
     const wantNested = skillSources().map((s) => `#${s.plugin}-${parseFrontmatter(s.file).name}`).sort(cmp);
     assert.deepEqual([...nested].sort(cmp), wantNested, "one nested contents link per skill, from the generator's output (188 AC-12)");
     for (const id of [...plugins, ...wantNested.map((h) => h.slice(1))]) assert.ok(await page.evaluate((i) => !!document.getElementById(i), id), `${id} exists on the page`);
     for (const p of plugins) {
-      await page.click(`nav[aria-label="On this page"] a[href="#${p}"]`);
+      await page.click(`nav[data-nav="contents"] a[href="#${p}"]`);
       assert.equal(new URL(page.url()).hash, `#${p}`);
       const h = await page.evaluate((id) => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); return { tag: e.tagName, text: e.textContent.trim(), top: r.top, h: innerHeight, n: e.closest("section").querySelectorAll("[data-skill-entry]").length }; }, p);
       assert.equal(h.tag, "H2");
@@ -285,7 +290,7 @@ test("AC-12 a skill under a plugin with no skills yet adds its group to the Refe
       return await page.evaluate(() => {
         const t = (e) => e.textContent.trim().replace(/\s+/g, " ");
         return {
-          contents: [...document.querySelectorAll('nav[aria-label="On this page"] a')].map((a) => a.getAttribute("href")),
+          contents: [...document.querySelectorAll("nav[data-nav=contents] a")].map((a) => a.getAttribute("href")),
           tree: [...document.querySelectorAll("nav[data-nav=pages] a")].map((a) => [t(a), a.getAttribute("href"), a.getAttribute("aria-current")]),
           crumb: [...document.querySelectorAll("nav[data-nav=breadcrumb] li")].map(t),
           h2: document.getElementById("zz-newgroup")?.tagName ?? null,

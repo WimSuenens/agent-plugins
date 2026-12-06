@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by 0031
 ---
 
 # The documentation site has an editorial, wiki-style look

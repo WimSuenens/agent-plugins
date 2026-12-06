@@ -1,6 +1,6 @@
 ---
 name: screen
-description: Design or redesign one real screen of an app or site from reference examples, built in the project's own stack, checked with screenshots, and judged by the owner. Use when a screen needs to look and feel finished and distinct, or a project has no visual direction yet.
+description: Design or redesign one real screen of an app or site from reference examples, built in the project's own stack, checked with screenshots, and judged by the owner. Use when one screen needs to look and feel finished and distinct.
 ---
 
 # Screen

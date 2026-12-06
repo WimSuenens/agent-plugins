@@ -1,103 +1,50 @@
 ---
 name: direction
-description: Interview a project into one design direction — counted rules for concept, colour, type, shape, motion and voice — then optionally prototype it and write a reusable brief.
-disable-model-invocation: true
+description: Write down a project's visual direction as counted commitments (concept, colour, type, shape, structure, icons, motion) in design/direction.md, from a look the owner already picked, from references, or from screen variants the owner judges. Use when a project needs one visual direction that every screen follows, or when its direction is missing, vague or only mood words.
 ---
 
-A design direction is a small set of **counted commitments**, not a mood
-board. "Pick a calm palette" is a **mood word**: nothing anyone can build
-from. "Pick exactly three colours and name what each one is allowed to
-touch" is a counted commitment. This skill runs an interview that turns
-every answer into counted commitments, then writes them as a design brief
-that any implementer (human or agent) can take as its own starting prompt.
+# Direction
 
-Every phase below converts mood words into counted commitments. When an
-answer comes back as a mood word, ask one forced-choice follow-up and
-log the counted answer it produces.
+Turn one chosen look into `design/direction.md`: counted commitments someone can build from, not mood words. Writing the direction is the only task while this skill runs.
 
-## Workflow
+Read `references/counted.md` first: what counted and mood words look like per dimension.
 
-### 0. Project context
+## 1. Gather
 
-Ask a few direct questions about the *thing being designed*: what's being
-built, who it's for, and its hard constraints (existing brand colours,
-accessibility requirements, platform/framework, dark-mode-only, etc.).
-This phase is scoping, not ideation.
+- **The project**: what it is, who uses it, hard constraints (brand colours, accessibility, platform, dark mode, stack).
+- **A pick or not**: the owner may already have chosen a look: a prototype, a screenshot, a running page, or a name from earlier work. Read it, and read `design/references/` and `design/direction.md` if they exist. An existing direction is revised, not replaced, unless the owner says so.
+- **Look first**: measure the pick instead of describing it: computed colours, font families and sizes, radii, spacing, border and shadow rules, icon set, motion durations. Screenshot at 1440 and 390 px.
 
-**Done when** product, audience and every constraint are written down
-verbatim in a working draft. Constraints gate every later answer: an
-accent that fails contrast on a required background is wrong however good
-it looks.
+Done when: the pick, or its absence, and every constraint are written down.
 
-### 1. Concept
+## 2. Commit
 
-Skim 1-2 files from `references/kits/` for calibration on how narrow a
-concept statement should be, picking kits whose domain differs from the
-user's so nothing bleeds across. Kits are calibration, never a source:
-invent every colour, font, device and line of copy fresh.
+Write one counted line per dimension: concept, colour, type, shape, structure, icons, motion. Add voice when the project has copy. Where the pick is measured, the numbers come from it; where it says nothing, choose and mark the choice as new. A mood word gets one forced-choice question to the owner, and the counted answer is what you write.
 
-Then surface the governing metaphor or tension with the questions in
-`references/interview-guide.md` §Concept. The concept is what every later
-dimension justifies itself against ("does this serve
-luxury-through-restraint, or fight it?").
+Several looks on one structure (for instance light and dark, or house alternatives): state which dimensions may differ between looks (colour, type, borders) and which may not (layout, markup), then give each look its own counted lines.
 
-**Done when** the user has committed to one sentence naming the concept.
-If they want to explore instead of commit, follow the guide's
-"undecided user" note and carry 2-3 concept sentences forward.
+Optionally skim 1 or 2 files from `references/kits/` for how specific a direction can get. Take a kit whose domain differs from the project. Never reuse its colours, fonts, copy or devices.
 
-### 2. Colour, Type, Shape & elevation, Motion, Voice
+Done when: every dimension holds numbers, names or rules, with no mood word left.
 
-Copy `assets/design-brief-template.md` into the working draft (one copy
-per candidate concept). Walk the five dimensions in that order with
-the questions in `references/interview-guide.md`. Write
-each counted commitment into its template section the moment it's given.
+## 3. Variants (only when there is no pick)
 
-**Done when** all five sections of every draft hold counted commitments
-and no mood words.
+No look is chosen yet: follow `/design:screen` steps 3 and 4 on one representative screen: three variants that differ in structure, character and colour, critiqued with screenshots. Then step 4 below. Do not duplicate that work here.
 
-### 3. Synthesize
+## 4. Owner verdict
 
-Read `references/brief-schema.md` — what "counted" vs "mood word" looks
-like per section — and finish each draft against it: the title, the fixed
-opening line, and the seven content sections (Concept, Colour strategy,
-Type strategy, Shape & elevation, Motion, Voice, Apply it).
+Show the commitments next to the pick (or the variants) and ask the owner to confirm each dimension, and for a rejected look, why. The owner decides; do not pick for them. Write each verdict with its reason to `design/references/verdicts.md`.
 
-- **One concept** → one brief.
-- **Several concepts, or answers pulling in genuinely different
-  directions** → 2-3 *divergent* candidate briefs, each internally
-  consistent and choosing different values on every dimension (two
-  candidates sharing a palette size or an entrance device are one
-  direction twice). Label them A/B/C with a one-line epithet each, e.g.
-  "A: instrument panel," "B: paper and ink."
+## 5. Write
 
-**Done when** every brief's *Apply it* recap names one concrete device per
-dimension. If it can't, the section it can't name is still a mood word:
-go back to phase 2 for it.
+Write `design/direction.md`:
 
-### 4. Prototype (offer, don't assume)
+- heading, then one line "Chosen by the owner on <date> (see references/verdicts.md)";
+- one counted line per dimension, as in `references/counted.md`;
+- one line naming what binds: every screen follows these lines; a screen that needs to break one asks the owner first.
 
-Offer to prototype 1-3 candidates as a landing-page mockup for the user's
-actual product. On a yes, follow `references/prototyping.md`. Skip this
-phase if the user declines or there's no concrete product to mock up yet.
+Several named directions kept side by side: `design/direction-<slug>.md`. Confirm path and name with the owner and honour an override.
 
-### 5. React, iterate, blend, pick
+Check the file against the pick: a screen built only from this file must look like the pick. Where it would not, a dimension is still too loose: fix the line, not the screen.
 
-Walk the user through what they're seeing (or reading, if unprototyped).
-Blending is a normal outcome ("A's palette with B's type system"). Re-run
-the relevant slice of phase 2 for anything that changes, so every edited
-section still holds counted commitments.
-
-**Done when** the user names one direction as final.
-
-### 6. Write the final brief
-
-Write the chosen direction as a markdown file in the user's project, in
-the schema from `references/brief-schema.md` — that shape is what makes it
-reusable as an implementation prompt, the same way the files in
-`references/kits/` are. Default path: `design/direction.md` (or
-`design/direction-<slug>.md` when several named directions are kept side
-by side); confirm path and filename with the user before writing and
-honour any override.
-
-Report the path back, and name the next step: `/design:design-system`
-reads this brief as its input when building the design system.
+Report the path and the next step: `/design:screen` builds screens to it, and `/design:design-system` reads it when building the design system.

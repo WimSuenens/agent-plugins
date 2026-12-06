@@ -46,7 +46,7 @@ export default defineConfig({
       markdown: { headingLinks: false },
       head: [{ tag: "script", content: headScript(base.replace(/\/$/, "")) }],
       customCss: [
-        ...["400", "500", "700"].flatMap((weight) => [`@fontsource/jetbrains-mono/latin-${weight}.css`, `@fontsource/jetbrains-mono/latin-ext-${weight}.css`]),
+        ...["400", "500", "700"].flatMap((weight) => [`@fontsource/jetbrains-mono/latin-ext-${weight}.css`, `@fontsource/jetbrains-mono/latin-${weight}.css`]),
         "./src/styles/tokens.css",
         "./src/styles/base.css",
       ],

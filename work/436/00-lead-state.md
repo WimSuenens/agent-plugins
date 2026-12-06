@@ -28,3 +28,5 @@
 A1 | kind 1 | brief asked the architect for a docs check it cannot do | corrected by message; no override
 code review: yes — trigger: significant refactors
 lead answers: the #431 download line is about external skills; the three npm packages are named to the owner. G's overrides count as customising Starlight.
+code review: no — trigger: significant refactors fired, skipped by the owner's choice (token spend)
+final QA: short, one check per requirement plus screenshots (owner's choice)

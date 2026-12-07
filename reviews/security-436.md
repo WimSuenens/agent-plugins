@@ -2,13 +2,15 @@
 
 Verdict: pass
 
-Reviewed: `origin/main...item/436` up to 5fb71ef. Test changes that QA had not yet committed during this review are not covered.
+Reviewed: `origin/main...item/436` up to 2713d0f (first pass up to 5fb71ef, re-verified below). The verdict holds for that head.
 
 ## Findings
 
 1. `apps/site/src/lib/contentHtml.mjs`, line 11 (`lastIndexOf("<p")` in `markContent`): **low**. The search also matches `<pre` and `<path`. On a page with `steps: true` whose last section ends in a code block, the build writes broken markup (`<p data-your-turnre>`), confirmed with a direct call of the function. The two current pages are not affected, and the input is repository content only, so this is not exploitable. Recommended fix: take the last match of `/<p(?=[\s>])/g`, the pattern the file already defines for the lede, and add a unit test with a code block after the last paragraph.
+   Still open at 2713d0f.
+2. `reviews/ui-436.md`, off-list: **medium** (the severity the path check sets, not a security risk in the file). `contracts/436-*.md` does not list it and the check does not ignore it. It is the UI critique that the factory's qa-engineer standard asks for, committed by QA, and holds no secret or home-directory path. Recommended fix: the architect adds the file to the contract's path list, or the factory's path check ignores `reviews/ui-<id>.md`.
 
-No critical, high or medium findings.
+No critical or high findings.
 
 ## Informational (no change required)
 
@@ -27,4 +29,12 @@ No critical, high or medium findings.
 - Workflow `.github/workflows/site.yml`: unchanged. Read-only permissions for the build, pinned actions, deploy only from main.
 - Contracts, ADR, glossary, tests and styles: no secrets, no home-directory path; the tests add no new process or network call.
 - History of the item: no home-directory path in any commit; files under `work/` are named by the rule.
-- Changed paths against `contracts/436-*.md`: no off-list path.
+- Changed paths against `contracts/436-*.md`: no off-list path at the first pass; see finding 2 for the new head.
+
+## Re-verify (5fb71ef to 2713d0f)
+
+- `set:html` now also carries component pages: the rendered body is cut after the lede and written back in two parts. The input is Astro's already escaped output, and the lede text is the site's own. Checked in the built output: a `<title>` placeholder in a skill's front matter still reads as escaped text, and no tag from plugin text appears. No finding.
+- `tests/site` (`lib.mjs`, `wiki.test.mjs`, `look.test.mjs`): the fixture now copies `node_modules` into its own new temp folder and removes only that folder on exit; the other changes are assertions. No finding.
+- No change to dependencies, lockfile or workflow, so the audit above stands. The added style rules load nothing external.
+- New screenshots under `reviews/qa-436-shots/`: no text metadata chunks, no home-directory path.
+- History, secrets and `work/` file names: clean.

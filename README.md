@@ -229,26 +229,29 @@ The site has ten pages, five in English at the root and five in Dutch under `/nl
 
 The Dutch Skills and Agents pages are drafts too. The plugin text on them (names, descriptions, commands, models and tools) stays English on the Dutch pages, marked `lang="en"`; a note above the entries says so.
 
-Every page has the same wiki shell:
+Every page has the same shell, built on Starlight with the site's own look in light and dark (see [ADR 0031](docs/adr/0031-the-documentation-site-is-a-starlight-site-with-its-own-theme-and-switchable-looks.md)). Search is off.
 
-- **Navigation tree**: every page of the current language, nested by parent, with the current page marked. Below 48rem it is always open above the text; from 48rem it sits beside the reading column.
+- **Navigation tree**: the sidebar, nested by parent from the page tree: Home, then its children in tree order, with Reference as a group holding Skills and Agents. The current page is marked. Below 50rem the tree and the theme control sit behind one Menu button in the top bar.
 - **Breadcrumb**: Home, then the ancestors, then the page.
-- **Contents**: links to the page's own `h2` and `h3` headings. A page without `h2` headings shows none.
+- **Contents**: links to the page's own `h2` and `h3` headings. From 72rem it sits beside the text; below that it is a closed "On this page" list above the first `h2`. A page without `h2` headings shows none.
 - **See also**: links to related pages in the same language, at the end of the page.
-- **Language switcher** (top bar): goes to the same page in the other language when it exists, otherwise to that language's Home. It remembers the chosen language in the browser; it is the only script on the site.
+- **Previous and next**: links to the neighbouring pages in the same language, in tree order.
+- **Top bar**: the language switcher (`EN` and `NL`), which goes to the same page in the other language and remembers the chosen language in the browser; the theme control (light, dark, or auto, which follows the system until the reader chooses); and the GitHub link.
+
+The site runs Starlight's own scripts (the menu, the theme and the copy button) and one inline script in the page head that remembers the chosen language.
 
 Not built yet: narrative pages beyond Getting started, and site search.
 
 ### Adding a page
 
-The page tree in `apps/site/src/data/pages.mjs` is the one list of pages. Navigation, breadcrumbs, URLs, see-also links and language switches all come from it. To add a hand-written page:
+The page tree in `apps/site/src/data/pages.mjs` is the one list of pages. The sidebar, breadcrumbs, URLs, see-also links, previous and next links and language switches all come from it. Every page has an English and a Dutch title. To add a hand-written page:
 
-1. Add one entry to the `pages` array: `slug` (lower-case letters and digits, with single hyphens between them), `parent` (the slug of its parent; `""` for a top-level page), `title` (`en` required, `nl` optional), `source: "markdown"`, and `seeAlso` if you want it.
-2. Write `apps/site/src/content/pages/en/<slug>.md`, and `apps/site/src/content/pages/nl/<slug>.md` when the page has a Dutch title.
+1. Add one entry to the `pages` array: `slug` (lower-case letters and digits, with single hyphens between them), `parent` (the slug of its parent; `""` for a top-level page), `title` (`en` and `nl`, both required), `heading` (optional, per language, when the page's heading differs from its title), `source: "markdown"`, and `seeAlso` if you want it.
+2. Write `apps/site/src/content/docs/<slug>.md` for English and `apps/site/src/content/docs/nl/<slug>.md` for Dutch. Each file starts with front matter: `title`, which must equal the page's heading in that language, and optionally `steps: true`, which makes the page's `h2` sections numbered steps. No other key is allowed.
 
-A content file is plain Markdown with no front matter; the title comes from the page tree. Start headings at `##`, because the page's `h1` comes from the tree. Use prose, lists, code and links only: no `style` or `class` attribute, no `div` or `span`, no colour codes. Links to other pages are written from the site root with a trailing slash, for example `[Reference](/reference/)`, and in Dutch `[Aan de slag](/nl/getting-started/)`; the build adds the base path. A page without a Dutch title gets no Dutch version, and the Dutch navigation does not list it.
+After its front matter a content file is plain Markdown. Start headings at `##`, because the page's `h1` comes from its title. Use prose, lists, code and links only: no `style` or `class` attribute, no `div` or `span`, no colour codes. Links to other pages are written from the site root with a trailing slash, for example `[Reference](/reference/)`, and in Dutch `[Aan de slag](/nl/getting-started/)`; the build adds the base path.
 
-A broken page tree or content file fails the build, and the message names the entry or the file. The rules are in the [page tree contract](contracts/188-page-tree.md) and the [wiki components contract](contracts/188-wiki-components.md).
+A broken page tree or content file fails the build, and the message names the entry or the file, for example `pages: skills: missing Dutch title`. The rules are in the [Starlight shell contract](contracts/436-starlight-shell.md), which supersedes parts of the [page tree contract](contracts/188-page-tree.md) and the [wiki components contract](contracts/188-wiki-components.md).
 
 The test run also checks every backticked name and path on a hand-written page, in prose and in code blocks, against this repository: a `/plugin:skill` command must name an existing skill, an `install <plugin>@wimsuenens` target a plugin listed in `.claude-plugin/marketplace.json` or with a folder under `plugins/`, and a `docs/agents/<name>.md` path must appear in some plugin's `SKILL.md`. A name that does not exist fails `tests/site/names.test.mjs` with a line such as `en/getting-started.md: /plugin:no-such`, naming the page and the token; the build itself does not fail on it.
 
@@ -275,7 +278,7 @@ To look at the result, serve the build (the pages sit under `/agent-plugins/`):
 npx astro preview
 ```
 
-The command starts the server in the background and returns at once. Open the address it prints, followed by `/agent-plugins/`. `npx astro preview status` shows whether it is running, and `npx astro preview stop` stops it.
+The command starts the server in the background and returns at once. Open the address it prints, followed by `/agent-plugins/`. If a preview server is already running, the command reports its address and starts nothing. `npx astro preview status` shows whether it is running, and `npx astro preview stop` stops it.
 
 Three environment variables change the build. The defaults fit the repo:
 
@@ -300,7 +303,7 @@ The workflow `site` (`.github/workflows/site.yml`) runs when a push or a pull re
 
 Pages must use GitHub Actions as its source (repository Settings, then Pages), and the `github-pages` environment must accept `main`. A change to a SKILL.md or an agent file under `plugins/` reaches the Skills and Agents pages on the next push to `main`.
 
-The workflow has deployed from `main`: the `deploy` job of its last run on `main` is green. Five pages then answer with 200 at their addresses: `/agent-plugins/`, `/agent-plugins/nl/`, `/agent-plugins/getting-started/`, `/agent-plugins/nl/getting-started/` and `/agent-plugins/reference/`. The other five (`/agent-plugins/nl/reference/`, `/agent-plugins/skills/`, `/agent-plugins/nl/skills/`, `/agent-plugins/agents/` and `/agent-plugins/nl/agents/`) answer 404 on the published site until a push to `main` that carries the Reference section has deployed. To check, request each address and expect 200.
+After a deploy, all ten pages answer with 200 at their addresses: `/agent-plugins/`, `/agent-plugins/getting-started/`, `/agent-plugins/reference/`, `/agent-plugins/skills/`, `/agent-plugins/agents/` and the Dutch twins under `/agent-plugins/nl/`. To check, request each address and expect 200.
 
 ---
 

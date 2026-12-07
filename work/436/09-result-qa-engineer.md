@@ -2,8 +2,8 @@
 Status: working
 Abnormality: none
 Progress:
-  Done: brief read
-  Next: update the two width checks, verify the four fixes, runs, screenshots, verdict
+  Done: width checks updated (2713d0f), four fixes checked, build and site suite run, screenshots, UI critique, verdict drafted (block, F2)
+  Next: tests/run.sh result, path check, commit
 Summary:
 - Re-verification in progress.
 Artifacts: none

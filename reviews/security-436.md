@@ -2,12 +2,12 @@
 
 Verdict: pass
 
-Reviewed: `origin/main...item/436` up to 2713d0f (first pass up to 5fb71ef, re-verified below). The verdict holds for that head.
+Reviewed: `origin/main...item/436` up to 8eec137 (first pass up to 5fb71ef, re-verified below). The verdict holds for that head.
 
 ## Findings
 
 1. `apps/site/src/lib/contentHtml.mjs`, line 11 (`lastIndexOf("<p")` in `markContent`): **low**. The search also matches `<pre` and `<path`. On a page with `steps: true` whose last section ends in a code block, the build writes broken markup (`<p data-your-turnre>`), confirmed with a direct call of the function. The two current pages are not affected, and the input is repository content only, so this is not exploitable. Recommended fix: take the last match of `/<p(?=[\s>])/g`, the pattern the file already defines for the lede, and add a unit test with a code block after the last paragraph.
-   Still open at 2713d0f.
+   Fixed in a048d7f, with a unit test; the same probe now gives sound markup.
 2. `reviews/ui-436.md`, off-list: **medium** (the severity the path check sets, not a security risk in the file). `contracts/436-*.md` does not list it and the check does not ignore it. It is the UI critique that the factory's qa-engineer standard asks for, committed by QA, and holds no secret or home-directory path. Recommended fix: the architect adds the file to the contract's path list, or the factory's path check ignores `reviews/ui-<id>.md`.
 
 No critical or high findings.
@@ -38,3 +38,7 @@ No critical or high findings.
 - No change to dependencies, lockfile or workflow, so the audit above stands. The added style rules load nothing external.
 - New screenshots under `reviews/qa-436-shots/`: no text metadata chunks, no home-directory path.
 - History, secrets and `work/` file names: clean.
+
+## Re-verify (2713d0f to 8eec137, `apps/site` only)
+
+- `contentHtml.mjs`: finding 1 is fixed. The disclosure now stays above the first section; both changes only choose where the already rendered HTML is cut or marked. No new input, no finding. The added unit tests hold nothing sensitive.

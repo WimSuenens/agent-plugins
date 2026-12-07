@@ -68,16 +68,25 @@ for (const route of ["/getting-started/", "/nl/getting-started/", "/reference/",
   test(`AC-7 ${route}: with scripts off every tree entry is reachable by Tab in reading order, shows a focus indicator, Enter follows it, no trap`, async () => {
     const { ctx, page } = await open(route, { javaScriptEnabled: false });
     const want = await page.evaluate(() => [...document.querySelectorAll("nav[data-nav=pages] a")].map((a) => a.getAttribute("href")));
-    const focusables = await page.evaluate(() => [...document.querySelectorAll("a[href], button, [tabindex]")].filter((e) => e.tabIndex >= 0).length);
+    // One round of Tab: it ends when the focus leaves the page or comes back to an element it has had. Elements that are in the
+    // markup but not shown (a closed "On this page", a hidden button) are not Tab stops, so nothing is counted in advance.
+    const limit = await page.evaluate(() => document.querySelectorAll("a[href], button, summary, select, [tabindex]").length);
     const seen = [], outlines = [];
-    for (let i = 0; i < focusables + 2; i++) {
+    let end = null;
+    for (let i = 0; i < limit + 2 && !end; i++) {
       await page.keyboard.press("Tab");
       const f = await page.evaluate(() => {
-        const e = document.activeElement, cs = getComputedStyle(e);
+        const e = document.activeElement;
+        if (!e || e === document.body) return { end: "left" };
+        if (e.dataset.qaStop !== undefined) return { end: e.dataset.qaStop === "0" ? "wrapped" : "trap" };
+        e.dataset.qaStop = String(document.querySelectorAll("[data-qa-stop]").length);
+        const cs = getComputedStyle(e);
         return { inTree: e.tagName === "A" && !!e.closest("nav[data-nav=pages]"), href: e.getAttribute("href"), ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle };
       });
+      end = f.end ?? null;
       if (f.inTree) { seen.push(f.href); outlines.push(f.os !== "none" && f.ow > 0); }
     }
+    assert.ok(end === "left" || end === "wrapped", `no trap: Tab goes round the whole page (${end})`);
     assert.deepEqual(seen, want, "every tree entry, once, in tree (reading) order");
     assert.ok(outlines.every(Boolean), "visible focus indicator on every entry");
     const target = want.find((h) => h !== route) ?? want[0];

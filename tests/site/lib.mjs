@@ -155,14 +155,17 @@ export const withTitle = (title, body, more = "") => `---\ntitle: ${JSON.stringi
 export const bodyOf = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "");
 
 // ---- fixtures: a copy of the site source (the real pages are never touched) ----
-// The copy shares apps/site/node_modules by symlink; the build runs through the same cross-process lock as every npm run.
+// The copy has its own apps/site/node_modules; the build runs through the same cross-process lock as every npm run.
 export function siteCopy() {
   const dir = path.join(scratch("site-copy-"), "site");
   fs.cpSync(SITE, dir, {
     recursive: true,
     filter: (src) => !["node_modules", "dist", ".astro"].includes(path.basename(src)) || path.dirname(src) !== SITE,
   });
-  fs.symlinkSync(path.join(SITE, "node_modules"), path.join(dir, "node_modules"));
+  // A real copy, not a link: Astro cannot compile Starlight's component styles when the modules and the site share no parent
+  // folder (a link out of the system temp folder). FICLONE makes the copy cheap where the file system can clone.
+  fs.cpSync(path.join(SITE, "node_modules"), path.join(dir, "node_modules"), { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
+  process.once("exit", () => fs.rmSync(path.dirname(dir), { recursive: true, force: true }));
   return dir;
 }
 // Edits a file of the copy; `fn` gets the old text (or "" for a new file) and returns the new text.

@@ -7,6 +7,7 @@ Slice [#436](https://github.com/WimSuenens/agent-plugins/issues/436), step 1 · 
 Paths:
 - apps/site/
 - tests/site/
+- design/
 - contracts/436-look-g.md
 shared: none
 
@@ -53,12 +54,12 @@ Measured at the given viewport widths; allow 1px.
 | 1000 | tree 220px and window; no right column |
 | 390 | page padding 10px; top bar sticks at 0, no shadow; one column; side panels hidden |
 
-- Window: path bar, then the page, then the footer line. Article at most 820px wide, padding 28px top, `clamp(16px,4vw,52px)` sides, 40px bottom; paragraphs at most 68ch. Panels padded 14px.
+- Window: path bar, then the page, then the footer line. The article fills the window (its width is the window's inner width) with no maximum for the article or its text, ledes included; padding 28px top, `clamp(16px,4vw,52px)` sides, 40px bottom. Panels padded 14px.
 - No page scrolls sideways at 320px. No word of a heading breaks or overflows, English or Dutch, at 320, 390, 1000, 1280.
 - On a 390 by 844 viewport the `h1` of every page is inside the first screen.
 - Font: JetBrains Mono for all text, controls included; weights 400, 500, 700; served by the site as `woff2` with `font-display: swap`; no other font file is requested.
 - Body 15px, line height 1.7. `h1` `clamp(30px,4.4vw,52px)`, 1.12, 700, -0.02em. `h2` on Home 13px, 700, uppercase, 0.14em, `accent`, 1px rule under; on other pages 19px, 1.4, 700. Code 13.5px (12.5px below 50rem). Labels 12px, 700, 0.14em.
-- Lede: the first paragraph of the page body carries `data-lede` (Home keeps class `lede` too). Home: `clamp(18px,2.1vw,24px)`, 1.55, 500, `accent`, at most 34ch. Other pages: 17px, 500, `accent`.
+- Lede: the first paragraph of the page body carries `data-lede` (Home keeps class `lede` too). Home: `clamp(18px,2.1vw,24px)`, 1.55, 500, `accent`. Other pages: 17px, 500, `accent`.
 
 ## 4. Code blocks
 

@@ -197,12 +197,14 @@ test("390px: 10px page padding, one column, top bar sticks at 0 without the mask
   await ctx.close();
 });
 
-test("1600px: the article keeps its maximum width", async () => {
-  for (const route of [GS, `${BASE}/skills/`]) {
-    const { ctx, page } = await open(route, { viewport: { width: 1600, height: 900 } });
-    const w = await page.evaluate(() => document.querySelector("[data-page-body]").getBoundingClientRect().width);
-    assert.ok(w <= 820 - 2 * 52 + 1, `${route}: page body ${w}px inside an article of at most 820px with 52px sides`);
-    await ctx.close();
+test("1600px and 2552px: the article fills the window, 52px sides", async () => {
+  for (const width of [1600, 2552]) {
+    for (const route of [HOME, GS, `${BASE}/skills/`]) {
+      const { ctx, page } = await open(route, { viewport: { width, height: 900 } });
+      const m = await page.evaluate(() => ({ body: document.querySelector("[data-page-body]").getBoundingClientRect().width, window: document.querySelector("main").clientWidth }));
+      assert.ok(Math.abs(m.body - (m.window - 2 * 52)) <= 1, `${route} at ${width}px: page body ${m.body}px in a window of ${m.window}px`);
+      await ctx.close();
+    }
   }
 });
 
@@ -276,18 +278,19 @@ for (const [width, h1, lede, code] of [[1280, 52, 24, 13.5], [390, 30, 18, 12.5]
   });
 }
 
-test("every page marks its first body paragraph as the lede; paragraphs stay within 68ch, the Home lede within 34ch", async () => {
+test("every page marks its first body paragraph as the lede; no paragraph, ledes included, has a maximum width", async () => {
   for (const route of ROUTES) {
-    const { ctx, page } = await open(route, { viewport: { width: 1600, height: 900 } });
+    const { ctx, page } = await open(route, { viewport: { width: 2552, height: 900 } });
     const m = await page.evaluate(() => {
       const ps = [...document.querySelectorAll("[data-page-body] p")].filter((p) => !p.closest("details[data-toc]"));
-      const inCh = (e) => { const probe = e.appendChild(document.createElement("span")); probe.style.cssText = "position:absolute;visibility:hidden;width:1ch"; const ch = probe.getBoundingClientRect().width; probe.remove(); return e.getBoundingClientRect().width / ch; };
-      return { ledes: document.querySelectorAll("[data-lede]").length, first: ps[0]?.hasAttribute("data-lede"), widest: Math.max(...ps.map(inCh)), lede: inCh(ps[0]) };
+      const room = (e) => { const cs = getComputedStyle(e); return e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+      // a paragraph in a row beside other things (a flex or grid parent) is as wide as its content
+      const narrow = ps.filter((p) => !/flex|grid/.test(getComputedStyle(p.parentElement).display) && room(p.parentElement) - p.getBoundingClientRect().width > 1).map((p) => p.textContent.slice(0, 40));
+      return { ledes: document.querySelectorAll("[data-lede]").length, first: ps[0]?.hasAttribute("data-lede"), max: ps.filter((p) => getComputedStyle(p).maxWidth !== "none").length, narrow };
     });
     await ctx.close();
     assert.deepEqual([m.ledes, m.first], [1, true], `${route}: the first paragraph is the one lede`);
-    assert.ok(m.widest <= 68.5, `${route}: a paragraph is ${m.widest}ch wide`);
-    if (route === HOME || route === `${BASE}/nl/`) assert.ok(m.lede <= 34.5, `${route}: lede ${m.lede}ch`);
+    assert.deepEqual([m.max, m.narrow], [0, []], `${route}: paragraphs as wide as their place`);
   }
 });
 

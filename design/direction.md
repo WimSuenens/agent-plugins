@@ -48,7 +48,7 @@ Breakpoints are shared: below 72rem *(new; prototypes 1100 to 1180 px)* the righ
 
 - **Page:** 14 px page padding, 10 px gaps (10 px padding below 50rem). Top bar 50 px, sticky 14 px from the top, with a solid 14 px `bg` mask above it (`box-shadow: 0 -14px 0 var(--bg)`); below 50rem it sticks at 0 without the mask.
 - **Columns:** 260 px, main window, 270 px (220 px and window below 72rem).
-- **Window:** path bar, article (max 820 px, padding 28 px top, `clamp(16px,4vw,52px)` sides, 40 px bottom; paragraphs max 68ch), footer line. Panels padded 14 px.
+- **Window:** path bar, article (fills the window, no maximum for the article or its text; padding 28 px top, `clamp(16px,4vw,52px)` sides, 40 px bottom), footer line. Panels padded 14 px.
 - **Home:** one column in the article; tiles 4 across, 2 × 2 below 50rem.
 - **Steps:** 11 px square on a 1 px line, 30 px indent (22 px below 50rem).
 
@@ -106,7 +106,7 @@ Fonts are self-hosted `woff2` with `font-display: swap`, and only the active loo
 | h1 other pages | same as Home | `clamp(40px,5vw,60px)` | `clamp(36px,5.4vw,78px)`; below 50rem `clamp(34px,10.4vw,56px)` |
 | h2 Home | 13 px, 700, uppercase, 0.14em, accent, 1 px rule under | 26 px / 1.1, 600 | 22 px / 1.25, 800, uppercase, 125% |
 | h2 other pages | 19 px / 1.4, 700 | 26 px / 1.1, 600 | as Home |
-| Lede Home | `clamp(18px,2.1vw,24px)` / 1.55, 500, accent, max 34ch | `clamp(21px,2.6vw,30px)` / 1.35, 400, max 30ch | `clamp(22px,2.3vw,32px)` / 1.3, 500 |
+| Lede Home | `clamp(18px,2.1vw,24px)` / 1.55, 500, accent | `clamp(21px,2.6vw,30px)` / 1.35, 400, max 30ch | `clamp(22px,2.3vw,32px)` / 1.3, 500 |
 | Lede other pages | 17 px, 500, accent | `clamp(20px,2vw,24px)` | 19 px, 500 |
 | Code (below 50rem) | 13.5 px (12.5) | 14.8 px (13) | 13.5 px (12.5) |
 | Labels | 12 px, 700, 0.14em | 14 px, 700 | DM Mono 11–12 px, uppercase, 0.1em |

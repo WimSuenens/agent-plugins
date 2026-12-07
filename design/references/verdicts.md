@@ -22,3 +22,8 @@
 
 - **Every dimension, accepted**, with what the shared markup changes: G gains the line by the button and the Skills and Agents links on Home; D and A hide the side panels, Home's "On this page" and "step n/4" (visually); D and A show the command line block and A the run diagram; A's dependency diagram stays out. No reason given.
 - **Dutch texts, accepted:** the run diagram and "Vier stappen naar een eerste commando".
+
+## 2026-12-07, #436 step 1, first built version of look G
+
+- **Article width capped at 820 px, rejected:** too much empty space on the right on a large screen. The article and its text, ledes included, now fill the window; the owner chose this over keeping lines at a readable length. G only: D and A keep their own widths.
+- **Fix before merge:** side columns stay in view on long pages; on a phone "On this page" comes after the lede; the theme control looks like a control.

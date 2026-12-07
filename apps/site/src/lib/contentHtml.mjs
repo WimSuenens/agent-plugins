@@ -13,3 +13,10 @@ export function markContent(html, { steps = false, word = "step" } = {}) {
   const items = sections.map((s, i) => `<li><p data-step>${word} ${i + 1}/${sections.length}</p>${s}</li>`);
   return `${intro}<ol data-steps>${items.join("")}</ol>`;
 }
+
+// The body in two halves, cut right after the lede paragraph: the narrow-screen "On this page" goes between them.
+export function splitAfterLede(html) {
+  const lede = /<p\b[^>]*\sdata-lede\b[^>]*>[\s\S]*?<\/p>/.exec(html);
+  const at = lede ? lede.index + lede[0].length : 0;
+  return [html.slice(0, at), html.slice(at)];
+}

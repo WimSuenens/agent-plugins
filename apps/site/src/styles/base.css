@@ -44,16 +44,25 @@ nav[data-lang-switcher] { display: flex; gap: 2px; }
 nav[data-lang-switcher] a { display: grid; place-items: center; min-width: 30px; height: 30px; font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid transparent; }
 nav[data-lang-switcher] a:hover { color: var(--fg); }
 nav[data-lang-switcher] a[aria-current="true"] { color: var(--link); font-weight: 700; border-color: var(--line-strong); }
-[data-theme-control] { position: relative; display: flex; align-items: center; gap: 4px; }
+/* A box with a caret, so that the theme control reads as one. The caret is a flex item over the select's right padding. */
+[data-theme-control] { position: relative; display: flex; align-items: center; gap: 4px; height: 30px; padding-left: 6px; border: 1px solid var(--line-strong); }
+[data-theme-control]:hover { background: var(--inline); }
 [data-theme-control] > svg { pointer-events: none; }
-[data-theme-control] select { width: auto; margin: 0; padding: 4px; font-size: 13px; color: var(--fg); background: transparent; border: 0; appearance: none; cursor: pointer; }
+[data-theme-control] select { width: auto; margin: 0; padding: 4px 22px 4px 2px; font-size: 13px; color: var(--fg); background: transparent; border: 0; appearance: none; cursor: pointer; }
+[data-theme-control]::after { content: "" / ""; width: 6px; height: 6px; margin: -3px 8px 0 -18px; border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
 [data-theme-control] option { color: var(--fg); background: var(--surface); }
 a[data-github], button[data-menu] { display: grid; place-items: center; width: 34px; height: 34px; color: var(--fg); }
+/* The drawing sits as far from the theme box as that box from the language pair. */
+a[data-github] { margin-left: -8px; }
 button[data-menu] { display: none; }
 
 /* ---------- columns ---------- */
 .frame { display: grid; grid-template-columns: 260px minmax(0, 1fr) 270px; gap: 10px; margin-top: 10px; align-items: start; }
 .side-left, .side-right { display: grid; gap: 10px; min-width: 0; }
+/* The side columns stay in view below the top bar (14px + 50px + 10px) and scroll on their own when taller. */
+@media (width >= 50rem) {
+  .side-left, .side-right { position: sticky; top: 74px; max-height: calc(100vh - 88px); overflow-y: auto; }
+}
 nav[data-nav="pages"], nav[data-nav="contents"], [data-panel] { padding: 14px; background: var(--surface); border: 1px solid var(--line); overflow-wrap: anywhere; }
 .panel-label { margin-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--link); }
 .panel-label::before { content: "[ " / ""; }
@@ -82,7 +91,7 @@ nav[data-nav="contents"] ul ul, details[data-toc] ul ul { padding-left: 14px; }
 
 /* ---------- the window ---------- */
 body .frame > main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100vh - 88px); padding: 0; background: var(--surface); border: 1px solid var(--line-strong); }
-.frame > main > :not(nav[data-nav="breadcrumb"], footer) { margin-inline: var(--pad); max-width: 716px; min-width: 0; }
+.frame > main > :not(nav[data-nav="breadcrumb"], footer) { margin-inline: var(--pad); min-width: 0; }
 nav[data-nav="breadcrumb"] { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); text-transform: lowercase; }
 nav[data-nav="breadcrumb"] ol { display: flex; flex-wrap: wrap; overflow-wrap: anywhere; }
 nav[data-nav="breadcrumb"] ol::before { content: "~/agent-plugins/" / ""; }
@@ -92,12 +101,11 @@ nav[data-nav="breadcrumb"] li + li::before { content: "/" / ""; }
 main > footer { margin-top: auto; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 
 h1 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.12; letter-spacing: -.02em; font-weight: 700; }
-p { max-width: 68ch; }
 p[data-draft-notice] { margin-bottom: 18px; }
 [data-page-body] { overflow-wrap: break-word; }
 [data-page-body] :is(p, h3, ul) + :is(p, ul, div), [data-page-body] :is(figure, aside) + p, [data-page-body] p + :is(figure, aside, section, article), [data-page-body] aside + aside { margin-top: 12px; }
 [data-page-body] [data-lede] { margin: 14px 0 22px; font-size: 17px; font-weight: 500; color: var(--accent); }
-[data-page="home"] [data-lede] { max-width: 34ch; font-size: clamp(18px, 2.1vw, 24px); line-height: 1.55; }
+[data-page="home"] [data-lede] { font-size: clamp(18px, 2.1vw, 24px); line-height: 1.55; }
 [data-page-body] h2 { margin: 32px 0 10px; font-size: 19px; line-height: 1.4; font-weight: 700; }
 [data-page="home"] h2 { padding-bottom: 8px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--line); }
 [data-page-body] h3 { margin: 24px 0 6px; font-size: 15px; line-height: 1.4; font-weight: 700; }
@@ -105,7 +113,8 @@ p[data-draft-notice] { margin-bottom: 18px; }
 [data-page-body] :not(pre) > code { padding: .1em .35em; font-size: .88em; background: var(--inline); overflow-wrap: anywhere; }
 [data-field="manual"] { margin-left: 10px; font-size: 12px; color: var(--muted); }
 
-details[data-toc] { display: none; margin-top: 14px; padding: 8px 12px; border: 1px solid var(--line); }
+details[data-toc] { display: none; margin: 0 0 22px; padding: 8px 12px; border: 1px solid var(--line); }
+details[data-toc] ul { list-style: none; }
 details[data-toc] summary { font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--link); cursor: pointer; }
 
 /* ---------- code blocks ---------- */
@@ -164,10 +173,11 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   nav[data-lang-switcher] a { min-width: 28px; }
   a[data-github], [data-corners], [data-panel] { display: none; }
   button[data-menu] { display: grid; }
-  [data-theme-control] { width: 34px; height: 34px; justify-content: center; }
+  [data-theme-control] { width: 34px; height: 34px; justify-content: center; padding: 0; }
+  [data-theme-control]::after { display: none; }
   /* Icon only: the select lies over the drawing. */
   [data-theme-control] label { position: absolute; inset: 0; }
-  [data-theme-control] select { width: 34px; height: 34px; color: transparent; }
+  [data-theme-control] select { width: 100%; height: 100%; padding: 0; color: transparent; }
   :root[data-js]:not([data-menu-open]) :is(.side-left, [data-theme-control]) { display: none; }
   .frame { display: flex; flex-direction: column; align-items: stretch; }
   figure[data-code] pre { padding: 12px; }

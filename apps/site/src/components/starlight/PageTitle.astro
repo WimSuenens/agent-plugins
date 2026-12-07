@@ -1,21 +1,12 @@
 ---
-// The head of main: path bar, draft notice, the one h1 and the narrow-screen "On this page".
+// The head of main: path bar, draft notice and the one h1.
 import Breadcrumb from "../Breadcrumb.astro";
-import TocList from "../TocList.astro";
 import { ui } from "../../i18n/ui.mjs";
 import { getModel } from "../../lib/pages.mjs";
 import { pageOf } from "../../lib/route.mjs";
-import { tocItems } from "../../lib/toc.mjs";
 const { slug, lang } = pageOf(Astro.locals.starlightRoute);
 const t = ui[lang];
-const items = tocItems(Astro.locals.starlightRoute.toc);
 ---
 <Breadcrumb slug={slug} lang={lang} />
 {lang === "nl" && getModel().isDraft(slug) && <p data-draft-notice>{t.draftNotice}</p>}
 <h1 id="_top" data-home={slug === "" ? "" : undefined}>{Astro.locals.starlightRoute.entry.data.title}</h1>
-{items.length > 0 && (
-  <details data-toc>
-    <summary>{t.contentsNav}</summary>
-    <TocList items={items} />
-  </details>
-)}

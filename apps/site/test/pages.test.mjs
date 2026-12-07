@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { loadPages, layoutFaults, headingIdFaults, slugOfHeading, sidebarOf } from "../src/lib/pages.mjs";
 import { rehypePage, tokensOfLine, codeFigure } from "../src/lib/rehypePage.mjs";
-import { markContent } from "../src/lib/contentHtml.mjs";
+import { markContent, splitAfterLede } from "../src/lib/contentHtml.mjs";
 
 const content = (files) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pages-unit-"));
@@ -88,6 +88,11 @@ test("marked content: lede, numbered steps and the last paragraph of the last st
     markContent('<p>a</p><h2 id="x">X</h2><p>b</p><h2 id="y">Y</h2><p>c</p><pre></pre><p>d</p>', { steps: true, word: "stap" }),
     '<p data-lede>a</p><ol data-steps><li><p data-step>stap 1/2</p><h2 id="x">X</h2><p>b</p></li><li><p data-step>stap 2/2</p><h2 id="y">Y</h2><p>c</p><pre></pre><p data-your-turn>d</p></li></ol>',
   );
+});
+
+test("the page body splits right after its lede, for the narrow-screen \"On this page\"", () => {
+  assert.deepEqual(splitAfterLede('<p class="lede" data-lede>a</p>\n<p>b</p>'), ['<p class="lede" data-lede>a</p>', "\n<p>b</p>"]);
+  assert.deepEqual(splitAfterLede("<h2>x</h2><p>b</p>"), ["", "<h2>x</h2><p>b</p>"]);
 });
 
 test("heading ids", () => {

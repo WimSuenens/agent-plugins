@@ -93,6 +93,15 @@ test("marked content: lede, numbered steps and the last paragraph of the last st
 test("the page body splits right after its lede, for the narrow-screen \"On this page\"", () => {
   assert.deepEqual(splitAfterLede('<p class="lede" data-lede>a</p>\n<p>b</p>'), ['<p class="lede" data-lede>a</p>', "\n<p>b</p>"]);
   assert.deepEqual(splitAfterLede("<h2>x</h2><p>b</p>"), ["", "<h2>x</h2><p>b</p>"]);
+  // A page that opens with a section: its first paragraph is the lede, but the disclosure stays above the heading.
+  assert.deepEqual(splitAfterLede('<h2 id="x">X</h2><p data-lede>a</p>'), ["", '<h2 id="x">X</h2><p data-lede>a</p>']);
+});
+
+test("\"your turn\" marks a paragraph, never a code block or a drawing after it", () => {
+  assert.equal(
+    markContent('<p>a</p><h2>X</h2><p>b</p><figure><svg><path d="M0"></path></svg><pre></pre></figure>', { steps: true }),
+    '<p data-lede>a</p><ol data-steps><li><p data-step>step 1/1</p><h2>X</h2><p data-your-turn>b</p><figure><svg><path d="M0"></path></svg><pre></pre></figure></li></ol>',
+  );
 });
 
 test("heading ids", () => {

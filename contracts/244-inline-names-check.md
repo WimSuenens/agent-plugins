@@ -2,6 +2,8 @@
 
 Issue [#244](https://github.com/WimSuenens/agent-plugins/issues/244) · Requirement `docs/requirements/244-inline-names-check.md` · Widens AC-19 of `docs/requirements/188-wiki-shell.md` · Research `docs/research/hand-written-pages-drift.md`
 
+> Superseded in part by [436 Starlight shell](436-starlight-shell.md) section 3: hand-written pages are in `apps/site/src/content/docs/` (English) and `docs/nl/` under it (Dutch); the rules are unchanged.
+
 ## Paths
 
 Paths:

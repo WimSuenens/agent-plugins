@@ -1,0 +1,19 @@
+---
+// A component page of the page tree, in Starlight's shell. Contract: contracts/436-starlight-shell.md section 3.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { registry } from "./registry.mjs";
+import { ui } from "../i18n/ui.mjs";
+import { getModel, headingIdFaults } from "../lib/pages.mjs";
+const { slug, lang } = Astro.props;
+const model = getModel({ componentKeys: Object.keys(registry) });
+const component = registry[model.entry(slug).component];
+const Body = component.body;
+const headings = component.headings(lang);
+for (const id of headingIdFaults(headings.map((h) => h.id))) {
+  throw new Error(`pages: ${slug === "" ? "(home)" : slug}: duplicate heading id "${id}"`);
+}
+const head = slug === "" ? [{ tag: "title", content: ui[lang].title }] : [];
+---
+<StarlightPage frontmatter={{ title: model.heading(slug, lang), head }} headings={headings.map((h) => ({ depth: h.depth, slug: h.id, text: h.text }))}>
+  <Body lang={lang} {...component.props(lang)} />
+</StarlightPage>

@@ -1,9 +1,9 @@
 ---
 import { ui } from "../i18n/ui.mjs";
-// `hrefs` holds the option for each language: the counterpart page, else that language's Home (page tree contract 2.5).
+// `hrefs` holds the same page in each language.
 const { lang, hrefs } = Astro.props;
 ---
 <nav data-nav="language" data-lang-switcher aria-label={ui[lang].langNav}>
-  <a href={hrefs.en} data-lang="en" hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>English</a>
-  <a href={hrefs.nl} data-lang="nl" hreflang="nl" lang="nl" aria-current={lang === "nl" ? "true" : undefined}>Nederlands</a>
+  <a href={hrefs.en} data-lang="en" hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN <span class="sr-only">English</span></a>
+  <a href={hrefs.nl} data-lang="nl" hreflang="nl" lang="nl" aria-current={lang === "nl" ? "true" : undefined}>NL <span class="sr-only">Nederlands</span></a>
 </nav>

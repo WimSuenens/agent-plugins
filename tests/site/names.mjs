@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { REPO, SITE, PLUGINS, skillSources, parseFrontmatter } from "./lib.mjs";
 
-export const CONTENT = path.join(SITE, "src/content/pages");
+export const CONTENT = path.join(SITE, "src/content/docs");
 
 // Commands: what the page names must exist in the repository.
 export function commandsIn(codeBlocks) {
@@ -118,21 +118,13 @@ export function unknownNames(tokens, opts = {}) {
   return [...unknownCommands(tokens, sources, pluginsDir, listed), ...unknownAgentPaths(tokens, text)];
 }
 
-// ---- The pages: every *.md under <contentDir>/<lang>/, computed from the folder.
+// ---- The pages: every *.md under <contentDir>, at any depth, computed from the folder. Contract 436: the English files sit at
+// the top and a translation in a folder of its own, so the label is the path inside the folder.
 export function handWrittenPages(contentDir = CONTENT) {
-  const out = [];
-  if (!fs.existsSync(contentDir)) return out;
-  for (const lang of fs.readdirSync(contentDir, { withFileTypes: true })) {
-    if (!lang.isDirectory()) continue;
-    (function walk(d, rel) {
-      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-        const p = path.join(d, e.name);
-        if (e.isDirectory()) walk(p, [...rel, e.name]);
-        else if (e.name.endsWith(".md")) out.push({ lang: lang.name, file: [...rel, e.name].join("/"), label: `${lang.name}/${[...rel, e.name].join("/")}`, path: p });
-      }
-    })(path.join(contentDir, lang.name), []);
-  }
-  return out.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+  if (!fs.existsSync(contentDir)) return [];
+  return fs.readdirSync(contentDir, { recursive: true }).map((f) => String(f).split(path.sep).join("/"))
+    .filter((f) => f.endsWith(".md")).sort()
+    .map((label) => ({ label, path: path.join(contentDir, label) }));
 }
 export function pageFaults(pages, opts = {}) {
   return pages.flatMap((pg) => unknownNames(backtickedTokens(pg.text), opts).map((f) => `${pg.label}: ${f}`));

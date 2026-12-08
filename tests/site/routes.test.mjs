@@ -24,19 +24,18 @@ async function read(route) {
     lang: document.documentElement.lang,
     title: document.title,
     h1: [...document.querySelectorAll("h1")].map((e) => e.textContent.trim()),
-    h2: [...document.querySelectorAll("h2")].map((e) => e.textContent.trim()),
+    h2: [...document.querySelectorAll("main [data-page-body] h2")].map((e) => e.textContent.trim()),
     lede: document.querySelector("p.lede")?.textContent.trim() ?? null,
-    // body text and body links only: the breadcrumb, contents, see-also (navs) and the draft notice are checked in wiki.test.mjs
-    mainParas: [...document.querySelectorAll("main p")].filter((e) => !e.closest("nav") && !e.hasAttribute("data-draft-notice")).map((e) => e.textContent.trim()),
-    mainLinks: [...document.querySelectorAll("main a[href]")].filter((e) => !e.closest("nav")).map((e) => e.getAttribute("href")),
+    // body text and body links only (contract 436: [data-page-body]); the shell parts of main are checked through oracle.checkPage
+    mainParas: [...document.querySelectorAll("main [data-page-body] p")].filter((e) => !e.closest("nav, details[data-toc]")).map((e) => e.textContent.trim()),
+    mainLinks: [...document.querySelectorAll("main [data-page-body] a[href]")].filter((e) => !e.closest("nav, details[data-toc]")).map((e) => e.getAttribute("href")),
     mainText: document.querySelector("main")?.innerText ?? "",
     switcher: [...document.querySelectorAll("nav[data-lang-switcher] a")].map((a) => ({
-      href: a.getAttribute("href"), text: a.textContent.trim(), hreflang: a.getAttribute("hreflang"),
+      href: a.getAttribute("href"), text: a.textContent.trim().replace(/\s+/g, " "), hreflang: a.getAttribute("hreflang"),
       lang: a.getAttribute("lang"), current: a.getAttribute("aria-current"), dataLang: a.dataset.lang,
     })),
     switcherNav: document.querySelector("nav[data-lang-switcher]")?.getAttribute("aria-label"),
     switcherInTopbar: !!document.querySelector("header[data-test=topbar] nav[data-lang-switcher]"),
-    scripts: [...document.querySelectorAll("script")].map((s) => ({ src: s.getAttribute("src"), inHead: !!s.closest("head"), len: s.textContent.length })),
     alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")]),
   }));
   await page.close();
@@ -100,7 +99,7 @@ test("AC-3 every internal reference starts with the base and resolves; an un-bas
       [...document.querySelectorAll("[href],[src]")].map((e) => ({ tag: e.tagName, v: e.getAttribute("href") ?? e.getAttribute("src") })));
     await page.close();
     for (const { tag, v } of hrefs) {
-      if (/^(https?:|mailto:|data:)/.test(v) || v.startsWith("#")) continue;
+      if (/^(https?:|mailto:|data:)/.test(v) || v.startsWith("#")) continue; // the GitHub link and absolute alternates
       assert.ok(v.startsWith(`${BASE}/`), `${route}: <${tag}> ${v} lacks the base path`);
       refs.add(v);
     }
@@ -129,7 +128,7 @@ test("AC-3 the base is configurable: a build with SITE_BASE=/zz-qa prefixes ever
   for (const f of htmlFiles(b.dist)) {
     const html = fs.readFileSync(path.join(b.dist, f), "utf8");
     assert.ok(!/(?<!WimSuenens)\/agent-plugins\//.test(html), `${f} hard-codes /agent-plugins/`);
-    const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((v) => !/^(https?:|#|mailto:)/.test(v));
+    const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((v) => !/^(https?:|#|mailto:|data:)/.test(v));
     assert.ok(refs.length > 0);
     for (const v of refs) assert.ok(v.startsWith("/zz-qa/"), `${f}: ${v}`);
   }
@@ -166,8 +165,8 @@ test("AC-5 every page: switcher in the top bar, two real links, own-language lab
     const [en, nl] = d.switcher;
     const wantEn = here.lang === "en" ? route : o.exists(here.slug, "en") ? o.href(here.slug, "en") : o.home("en");
     const wantNl = here.lang === "nl" ? route : o.exists(here.slug, "nl") ? o.href(here.slug, "nl") : o.home("nl");
-    assert.deepEqual([en.text, en.href, en.hreflang, en.lang, en.dataLang], ["English", wantEn, "en", "en", "en"], route);
-    assert.deepEqual([nl.text, nl.href, nl.hreflang, nl.lang, nl.dataLang], ["Nederlands", wantNl, "nl", "nl", "nl"], route);
+    assert.deepEqual([en.text, en.href, en.hreflang, en.lang, en.dataLang], ["EN English", wantEn, "en", "en", "en"], route);
+    assert.deepEqual([nl.text, nl.href, nl.hreflang, nl.lang, nl.dataLang], ["NL Nederlands", wantNl, "nl", "nl", "nl"], route);
     const wantCurrent = here.lang;
     for (const s of d.switcher) {
       if (s.dataLang === wantCurrent) assert.equal(s.current, "true", `${route}: ${s.text} current`);
@@ -177,16 +176,13 @@ test("AC-5 every page: switcher in the top bar, two real links, own-language lab
   }
 });
 
-test("AC-12 exactly one inline head script per page, short, no framework, no script files", async () => {
-  for (const route of ROUTES) {
-    const d = await read(route);
-    assert.equal(d.scripts.length, 1, `${route}: scripts ${JSON.stringify(d.scripts)}`);
-    assert.equal(d.scripts[0].src, null);
-    assert.ok(d.scripts[0].inHead);
-    assert.ok(d.scripts[0].len > 20 && d.scripts[0].len < 1500, `script length ${d.scripts[0].len}`);
+test("436 no island, no search index and no script from another origin in the output", () => {
+  assert.deepEqual(allFiles(dist).filter((f) => /(^|\/)pagefind(\/|$)/.test(f)), [], "no pagefind folder");
+  for (const f of htmlFiles(dist)) {
+    const html = fs.readFileSync(path.join(dist, f), "utf8");
+    assert.ok(!/<astro-island/.test(html), `${f}: no astro-island`);
+    for (const m of html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) assert.ok(m[1].startsWith(`${BASE}/`), `${f}: script ${m[1]}`);
   }
-  assert.deepEqual(allFiles(dist).filter((f) => /\.(m?js|ts)$/.test(f)), [], "no script file in the output");
-  for (const f of htmlFiles(dist)) assert.ok(!/astro-island|<script[^>]+src=/.test(fs.readFileSync(path.join(dist, f), "utf8")), f);
 });
 
 test("AC-12 scripts disabled: all content and working links remain", async () => {

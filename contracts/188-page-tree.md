@@ -21,6 +21,8 @@ shared: CONTEXT.md
 
 > Superseded in part by [225 reference section](225-reference-section.md): section 1 (the initial array: Reference is no longer English only and no longer carries `alsoListedIn`; Skills and Agents entries are added), section 2.2 (the Dutch Reference link example) and section 4 (the registry keys).
 
+> Superseded in part by [436 Starlight shell](436-starlight-shell.md): see [436 changed expectations](436-changed-expectations.md) section 4.
+
 ## 1. The seam: one data file
 
 `apps/site/src/data/pages.mjs` exports `pages`, an array. It is data only: no import, no function. Adding a page is one edit to this array plus the page's content file (section 3). Entry shape:

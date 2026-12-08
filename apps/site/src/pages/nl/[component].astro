@@ -1,0 +1,11 @@
+---
+import ComponentPage from "../../components/ComponentPage.astro";
+import { registry } from "../../components/registry.mjs";
+import { componentPaths } from "../../lib/componentPaths.mjs";
+
+export function getStaticPaths() {
+  return componentPaths(Object.keys(registry));
+}
+const { slug } = Astro.props;
+---
+<ComponentPage slug={slug} lang="nl" />

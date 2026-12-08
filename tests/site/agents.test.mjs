@@ -470,7 +470,9 @@ test("AC-8 control: the typed-count scan can fail", () => {
 test("AC-8 no page source (pages.mjs, a content file, a UI string) holds a typed count of skills, agents or plugins", async () => {
   const src = path.join(SITE, "src");
   const files = ["data/pages.mjs", "i18n/ui.mjs"];
-  for (const lang of ["en", "nl"]) for (const f of fs.readdirSync(path.join(src, "content/pages", lang))) files.push(`content/pages/${lang}/${f}`);
+  const content = fs.readdirSync(path.join(src, "content/docs"), { recursive: true }).map(String).filter((f) => f.endsWith(".md"));
+  assert.ok(content.length >= 2, "the content files are found");
+  for (const f of content) files.push(`content/docs/${f}`);
   for (const f of files) {
     const text = fs.readFileSync(path.join(src, f), "utf8");
     assert.ok(!COUNT_WORDS.test(text), `${f}: a count typed next to skills, agents or plugins`);

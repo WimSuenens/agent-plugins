@@ -114,7 +114,7 @@ export function allFiles(dist) {
 
 // Static server over a build folder, mounted under `base` ("" = served at the root).
 export function serve(dist, base = BASE) {
-  const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+  const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".xml": "application/xml" };
   const server = http.createServer((rq, rs) => {
     let p = decodeURIComponent(new URL(rq.url, "http://x").pathname);
     if (base && !(p === base || p.startsWith(base + "/"))) { rs.writeHead(404); return rs.end("outside base"); }
@@ -147,15 +147,25 @@ export const ROUTES = [...EN_ROUTES, ...NL_ROUTES];
 export const routeOf = (file, base = BASE) => `${base}/${file.replace(/index\.html$/, "")}`;
 export const langOf = (route, base = BASE) => (route === `${base}/nl/` || route.startsWith(`${base}/nl/`) ? "nl" : "en");
 
+// Hand-written content (contract 436-starlight-shell section 3): English at the top of src/content/docs, Dutch under nl/.
+export const CONTENT_DIR = "src/content/docs";
+export const contentRel = (slug, lang = "en") => `${CONTENT_DIR}/${lang === "nl" ? "nl/" : ""}${slug}.md`;
+export const withTitle = (title, body, more = "") => `---\ntitle: ${JSON.stringify(title)}\n${more}---\n\n${body}`;
+// Strips the front matter of a content file.
+export const bodyOf = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "");
+
 // ---- fixtures: a copy of the site source (the real pages are never touched) ----
-// The copy shares apps/site/node_modules by symlink; the build runs through the same cross-process lock as every npm run.
+// The copy has its own apps/site/node_modules; the build runs through the same cross-process lock as every npm run.
 export function siteCopy() {
   const dir = path.join(scratch("site-copy-"), "site");
   fs.cpSync(SITE, dir, {
     recursive: true,
     filter: (src) => !["node_modules", "dist", ".astro"].includes(path.basename(src)) || path.dirname(src) !== SITE,
   });
-  fs.symlinkSync(path.join(SITE, "node_modules"), path.join(dir, "node_modules"));
+  // A real copy, not a link: Astro cannot compile Starlight's component styles when the modules and the site share no parent
+  // folder (a link out of the system temp folder). FICLONE makes the copy cheap where the file system can clone.
+  fs.cpSync(path.join(SITE, "node_modules"), path.join(dir, "node_modules"), { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
+  process.once("exit", () => fs.rmSync(path.dirname(dir), { recursive: true, force: true }));
   return dir;
 }
 // Edits a file of the copy; `fn` gets the old text (or "" for a new file) and returns the new text.
@@ -181,7 +191,8 @@ export function buildCopy(copy, { base = BASE, plugins = PLUGINS, script = "buil
   return { dist, status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}`, stdout: r.stdout ?? "" };
 }
 
-// Reads one built page in a browser context (scripts as the caller's context allows) and returns the facts the wiki tests need.
+// Reads one built page in a browser context (scripts as the caller's context allows) and returns the facts the shell tests need
+// (hooks of contract 436-starlight-shell section 4).
 export async function readPage(ctx, origin, route) {
   const page = await ctx.newPage();
   const resp = await page.goto(origin + route);
@@ -189,10 +200,8 @@ export async function readPage(ctx, origin, route) {
   const d = await page.evaluate(() => {
     const t = (e) => e.textContent.trim().replace(/\s+/g, " ");
     const link = (a) => ({ text: t(a), href: a.getAttribute("href"), lang: a.getAttribute("lang"), hreflang: a.getAttribute("hreflang"), current: a.getAttribute("aria-current") });
-    const navs = [...document.querySelectorAll("nav")].map((n) => ({
-      hook: n.dataset.nav ?? null, name: n.getAttribute("aria-label"), labelledby: n.getAttribute("aria-labelledby"),
-      links: [...n.querySelectorAll("a[href]")].map(link),
-    }));
+    const nameOf = (n) => n.getAttribute("aria-label")?.trim() || (n.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean).map((id) => (document.getElementById(id) ? t(document.getElementById(id)) : "")).join(" ").trim();
+    const navs = [...document.querySelectorAll("nav")].map((n) => ({ hook: n.dataset.nav ?? null, name: nameOf(n), links: [...n.querySelectorAll("a[href]")].map(link) }));
     const nav = (h) => document.querySelector(`nav[data-nav="${h}"]`);
     const items = (h) => [...(nav(h)?.querySelectorAll("li") ?? [])].map((li) => ({
       own: [...li.childNodes].filter((c) => c.nodeType === 3 || (c.nodeType === 1 && c.tagName !== "UL" && c.tagName !== "OL")).map((c) => c.textContent).join(" ").trim().replace(/\s+/g, " "),
@@ -200,30 +209,55 @@ export async function readPage(ctx, origin, route) {
       current: li.getAttribute("aria-current"),
       depth: (() => { let d = 0; for (let e = li.parentElement; e && e !== nav(h); e = e.parentElement) if (e.tagName === "UL" || e.tagName === "OL") d++; return d; })(),
     }));
+    // The tree: every link in order, with the label of the innermost group (a list item that is not itself a link) around it.
+    const groupOf = (a) => {
+      for (let e = a.parentElement; e && e !== nav("pages"); e = e.parentElement) {
+        if (e.tagName !== "LI" || e.querySelector(":scope > a")) continue;
+        const copy = e.cloneNode(true);
+        copy.querySelectorAll("ul, ol, svg").forEach((x) => x.remove());
+        return t(copy);
+      }
+      return null;
+    };
+    const treeLinks = [...(nav("pages")?.querySelectorAll("a[href]") ?? [])].map((a) => ({ ...link(a), group: groupOf(a) }));
     const main = document.querySelector("main");
+    const body = main?.querySelector("[data-page-body]");
+    const inBody = (s) => [...(body?.querySelectorAll(s) ?? [])].filter((e) => !e.closest("details[data-toc]"));
+    const parts = [["nav[data-nav=breadcrumb]", "breadcrumb"], ["p[data-draft-notice]", "draft"], ["h1", "h1"], ["[data-page-body]", "body"], ["nav[data-nav=see-also]", "see-also"], ['a[rel="prev"]', "prev"], ['a[rel="next"]', "next"], ["footer", "footer"]];
+    const mainSeq = [...(main?.querySelectorAll(parts.map((p) => p[0]).join(", ")) ?? [])]
+      .filter((e) => !(e.matches("footer") && e.closest("[data-page-body]")))
+      .map((e) => parts.find((p) => e.matches(p[0]))[1]);
+    const toc = [...document.querySelectorAll("details[data-toc]")];
     return {
-      lang: document.documentElement.lang, title: document.title,
-      h1: [...document.querySelectorAll("h1")].map(t),
+      lang: document.documentElement.lang, title: document.title, look: document.documentElement.dataset.look ?? null,
+      h1: [...document.querySelectorAll("h1")].map(t), h1Id: document.querySelector("main h1")?.id ?? null,
       headings: [...(main?.querySelectorAll("h2, h3") ?? [])].map((h) => ({ level: Number(h.tagName[1]), id: h.id, text: t(h) })),
-      navs, treeItems: items("pages"), crumbItems: items("breadcrumb"), contentsItems: items("contents"), seeAlsoItems: items("see-also"),
+      navs, treeLinks, crumbItems: items("breadcrumb"), contentsItems: items("contents"), seeAlsoItems: items("see-also"),
       hasNav: Object.fromEntries(["site", "language", "pages", "breadcrumb", "contents", "see-also"].map((h) => [h, document.querySelectorAll(`nav[data-nav="${h}"]`).length])),
       treeCurrent: [...(nav("pages")?.querySelectorAll('[aria-current="page"]') ?? [])].map(t),
-      mains: document.querySelectorAll("main").length,
+      mains: document.querySelectorAll("main").length, bodies: document.querySelectorAll("main [data-page-body]").length,
       draftNotices: [...document.querySelectorAll("[data-draft-notice]")].map(t),
       switcher: [...document.querySelectorAll("nav[data-lang-switcher] a")].map((a) => ({ ...link(a), dataLang: a.dataset.lang })),
       topLinks: [...document.querySelectorAll("header[data-test=topbar] a")].map(link),
-      mainParas: [...(main?.querySelectorAll("p") ?? [])].map(t),
-      mainLinks: [...(main?.querySelectorAll("a[href]") ?? [])].map((a) => a.getAttribute("href")),
-      codeBlocks: [...(main?.querySelectorAll("pre") ?? [])].map((p) => p.textContent.replace(/\s+$/, "")),
-      preTabindex: [...(main?.querySelectorAll("pre") ?? [])].map((p) => p.getAttribute("tabindex")),
+      siteLinks: [...(nav("site")?.querySelectorAll("a[href]") ?? [])].map(link),
+      mainParas: inBody("p").map(t),
+      mainLinks: inBody("a[href]").map((a) => a.getAttribute("href")),
+      codeBlocks: inBody("pre").map((p) => p.textContent.replace(/\s+$/, "")),
       alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")]),
-      scripts: document.querySelectorAll("script").length,
-      details: document.querySelectorAll("details").length,
-      // source order: indexes of the landmarks in document order
-      order: (() => {
-        const all = [...document.querySelectorAll("a.skip-link, header[data-test=topbar], nav[data-nav=pages], main, footer")];
-        return all.map((e) => (e.matches("a.skip-link") ? "skip" : e.matches("header") ? "topbar" : e.matches("nav") ? "tree" : e.tagName.toLowerCase()));
-      })(),
+      prev: main?.querySelector('a[rel="prev"]')?.getAttribute("href") ?? null,
+      next: main?.querySelector('a[rel="next"]')?.getAttribute("href") ?? null,
+      mainSeq,
+      footer: [...(main?.querySelectorAll("footer") ?? [])].map(t).join(" "),
+      strayMainSections: [...(main?.querySelectorAll("section") ?? [])].filter((s) => !s.closest("[data-page-body]")).length,
+      toc: toc.map((e) => ({
+        open: e.open, summary: e.querySelector(":scope > summary") ? t(e.querySelector(":scope > summary")) : null, hrefs: [...e.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
+        isNav: e.matches("nav") || !!e.querySelector("nav") || !!e.closest("nav"), inMain: !!e.closest("main"),
+        afterH1: !!(document.querySelector("h1").compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING),
+        beforeFirstH2: !main.querySelector("h2") || !!(e.compareDocumentPosition(main.querySelector("h2")) & Node.DOCUMENT_POSITION_FOLLOWING),
+      })),
+      // source order: the landmarks in document order
+      order: [...document.querySelectorAll('a[href="#_top"], header[data-test=topbar], nav[data-nav=pages], main, nav[data-nav=contents]')]
+        .map((e) => (e.matches('a[href="#_top"]') ? "skip" : e.matches("header") ? "topbar" : e.matches("main") ? "main" : e.dataset.nav === "pages" ? "tree" : "contents")),
       mainContains: { crumb: !!main?.querySelector("nav[data-nav=breadcrumb]"), contents: !!main?.querySelector("nav[data-nav=contents]"), seeAlso: !!main?.querySelector("nav[data-nav=see-also]"), tree: !!main?.querySelector("nav[data-nav=pages]") },
       html: document.documentElement.outerHTML,
     };

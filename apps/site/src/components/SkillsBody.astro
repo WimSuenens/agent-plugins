@@ -5,7 +5,7 @@ const t = ui[lang];
 const en = lang === "nl" ? "en" : undefined;
 const sentence = t.skillsCountSentence.split(/(\{skills\}|\{plugins\})/);
 ---
-<p>{t.skillsIntro}</p>
+<p data-lede>{t.skillsIntro}</p>
 <p data-field="count-sentence">{sentence.map((part) => part === "{skills}" ? <span data-count="skills">{counts.skills}</span> : part === "{plugins}" ? <span data-count="skill-plugins">{counts.skillPlugins}</span> : part)}</p>
 {lang === "nl" && <p data-field="english-note">{t.englishNote}</p>}
 {groups.map((g) => (

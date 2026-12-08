@@ -1,0 +1,25 @@
+---
+import TocList from "../TocList.astro";
+import { ui } from "../../i18n/ui.mjs";
+import { pageOf } from "../../lib/route.mjs";
+import { tocItems } from "../../lib/toc.mjs";
+const { slug, lang } = pageOf(Astro.locals.starlightRoute);
+const t = ui[lang];
+const items = tocItems(Astro.locals.starlightRoute.toc);
+---
+{items.length > 0 && (
+  <nav data-nav="contents" aria-labelledby="contents-label">
+    <p class="panel-label" id="contents-label">{t.contentsNav}</p>
+    <TocList items={items} />
+  </nav>
+)}
+{slug === "getting-started" && (
+  <aside data-panel="needs" aria-labelledby="panel-needs">
+    <p class="panel-label" id="panel-needs">{t.needsLabel}</p>
+    <dl>
+      <dt>{t.needsClaude}</dt> <dd>{t.needsRequired}</dd>
+      <dt>{t.needsRepo}</dt> <dd>{t.needsForFactory}</dd>
+      <dt>gh</dt> <dd>{t.needsForFactory}</dd>
+    </dl>
+  </aside>
+)}

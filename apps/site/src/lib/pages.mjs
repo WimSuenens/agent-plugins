@@ -1,13 +1,15 @@
 // The page tree model: the only module that reads src/data/pages.mjs, validates it and derives from it.
-// Contract: contracts/188-page-tree.md. Plain Node, no Astro imports, so it can be unit tested and run from the config.
+// Contract: contracts/188-page-tree.md, as changed by contracts/436-starlight-shell.md section 3. Plain Node, no Astro imports, so it can be unit tested and run from the config.
 import fs from "node:fs";
 import path from "node:path";
+import { parse as parseYaml } from "yaml";
 import { pages as defaultPages } from "../data/pages.mjs";
 
 export const LANGS = ["en", "nl"];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const viteEnv = import.meta.env;
-const CONTENT_ROOT = "src/content/pages";
+const CONTENT_ROOT = "src/content/docs";
+const FRONT_MATTER_KEYS = ["title", "steps"];
 
 const label = (slug) => (slug === "" ? "(home)" : String(slug));
 
@@ -49,12 +51,43 @@ export function headingIdFaults(ids) {
   return out;
 }
 
-function listMarkdown(dir) {
+// Every file under the content folder (dot files left out), as paths relative to it.
+function listFiles(dir, rel = "") {
+  let items;
   try {
-    return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
+    items = fs.readdirSync(path.join(dir, rel), { withFileTypes: true });
   } catch {
     return [];
   }
+  return items
+    .filter((e) => !e.name.startsWith("."))
+    .flatMap((e) => (e.isDirectory() ? listFiles(dir, `${rel}${e.name}/`) : [`${rel}${e.name}`]))
+    .sort();
+}
+
+function frontMatter(text) {
+  const m = /^---\n([\s\S]*?)\n---(\n|$)/.exec(text);
+  if (!m) return { data: {}, body: text };
+  let data = null;
+  try {
+    data = parseYaml(m[1]);
+  } catch {
+    // Astro reports invalid YAML itself, naming the file.
+  }
+  return { data: data ?? {}, body: text.slice(m[0].length) };
+}
+
+// The Starlight sidebar of the page tree: Home first, then its children; a page with children is a group labelled with
+// its title, holding the page's own link first. Reads raw entries, so the config can call it before validation.
+export function sidebarOf(entries) {
+  const translated = (e) => (e.title?.nl ? { translations: { nl: e.title.nl } } : {});
+  const link = (e) => ({ label: e.title?.en, ...translated(e), link: e.slug === "" ? "/" : `/${e.slug}/` });
+  const node = (e) => {
+    const kids = entries.filter((c) => c.parent === e.slug && c.slug !== "" && c.slug !== e.slug);
+    return kids.length ? { label: e.title?.en, ...translated(e), items: [link(e), ...kids.map(node)] } : link(e);
+  };
+  const home = entries.find((e) => e.slug === "");
+  return home ? [link(home), ...entries.filter((e) => e.parent === "" && e.slug !== "").map(node)] : [];
 }
 
 export function loadPages(entries = defaultPages, opts = {}) {
@@ -73,6 +106,7 @@ export function loadPages(entries = defaultPages, opts = {}) {
     if (e.slug === "nl") fail(e.slug, "reserved slug");
     else if (e.slug !== "" && !SLUG.test(e.slug)) fail(e.slug, "invalid slug");
     if (!e.title?.en) fail(e.slug, "missing English title");
+    if (!e.title?.nl) fail(e.slug, "missing Dutch title");
     if (e.source !== "markdown" && e.source !== "component") fail(e.slug, `invalid source "${e.source}"`);
   }
   if (faults.length) throw new Error(faults.join("\n"));
@@ -93,20 +127,11 @@ export function loadPages(entries = defaultPages, opts = {}) {
       }
     }
     for (const s of e.seeAlso ?? []) if (!by.has(s)) fail(e.slug, `see-also "${s}" does not exist`);
-    for (const l of LANGS) {
-      if (exists(e.slug, l) && e.slug !== "" && typeof e.parent === "string" && by.has(e.parent) && !exists(e.parent, l)) {
-        fail(e.slug, `parent "${e.parent}" has no ${l} page`);
-      }
-    }
     if (e.source === "component") {
       if (!e.component || (componentKeys && !componentKeys.includes(e.component))) fail(e.slug, `unknown component "${e.component}"`);
     }
-    for (const l of e.alsoListedIn ?? []) if (exists(e.slug, l)) fail(e.slug, `alsoListedIn conflicts with title.${l}`);
-    if (e.review !== undefined) {
-      if (!exists(e.slug, "nl")) fail(e.slug, "review status on a page with no Dutch title");
-      const v = e.review?.nl;
-      if (v !== undefined && v !== "draft" && v !== "reviewed") fail(e.slug, `review.nl "${v}" must be "draft" or "reviewed"`);
-    }
+    const v = e.review?.nl;
+    if (v !== undefined && v !== "draft" && v !== "reviewed") fail(e.slug, `review.nl "${v}" must be "draft" or "reviewed"`);
   }
   if (faults.length) throw new Error(faults.join("\n"));
 
@@ -117,15 +142,19 @@ export function loadPages(entries = defaultPages, opts = {}) {
     const target = m[1] ? "nl" : "en";
     return exists(m[2], target);
   };
+  const heading = (slug, lang) => by.get(slug).heading?.[lang] || by.get(slug).title[lang];
+  const want = new Set();
   for (const l of LANGS) {
-    const want = new Set();
     for (const e of by.values()) {
-      if (e.source !== "markdown" || !exists(e.slug, l)) continue;
-      const rel = `${CONTENT_ROOT}/${l}/${e.slug}.md`;
-      want.add(`${e.slug}.md`);
-      const file = path.join(contentDir, l, `${e.slug}.md`);
+      if (e.source !== "markdown") continue;
+      const name = `${l === "nl" ? "nl/" : ""}${e.slug}.md`;
+      const rel = `${CONTENT_ROOT}/${name}`;
+      want.add(name);
+      const file = path.join(contentDir, name);
       if (!fs.existsSync(file)) { fail(e.slug, `missing content file ${rel}`); continue; }
-      const text = fs.readFileSync(file, "utf8");
+      const { data, body: text } = frontMatter(fs.readFileSync(file, "utf8"));
+      if (data.title !== heading(e.slug, l)) failFile(rel, "title does not match the page tree");
+      for (const key of Object.keys(data)) if (!FRONT_MATTER_KEYS.includes(key)) failFile(rel, `front matter key "${key}" is not allowed`);
       for (const f of layoutFaults(text)) failFile(rel, f);
       const body = outsideCode(text);
       const ids = [...body.matchAll(/^#{2,3}[ \t]+(.+?)[ \t#]*$/gm)].map((m) => slugOfHeading(m[1]));
@@ -135,57 +164,37 @@ export function loadPages(entries = defaultPages, opts = {}) {
         if (!p.startsWith("//") && !inTree(p)) failFile(rel, `body link "${m[1]}" is not a page of the page tree`);
       }
     }
-    for (const f of listMarkdown(path.join(contentDir, l))) {
-      if (!want.has(f)) faults.push(`pages: content file ${CONTENT_ROOT}/${l}/${f} has no page tree entry`);
-    }
+  }
+  for (const f of listFiles(contentDir)) {
+    if (!want.has(f)) faults.push(`pages: content file ${CONTENT_ROOT}/${f} has no page tree entry`);
   }
   if (faults.length) throw new Error(faults.join("\n"));
 
   // ---- derived structures ----
   const href = (slug, lang) => `${base}/${lang === "nl" ? "nl/" : ""}${slug === "" ? "" : `${slug}/`}`;
-  const listed = (slug, lang) => exists(slug, lang) || Boolean(by.get(slug)?.alsoListedIn?.includes(lang));
   const title = (slug, lang) => by.get(slug).title[lang];
-  const heading = (slug, lang) => by.get(slug).heading?.[lang] || title(slug, lang);
-  // A link to a page listed in `lang`: the page itself, or (listed, not built) the English page, marked as English.
-  const link = (slug, lang) =>
-    exists(slug, lang)
-      ? { slug, href: href(slug, lang), label: title(slug, lang) }
-      : { slug, href: href(slug, "en"), label: title(slug, "en"), lang: "en", hreflang: "en" };
-  const children = (slug) => [...by.values()].filter((e) => e.parent === slug && e.slug !== "");
-  const tree = (lang) => {
-    const node = (slug) => ({ ...link(slug, lang), children: children(slug).filter((c) => listed(c.slug, lang)).map((c) => node(c.slug)) });
-    return listed("", lang) ? [node("")] : [];
-  };
+  const link = (slug, lang) => ({ slug, href: href(slug, lang), label: title(slug, lang) });
   const breadcrumb = (slug, lang) => {
     const chain = [];
     for (let s = slug; s !== null && s !== undefined; s = by.get(s).parent) chain.unshift(s);
-    return chain.map((s) => ({ slug: s, href: href(s, lang), label: title(s, lang) }));
+    return chain.map((s) => link(s, lang));
   };
-  const seeAlso = (slug, lang) => (by.get(slug).seeAlso ?? []).filter((s) => exists(s, lang)).map((s) => ({ slug: s, href: href(s, lang), label: title(s, lang) }));
-  const counterpart = (slug, lang) => {
-    const other = lang === "en" ? "nl" : "en";
-    return exists(slug, other) ? slug : null;
-  };
-  const switchHref = (slug, from, to) => (from === to ? href(slug, to) : exists(slug, to) ? href(slug, to) : href("", to));
+  const seeAlso = (slug, lang) => (by.get(slug).seeAlso ?? []).map((s) => link(s, lang));
   const isDraft = (slug) => exists(slug, "nl") && by.get(slug).review?.nl !== "reviewed";
   const drafts = () => [...by.values()].filter((e) => isDraft(e.slug)).map((e) => href(e.slug, "nl")).sort();
 
   return {
     base,
     entry: (slug) => by.get(slug),
-    exists,
     href,
     title,
     heading,
     link,
-    tree,
     breadcrumb,
     seeAlso,
-    counterpart,
-    switchHref,
     isDraft,
     drafts,
-    routes: (lang) => [...by.values()].filter((e) => exists(e.slug, lang)).map((e) => e.slug),
+    routes: () => [...by.keys()],
     draftLine: () => `pages: dutch drafts: ${drafts().join(" ") || "none"}`,
   };
 }

@@ -18,6 +18,7 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - When a fix moves one gate input out of the worktree ("save it fresh to a mktemp file"), check the sibling inputs that stand in for it. In item 350 the brief file's path list was still read from the worktree by skip.sh and the diff check. Item 350 round 3.
 - Briefs read by commit sha: `git log -1 --format=%s` with a "starts with" check accepts `k=12` for `k=1`, and `git show <sha>:<file>` prints a file the commit did not change. Recommend an exact subject plus `git show --name-only --format= <sha>`. Item 350.
 - Never write the literal home-prefix patterns you searched for in a review or result. The post-text scan and `test_release64.sh` ac45 read them as a home path. Say "no home-directory path" instead, and run `post-text.sh scan` on the review before hand-back. Item 348.
+- Static site (`apps/site`) slices: audit plus a lockfile script (registry URL, sha512, install scripts, changed versions); read `dist` for inline scripts, external refs and home paths; probe string surgery on rendered HTML with `<pre` and `<path`. Item 436.
 
 ## Skills used
 

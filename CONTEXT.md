@@ -162,7 +162,10 @@ _Avoid_: origin, status (status is the board's field)
 **Theme** — a selectable presentation of the read model in the Obeya (Orbit, The Wall, Transit), remembered per browser. A theme only draws data and never computes it.
 _Avoid_: skin, dashboard
 
-**Documentation site** — the public wiki that explains the plugins to newcomers: a navigation tree, breadcrumbs, an on-page contents list and see-also links, with a language switcher in the top bar of every page. Its look is editorial (warm serif, a single reading column, rules instead of boxes); Lean and the Obeya room are content pages, not styling. See [0022](docs/adr/0022-the-documentation-site-has-an-editorial-wiki-look.md).
+**Documentation site** — the public wiki that explains the plugins to newcomers: a navigation tree, breadcrumbs, an on-page contents list and see-also links, with a language switcher in the top bar of every page. It is a Starlight site with its own theme; Lean and the Obeya room are content pages, not styling. See [0031](docs/adr/0031-the-documentation-site-is-a-starlight-site-with-its-own-theme-and-switchable-looks.md).
+
+**Look** — a presentation of the documentation site (G "workbench", the default; D "one-way door"; A "assembly sheet"), each light and dark. Looks share one markup, content and reading order; each has its own layout. See [the direction](design/direction.md).
+_Avoid_: theme (the light or dark choice on the site, and in the Obeya), skin
 
 **Page tree** — the one data file (`apps/site/src/data/pages.mjs`) that lists every page of the documentation site: slug, parent, title per language, see-also and Dutch review status. Routes, the navigation tree, breadcrumbs, see-also lists and language counterparts are all derived from it. See [the contract](contracts/188-page-tree.md).
 _Avoid_: sitemap, nav config

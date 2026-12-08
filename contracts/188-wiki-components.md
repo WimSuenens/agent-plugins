@@ -33,6 +33,8 @@ shared: none
 
 > Superseded in part by [225 reference section](225-reference-section.md): section 2 (navigation tree), section 4 (the Reference contents list), section 6 (see-also), section 7 (the Dutch top bar Reference link) and section 9 (the worked example): Reference now has a Dutch page, so these no longer show it as an English link.
 
+> Superseded in part by [436 Starlight shell](436-starlight-shell.md) and [436 look G](436-look-g.md): see [436 changed expectations](436-changed-expectations.md) section 4.
+
 ## 1. Page shape (every page, both languages)
 
 `src/layouts/Page.astro` wraps `Base.astro`; both route files render a page only through it. Source order in `body`:

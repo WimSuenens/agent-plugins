@@ -57,6 +57,10 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - Widening an allow-list guard over text (`grep -v '<allowed form>'`, #350 pin row 27): cut the allowed occurrence out with `sed 's/<form>//g'` and grep again, rather than dropping the whole line, so a second, unallowed form on the same line still counts; kill-check with that mixed line.
 - Regression test for a security finding: kill-check with `FACTORY_ROOT=<git archive of the pre-fix commit>/plugins/factory` (lib.sh honours it), once per rework commit; controls (in-grammar input, the contract's worked example) must stay green on the old build too. A no-echo check greps stderr for the bad text and for other fields of the line.
 
+- Starlight fixture builds (#436): a site copy needs its own `node_modules` (Astro cannot compile Starlight's styles through a link from another top folder). A Tab walk with scripts off ends at the first repeat; never count `a[href]` in advance, hidden ones are no Tab stop. For UI proof, copy `dist` to the scratchpad and shoot through `lib.serve`; prototype files come from `git show prototype/<id>:...`. After any change to page-body markup run all of `pages.test.mjs`: its fixture pages open with a heading, which no real page does (round 2 defect).
+- Run the site suite and `tests/run.sh` under `caffeinate -is` (#436 round 3): a closed lid put the machine to sleep, fixture builds hit their 300 s limit and failed with a cut-off log (4 false reds, 64 minutes). A suite far slower than usual: read `pmset -g log` before reading the failures as defects.
+- Site on Starlight (#436): content is `src/content/docs/` (English at the top, `nl/`), the shell hooks are read in `lib.readPage` and judged in `oracle.checkPage`; the shell is `shell.test.mjs`, look G `look.test.mjs`. A missing selector costs a 30 s Playwright timeout, so a pre-build run of both files takes several minutes. At targeted depth the lead stopped a throwaway Starlight or HTML reference site as too costly (#436): ask before building one for a large UI change.
+
 ## Skills used
 
 ## Migrated memory

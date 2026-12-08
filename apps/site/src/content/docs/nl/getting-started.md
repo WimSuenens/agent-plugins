@@ -1,4 +1,11 @@
-Vier stappen brengen je van niets naar een eerste commando. Je hebt Claude Code nodig. De fabriek heeft ook een GitHub-repository en het opdrachtregelprogramma `gh` nodig.
+---
+title: Aan de slag
+steps: true
+---
+
+Vier stappen brengen je van niets naar een eerste commando.
+
+Je hebt Claude Code nodig. De fabriek heeft ook een GitHub-repository en het opdrachtregelprogramma `gh` nodig.
 
 ## Voeg de marketplace toe
 
@@ -22,9 +29,13 @@ claude plugin install factory@wimsuenens
 
 De fabriek bouwt voort op wayfinding en op `mattpocock-skills`, dus installeer die twee erbij. De andere plugins zijn optioneel; de [Reference](/reference/) (in het Engels) toont elke vaardigheid van elke plugin.
 
+:::note[Na de installatie]
 Als de installatie `Run /reload-plugins to activate.` meldt, voer dat dan uit en start daarna een nieuwe sessie. Een sessie houdt de tekst van de vaardigheden vast die hij bij het starten las, dus een oude sessie draait de oude tekst.
+:::
 
+:::note[SSH-fout]
 Als de installatie vanaf de bron met een SSH-fout mislukt: GitHub-verkortingen als bron worden standaard via SSH gekloond. Zet `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` vóór het installatiecommando om HTTPS te gebruiken.
+:::
 
 ## Richt je repository in, eenmalig
 

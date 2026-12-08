@@ -1,43 +1,82 @@
-:root {
+/* The only file with colour literals. Look G of design/direction.md, light and dark, by role. Another look overrides
+   the role values under its own :root[data-look]. Every other style reads the roles. */
+:root,
+:root[data-look="g"] {
+  --bg: #e4eeea;
+  --surface: #f8fbfa;
+  --code: #eef5f2;
+  --fg: #0f201b;
+  --muted: #435c54;
+  --line: #b9cec6;
+  --line-strong: #00745a;
+  --accent: #00684f;
+  --on-accent: #f4fffb;
+  --link: #00684f;
+  --inline: #e0ede8;
+  --you: #8a4b00;
   color-scheme: light;
+}
 
-  --color-bg: #fbf8f2;
-  --color-text: #2b2520;
-  --color-muted: #5a5148;
-  --color-link: #8a2f10;
-  --color-link-visited: #5e2f78;
-  --color-link-hover: #5c1d08;
-  --color-rule: #8c8276;
-  --color-rule-soft: #cfc6b8;
-  --color-code-bg: #efe9dd;
-  --color-focus: #0b4a9e;
-  --color-skip-bg: #2b2520;
-  --color-skip-text: #fbf8f2;
-  --color-current-bg: #2b2520;
-  --color-current-text: #fbf8f2;
-  --color-notice-bg: #efe9dd;
-  --color-notice-rule: #8a2f10;
-  --color-tree-rule: #8c8276;
-  --color-tree-current: #2b2520;
+/* With scripts: the theme the reader chose, or the system's, as Starlight puts it on <html>. */
+:root[data-js][data-theme="dark"] {
+  --bg: #07100d;
+  --surface: #0c1714;
+  --code: #08120f;
+  --fg: #d9ece4;
+  --muted: #92ada3;
+  --line: #213a32;
+  --line-strong: #3ccfa4;
+  --accent: #3ccfa4;
+  --on-accent: #04140e;
+  --link: #55dcb2;
+  --inline: #142520;
+  --you: #e5ae62;
+  color-scheme: dark;
+}
 
-  --font-serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+/* Without scripts: follow the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-js]) {
+    --bg: #07100d;
+    --surface: #0c1714;
+    --code: #08120f;
+    --fg: #d9ece4;
+    --muted: #92ada3;
+    --line: #213a32;
+    --line-strong: #3ccfa4;
+    --accent: #3ccfa4;
+    --on-accent: #04140e;
+    --link: #55dcb2;
+    --inline: #142520;
+    --you: #e5ae62;
+    color-scheme: dark;
+  }
+}
 
-  --size-base: 1.125rem;
-  --size-small: 0.9375rem;
-  --size-h1: 2.25rem;
-  --size-h2: 1.5rem;
-  --size-h3: 1.2rem;
-  --line-height: 1.6;
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-
-  --measure: 70ch;
-  --tree-width: 13rem;
-  --shell-gap: 2.5rem;
+:root,
+:root[data-theme] {
+  --sl-color-white: var(--fg);
+  --sl-color-gray-1: var(--fg);
+  --sl-color-gray-2: var(--fg);
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: var(--muted);
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: var(--inline);
+  --sl-color-gray-7: var(--surface);
+  --sl-color-black: var(--bg);
+  --sl-color-text: var(--fg);
+  --sl-color-text-accent: var(--link);
+  --sl-color-text-invert: var(--on-accent);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--link);
+  --sl-color-accent-low: var(--inline);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--surface);
+  --sl-color-bg-sidebar: var(--surface);
+  --sl-color-bg-inline-code: var(--inline);
+  --sl-color-bg-accent: var(--accent);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-backdrop-overlay: transparent;
 }

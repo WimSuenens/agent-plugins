@@ -1,45 +1,17 @@
 // Slice 225, sections C and E (AC-9 to AC-13, AC-18): the Reference section in the wiki shell. AC-16 is a11y.test.mjs (the real
 // `npm run build` checks every page, now ten); AC-17 and the content of the pages are agents.test.mjs and reference.test.mjs.
 // The independent page-tree model (oracle.mjs) checks every page against pages.mjs; this file adds pinned facts the model cannot
-// check about itself (order, parents, Dutch labels), the overview markup, the frozen shell and the drafts line.
+// check about itself (order, parents, Dutch labels), the overview markup and the drafts line. Slice 436 moved the shell to
+// Starlight: the tree groups Reference with Skills and Agents, and the top bar has no Reference link.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { BASE, REPO, SITE, realBuild, realBuildResult, htmlFiles, serve, launch, readPage, siteCopy, editIn, buildCopy } from "./lib.mjs";
+import { BASE, realBuild, realBuildResult, htmlFiles, serve, launch, readPage, siteCopy, editIn, buildCopy } from "./lib.mjs";
 import { loadEntries, oracle, verifyBuild as verifyBuildIn } from "./oracle.mjs";
 import { expectedCounts } from "./oracle-agents.mjs";
 
 let browser;
 before(async () => { browser = await launch(); });
 after(async () => { await browser?.close(); });
-
-const git = (...args) => spawnSync("git", args, { cwd: REPO, encoding: "utf8" });
-
-// ---------- AC-9: the section is added by data and page content only ----------
-function pathsBlock(file) {
-  const t = fs.readFileSync(path.join(REPO, "contracts", file), "utf8");
-  const m = t.match(/^Paths:\n((?:- .+\n)+)/m);
-  assert.ok(m, `${file} has a Paths block`);
-  return m[1].trim().split("\n").map((l) => l.slice(2).trim());
-}
-test("AC-9 the branch changes under apps/site/ only the contracts' Paths (shell code frozen); nothing under plugins/ or .github/", () => {
-  const allowed = [...pathsBlock("225-agents-loader.md"), ...pathsBlock("225-reference-section.md"), "apps/site/src/lib/agents.mjs", "apps/site/test/agents.test.mjs"];
-  const mb = git("merge-base", "main", "HEAD");
-  assert.equal(mb.status, 0, "main is reachable from the branch");
-  const changed = git("diff", mb.stdout.trim(), "--name-only").stdout.split("\n").filter(Boolean);
-  const under = changed.filter((f) => f.startsWith("apps/site/"));
-  const ok = (f) => allowed.some((a) => (a.endsWith("/") ? f.startsWith(a) : f === a));
-  assert.deepEqual(under.filter((f) => !ok(f)), [], "apps/site paths outside the contracts' Paths blocks");
-  assert.deepEqual(changed.filter((f) => f.startsWith("plugins/") || f.startsWith(".github/")), [], "the slice touches no plugins/ or .github/ path");
-  // the named shell files, explicitly (the requirement's list), so a loosened Paths block cannot hide a change
-  const frozen = ["lib/pages.mjs", "lib/skills.mjs", "lib/langScript.mjs", "lib/rehypePage.mjs", "layouts/Base.astro", "layouts/Page.astro", "pages/[...slug].astro", "pages/nl/[...slug].astro",
-    "components/PageTree.astro", "components/Breadcrumb.astro", "components/Contents.astro", "components/SeeAlso.astro", "components/TopBar.astro", "components/LangSwitcher.astro", "components/DraftNotice.astro", "components/Home.astro"]
-    .map((f) => `apps/site/src/${f}`).concat(["apps/site/astro.config.mjs", "apps/site/package.json", "apps/site/package-lock.json"]);
-  for (const f of frozen) assert.ok(!changed.includes(f), `${f} is shell code or a dependency list and must not change`);
-  assert.ok(!changed.some((f) => f.startsWith("apps/site/scripts/")), "no change to the a11y script");
-});
 
 // ---------- AC-10, AC-12, AC-13: the page tree data, pinned independently of the model ----------
 test("AC-10/12/13 page tree data: Reference translated, no alsoListedIn, Skills then Agents children of Reference, all three Dutch pages drafts", async () => {
@@ -60,7 +32,7 @@ test("AC-10/12/13 page tree data: Reference translated, no alsoListedIn, Skills 
 });
 
 // ---------- every page of the build against the model (AC-10, AC-11 see-also, AC-12, AC-13, AC-18) ----------
-test("AC-10/11/12/13/18 every built page agrees with the page tree: tree, breadcrumb, contents, see-also, switcher, drafts, one script", async () => {
+test("AC-10/11/12/13/18 every built page agrees with the page tree: tree, breadcrumb, contents, see-also, switcher, drafts", async () => {
   const dist = realBuild();
   const o = oracle(await loadEntries());
   await verifyBuildIn(browser, dist, o);
@@ -72,20 +44,20 @@ async function readAll(dist, routes) {
   try { const out = {}; for (const r of routes) out[r] = await readPage(ctx, srv.origin, r); return out; } finally { await ctx.close(); await srv.close(); }
 }
 
-test("AC-10 explicit: the tree nests Skills then Agents under Reference under Home, breadcrumbs and current entries per language", async () => {
+test("AC-10 explicit: Reference is a group holding Reference, Skills and Agents; breadcrumbs and current entries per language", async () => {
   const dist = realBuild();
-  const want = { en: { home: "Home", ref: "Reference", skills: "Skills", agents: "Agents", pre: "" }, nl: { home: "Thuis", ref: "Naslag", skills: "Vaardigheden", agents: "Agenten", pre: "nl/" } };
+  const want = { en: { home: "Home", start: "Getting started", ref: "Reference", skills: "Skills", agents: "Agents", pre: "" }, nl: { home: "Thuis", start: "Aan de slag", ref: "Naslag", skills: "Vaardigheden", agents: "Agenten", pre: "nl/" } };
   const pages = await readAll(dist, ["", "nl/"].flatMap((p) => ["reference/", "skills/", "agents/"].map((s) => `${BASE}/${p}${s}`)));
   for (const [route, d] of Object.entries(pages)) {
     const l = route.startsWith(`${BASE}/nl/`) ? "nl" : "en", w = want[l];
     const slug = route.replace(`${BASE}/${w.pre}`, "").replace(/\/$/, "");
     assert.equal(d.lang, l);
-    const rows = d.treeItems.map((i) => [i.a.text, i.a.href, i.depth]);
-    const ref = rows.findIndex((r) => r[0] === w.ref);
-    assert.ok(ref >= 0, `${route}: tree lists ${w.ref}`);
-    assert.equal(rows[ref][1], `${BASE}/${w.pre}reference/`, `${route}: a real link to the page of this language`);
-    assert.deepEqual(rows.slice(ref + 1, ref + 3), [[w.skills, `${BASE}/${w.pre}skills/`, rows[ref][2] + 1], [w.agents, `${BASE}/${w.pre}agents/`, rows[ref][2] + 1]], `${route}: Skills then Agents directly under Reference`);
-    assert.ok(d.treeItems.every((i) => i.a.hreflang === null && i.a.lang === null), `${route}: no tree link is marked as foreign (no lang or hreflang)`);
+    const at = (s) => `${BASE}/${w.pre}${s}`;
+    assert.deepEqual(d.treeLinks.map((a) => [a.text, a.href, a.group]), [
+      [w.home, at(""), null], [w.start, at("getting-started/"), null],
+      [w.ref, at("reference/"), w.ref], [w.skills, at("skills/"), w.ref], [w.agents, at("agents/"), w.ref],
+    ], `${route}: the tree`);
+    assert.ok(d.treeLinks.every((a) => a.hreflang === null && a.lang === null), `${route}: no tree link is marked as foreign (no lang or hreflang)`);
     assert.deepEqual(d.treeCurrent, [{ reference: w.ref, skills: w.skills, agents: w.agents }[slug]], `${route}: aria-current on exactly the page read`);
     assert.deepEqual(d.crumbItems.map((i) => i.own), slug === "reference" ? [w.home, w.ref] : [w.home, w.ref, w[slug]], `${route}: breadcrumb`);
     if (slug !== "reference") assert.equal(d.crumbItems[1].a.href, `${BASE}/${w.pre}reference/`, `${route}: the Reference crumb is a link in this language`);
@@ -104,8 +76,8 @@ async function readOverview(dist, route) {
     const page = await ctx.newPage();
     await page.goto(srv.origin + route);
     return await page.evaluate(() => {
-      const main = document.querySelector("main");
-      const own = [...main.querySelectorAll("*")].filter((e) => !e.closest("nav") && !e.closest("[data-draft-notice]"));
+      const main = document.querySelector("main [data-page-body]");
+      const own = [...main.querySelectorAll("*")].filter((e) => !e.closest("nav") && !e.closest("details[data-toc]"));
       // walk the page body in document order and attribute links, counts and paragraphs to the current h2
       const secs = []; let cur = { id: "(intro)", links: [], counts: [], paras: [], h2: null };
       secs.push(cur);
@@ -172,7 +144,7 @@ test("AC-12 setting one page's review to reviewed is the one edit that removes i
 });
 
 // ---------- AC-13: Dutch pages exist and are navigable ----------
-test("AC-13 the Dutch Reference, Skills and Agents pages exist with lang nl; the Dutch Home's Reference link and the English switchers reach them", async () => {
+test("AC-13 the Dutch Reference, Skills and Agents pages exist with lang nl; the Dutch Home's body link and the English switchers reach them", async () => {
   const dist = realBuild();
   const files = htmlFiles(dist);
   for (const s of ["reference", "skills", "agents"]) assert.ok(files.includes(`nl/${s}/index.html`) && files.includes(`${s}/index.html`), s);
@@ -183,23 +155,5 @@ test("AC-13 the Dutch Reference, Skills and Agents pages exist with lang nl; the
   }
   const homeLink = pages[`${BASE}/nl/`].mainLinks.find((h) => /reference\/$/.test(h));
   assert.equal(homeLink, `${BASE}/nl/reference/`, "the Dutch Home's Reference link goes to the Dutch Reference page");
-  const top = pages[`${BASE}/nl/`].topLinks.find((l) => /reference\/$/.test(l.href));
-  assert.equal(top.href, `${BASE}/nl/reference/`, "the top bar's link likewise");
-  assert.ok(top.hreflang === null && top.lang === null, "no hreflang=en or lang=en on it");
-  for (const d of Object.values(pages).filter((x) => x.lang === "nl")) assert.ok(!d.treeItems.some((i) => i.a.hreflang === "en"), "no English link in the Dutch tree");
-});
-
-// ---------- AC-18: no new client script ----------
-test("AC-18 every built page holds the one language script and no other, no external script", async () => {
-  const dist = realBuild();
-  const home = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-  const scriptOf = (h) => [...h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[0]);
-  const base = scriptOf(home);
-  assert.equal(base.length, 1);
-  for (const f of htmlFiles(dist)) {
-    const s = scriptOf(fs.readFileSync(path.join(dist, f), "utf8"));
-    assert.equal(s.length, 1, `${f}: one script`);
-    assert.ok(!/\bsrc=/.test(s[0]), `${f}: inline, no external script`);
-  }
-  assert.ok(!fs.readdirSync(dist, { recursive: true }).some((f) => String(f).endsWith(".js")), "no built .js file");
+  for (const d of Object.values(pages).filter((x) => x.lang === "nl")) assert.ok(!d.treeLinks.some((a) => a.hreflang === "en"), "no English link in the Dutch tree");
 });

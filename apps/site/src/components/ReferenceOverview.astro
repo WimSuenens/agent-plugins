@@ -9,7 +9,7 @@ const agents = model.link("agents", lang);
 const skillsSentence = t.skillsCountSentence.split(/(\{skills\}|\{plugins\})/);
 const agentsSentence = t.agentsCountSentence.split(/(\{agents\}|\{plugins\})/);
 ---
-<p>{t.referenceOverviewIntro}</p>
+<p data-lede>{t.referenceOverviewIntro}</p>
 <section>
   <h2 id="skills">{model.title("skills", lang)}</h2>
   <p>{t.skillsDesc}</p>

@@ -1,0 +1,60 @@
+---
+// The shell in document order: top bar, page tree, then main and "On this page" (TwoColumnContent). The menu button of a
+// phone and the Copy buttons are wired here. Contracts: contracts/436-starlight-shell.md sections 4 and 5.
+import { ui } from "../../i18n/ui.mjs";
+import { pageOf } from "../../lib/route.mjs";
+const { slug, lang } = pageOf(Astro.locals.starlightRoute);
+const t = ui[lang];
+---
+<header data-test="topbar"><slot name="header" /></header>
+<div class="frame">
+  <div class="side-left">
+    <nav data-nav="pages" aria-label={t.pagesNav}>
+      <p class="panel-label" aria-hidden="true">{t.pagesNav}</p>
+      <slot name="sidebar" />
+    </nav>
+    {slug === "getting-started" && (
+      <aside data-panel="plugins" aria-labelledby="panel-plugins">
+        <p class="panel-label" id="panel-plugins">{t.pluginsLabel}</p>
+        <ul>{["factory", "wayfinding", "design", "toolkit"].map((name) => <li>{name}</li>)}</ul>
+      </aside>
+    )}
+  </div>
+  <slot />
+</div>
+<div data-corners aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<script>
+  const menu = document.querySelector<HTMLButtonElement>("button[data-menu]");
+  menu?.addEventListener("click", () => {
+    const open = document.documentElement.toggleAttribute("data-menu-open");
+    menu.setAttribute("aria-expanded", String(open));
+  });
+
+  // Copy: the word changes only after the clipboard took the text.
+  const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-copy]");
+  if (buttons.length > 0) {
+    const status = document.body.appendChild(document.createElement("p"));
+    status.setAttribute("role", "status");
+    status.className = "sr-only";
+    for (const button of buttons) {
+      const word = button.querySelector("span")!;
+      const copy = word.textContent!;
+      let timer: number | undefined;
+      button.addEventListener("click", async () => {
+        const source = button.closest("figure")?.querySelector("pre")?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(source);
+        } catch {
+          return;
+        }
+        word.textContent = status.textContent = button.dataset.copied!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          word.textContent = copy;
+          status.textContent = "";
+        }, 2000);
+      });
+    }
+  }
+</script>

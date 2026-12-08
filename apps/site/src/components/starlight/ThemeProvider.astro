@@ -1,0 +1,11 @@
+---
+// Starlight's theme before first paint, which also works when storage is blocked. Inline to avoid a wrong theme first.
+---
+<script is:inline>
+  (() => {
+    let stored;
+    try { stored = localStorage.getItem("starlight-theme"); } catch {}
+    const system = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = stored === "light" || stored === "dark" ? stored : system;
+  })();
+</script>

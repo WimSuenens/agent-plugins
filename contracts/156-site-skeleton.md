@@ -12,6 +12,8 @@ shared: none
 
 The slice touches no `plugins/` path. `apps/site/` is the developer's (the workflow file is devops'; `tests/site/` is QA's). `docs/agents/factory.md` has no ownership row for `apps/site/`; the lead should add one next to `apps/obeya/` (proposal, not mine to write).
 
+> Superseded in part by [436 Starlight shell](436-starlight-shell.md) and [436 look G](436-look-g.md): see [436 changed expectations](436-changed-expectations.md) section 4.
+
 ## 1. Stack and commands
 
 Astro, static output, in `apps/site/`, npm with a committed `package-lock.json`, Node 22. The developer records the Astro major installed in the result; the lockfile pins it.

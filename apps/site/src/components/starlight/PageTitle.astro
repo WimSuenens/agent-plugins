@@ -1,0 +1,12 @@
+---
+// The head of main: path bar, draft notice and the one h1.
+import Breadcrumb from "../Breadcrumb.astro";
+import { ui } from "../../i18n/ui.mjs";
+import { getModel } from "../../lib/pages.mjs";
+import { pageOf } from "../../lib/route.mjs";
+const { slug, lang } = pageOf(Astro.locals.starlightRoute);
+const t = ui[lang];
+---
+<Breadcrumb slug={slug} lang={lang} />
+{lang === "nl" && getModel().isDraft(slug) && <p data-draft-notice>{t.draftNotice}</p>}
+<h1 id="_top" data-home={slug === "" ? "" : undefined}>{Astro.locals.starlightRoute.entry.data.title}</h1>

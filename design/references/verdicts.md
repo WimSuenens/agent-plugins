@@ -31,3 +31,4 @@
 ## 2026-12-08, #436 step 2, Home
 
 - **Fade-in in two steps, replaced:** each block appears in one step, same order and times. At half opacity the text fails contrast, and the build's accessibility check could catch it there and hold back publication.
+- **Home as built (PR #455), accepted:** the owner asked to merge it. No reason given.

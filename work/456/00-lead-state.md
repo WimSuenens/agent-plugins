@@ -1,13 +1,13 @@
 # Lead state: #456
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhPadHw
-- next step: Tests (qa-engineer)
+- next step: Verification (qa-engineer), then the person's look at D and A
 - open questions: none
 - frozen on: factory 3.18.0
 - ADR number: none
 - Running agents: none
 - Shared resources: none
-- Interrupted: none
+- Interrupted: #458 developer aa50e28b43e1f13de, 2026-12-08T09:11:28Z, connection error, last commit ce0a00d, draft work/456/02-result-developer.md; resumed 2026-12-08T17:44Z
 
 ## Label
 

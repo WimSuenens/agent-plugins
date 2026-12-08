@@ -45,13 +45,14 @@ nav[data-lang-switcher] { display: flex; gap: 2px; }
 nav[data-lang-switcher] a { display: grid; place-items: center; min-width: 30px; height: 30px; font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid transparent; }
 nav[data-lang-switcher] a:hover { color: var(--fg); }
 nav[data-lang-switcher] a[aria-current="true"] { color: var(--link); font-weight: 700; border-color: var(--line-strong); }
-/* A box with a caret, so that the theme control reads as one. The caret is a flex item over the select's right padding. */
-[data-theme-control] { position: relative; display: flex; align-items: center; gap: 4px; height: 30px; padding-left: 6px; border: 1px solid var(--line-strong); }
-[data-theme-control]:hover { background: var(--inline); }
+/* A box with a caret, so that the look and theme controls read as one. The caret is a flex item over the select's right padding. */
+:is([data-look-control], [data-theme-control]) { position: relative; display: flex; align-items: center; gap: 4px; height: 30px; padding-left: 6px; border: 1px solid var(--line-strong); }
+:is([data-look-control], [data-theme-control]):hover { background: var(--inline); }
 [data-theme-control] > svg { pointer-events: none; }
-[data-theme-control] select { width: auto; margin: 0; padding: 4px 22px 4px 2px; font-size: 13px; color: var(--fg); background: transparent; border: 0; appearance: none; cursor: pointer; }
-[data-theme-control]::after { content: "" / ""; width: 6px; height: 6px; margin: -3px 8px 0 -18px; border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
-[data-theme-control] option { color: var(--fg); background: var(--surface); }
+:is([data-look-control], [data-theme-control]) select { width: auto; margin: 0; padding: 4px 22px 4px 2px; font-size: 13px; color: var(--fg); background: transparent; border: 0; appearance: none; cursor: pointer; }
+:is([data-look-control], [data-theme-control])::after { content: "" / ""; width: 6px; height: 6px; margin: -3px 8px 0 -18px; border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+[data-look-control] { padding-left: 4px; }
+:is([data-look-control], [data-theme-control]) option { color: var(--fg); background: var(--surface); }
 a[data-github], button[data-menu] { display: grid; place-items: center; width: 34px; height: 34px; color: var(--fg); }
 /* The drawing sits as far from the theme box as that box from the language pair. */
 a[data-github] { margin-left: -8px; }
@@ -228,12 +229,15 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   nav[data-lang-switcher] a { min-width: 28px; }
   a[data-github], [data-corners], [data-panel] { display: none; }
   button[data-menu] { display: grid; }
-  [data-theme-control] { width: 34px; height: 34px; justify-content: center; padding: 0; }
-  [data-theme-control]::after { display: none; }
-  /* Icon only: the select lies over the drawing. */
-  [data-theme-control] label { position: absolute; inset: 0; }
-  [data-theme-control] select { width: 100%; height: 100%; padding: 0; color: transparent; }
-  :root[data-js]:not([data-menu-open]) :is(.side-left, [data-theme-control]) { display: none; }
+  :is([data-look-control], [data-theme-control]) { width: 34px; height: 34px; justify-content: center; padding: 0; }
+  :is([data-look-control], [data-theme-control])::after { display: none; }
+  /* Icon only: the select lies over the drawing. The look's drawing, a page with a side column, is drawn here. */
+  :is([data-look-control], [data-theme-control]) label { position: absolute; inset: 0; }
+  :is([data-look-control], [data-theme-control]) select { width: 100%; height: 100%; padding: 0; color: transparent; }
+  [data-look-control]::before { content: "" / ""; width: 14px; height: 14px; border: 1.5px solid var(--fg); background: linear-gradient(90deg, var(--fg) 40%, transparent 40%); }
+  :root[data-js][data-menu-open] header[data-test="topbar"] { gap: 4px; }
+  :root[data-js][data-menu-open] :is([data-look-control], [data-theme-control]) { width: 32px; }
+  :root[data-js]:not([data-menu-open]) :is(.side-left, [data-look-control], [data-theme-control]) { display: none; }
   .frame { display: flex; flex-direction: column; align-items: stretch; }
   figure[data-code] pre { padding: 12px; }
   figure[data-code] pre code { font-size: 12.5px; }
@@ -243,7 +247,7 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   [data-tiles] li:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 /* Without scripts there is nothing for these controls to do. */
-:root:not([data-js]) :is(button[data-menu], [data-theme-control]) { display: none; }
+:root:not([data-js]) :is(button[data-menu], [data-look-control], [data-theme-control]) { display: none; }
 
 /* ---------- motion ---------- */
 /* In one step: text at half opacity fails contrast, and the build's check can catch it there. */

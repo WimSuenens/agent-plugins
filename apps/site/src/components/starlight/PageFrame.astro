@@ -36,7 +36,7 @@ const t = ui[lang];
   const heads = [...document.querySelectorAll<HTMLElement>("[data-page-body] h2[id]")];
   if (heads.length > 0) {
     const links = [...document.querySelectorAll<HTMLAnchorElement>('nav[data-nav="contents"] a')];
-    const stepOf = (head: HTMLElement) => head.closest<HTMLElement>("ol[data-steps] > li");
+    const stepOf = (head: HTMLElement) => head.closest("li"); // A section heading sits in a list item only as a step.
     const mark = () => {
       // The last section may be too short to reach the middle of the screen.
       const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;

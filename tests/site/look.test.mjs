@@ -139,8 +139,9 @@ test("JetBrains Mono for all text, controls included, as the site's own woff2 (4
     });
     await ctx.close();
     assert.deepEqual(m.families, ["JetBrains Mono"], `${route}: first font family`);
-    assert.deepEqual([...new Set(m.faces.map((f) => f.family))], ["JetBrains Mono"], "no other font face is declared");
-    assert.deepEqual([...new Set(m.faces.map((f) => f.weight))].sort(), ["400", "500", "700"]);
+    // the faces of D and A may be declared (looks.test.mjs); in G none of them is loaded or requested
+    assert.deepEqual([...new Set(m.faces.filter((f) => f.family === "JetBrains Mono").map((f) => f.weight))].sort(), ["400", "500", "700"]);
+    assert.deepEqual(m.faces.filter((f) => f.status !== "unloaded" && f.family !== "JetBrains Mono"), [], "no other font face is loaded");
     assert.ok(m.faces.every((f) => f.display === "swap"), "font-display: swap");
     assert.ok(m.faces.some((f) => f.status === "loaded"), "the font loaded");
     assert.ok(fonts.length > 0, "a font file is requested");

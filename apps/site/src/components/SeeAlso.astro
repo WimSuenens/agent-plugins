@@ -6,6 +6,7 @@ const items = getModel().seeAlso(slug, lang);
 ---
 {items.length > 0 && (
   <nav data-nav="see-also" aria-label={ui[lang].seeAlsoNav}>
+    <p aria-hidden="true" data-see-also-label>{ui[lang].seeAlsoNav}</p>
     <ul>
       {items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
     </ul>

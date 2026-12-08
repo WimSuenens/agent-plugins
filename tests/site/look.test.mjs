@@ -517,10 +517,10 @@ test("UI strings: the same keys in both languages and no digit in a string", asy
 // ---------- ornaments, shape, icons ----------
 const pseudo = (page, selector, which = "::before") => page.evaluate(([s, w]) => [...document.querySelectorAll(s)].map((e) => getComputedStyle(e, w).content).filter((c) => c !== "none" && c !== "normal"), [selector, which]);
 
-test("ornaments are drawn in CSS: > on the current entry, // on the group, the path bar, [ ] labels, block cursors, dots", async () => {
+test("ornaments are drawn in CSS: > on the current entry, the path bar, [ ] labels, block cursors, dots", async () => {
   const { ctx, page } = await open(GS);
   assert.match((await pseudo(page, "nav[data-nav=pages] a[aria-current=page]")).join(), />/);
-  assert.match((await pseudo(page, "nav[data-nav=pages] :not(a)")).join(), /\/\//, "// before the group label");
+  assert.equal(await page.locator("nav[data-nav=pages] summary").isVisible(), false, "no group label: Reference is listed once (#447)");
   assert.match((await pseudo(page, "main, main *")).join(), /~\/agent-plugins\//, "the path bar prefix");
   assert.match((await pseudo(page, '[data-panel="plugins"], [data-panel="plugins"] *')).join(), /\[/);
   assert.match((await pseudo(page, '[data-panel="needs"], [data-panel="needs"] *')).join(), /\[/);

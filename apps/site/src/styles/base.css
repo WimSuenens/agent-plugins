@@ -76,11 +76,9 @@ nav[data-nav="pages"] a:hover, nav[data-nav="contents"] a:hover { background: va
 nav[data-nav="pages"] a[aria-current="page"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 nav[data-nav="pages"] a[aria-current="page"]::before { content: "> " / ""; }
 nav[data-nav="pages"] a[aria-current="page"] span { display: inline; }
-nav[data-nav="pages"] summary { margin-top: 12px; padding: 0 8px 4px; list-style: none; cursor: pointer; font-size: 12px; letter-spacing: .08em; }
-nav[data-nav="pages"] summary::-webkit-details-marker { display: none; }
-nav[data-nav="pages"] summary .group-label::before { content: "// " / ""; }
-nav[data-nav="pages"] summary .large { font-size: 12px; font-weight: 400; color: var(--muted); }
-nav[data-nav="pages"] ul ul { margin-left: 8px; border-left: 1px solid var(--line); }
+/* A group is a page with pages under it: its first link is that page, so its own label would say the name twice. */
+nav[data-nav="pages"] summary { display: none; }
+nav[data-nav="pages"] ul ul li + li { margin-left: 8px; border-left: 1px solid var(--line); }
 nav[data-nav="pages"] li { margin: 0; padding: 0; border: 0; }
 nav[data-nav="contents"] ul ul, details[data-toc] ul ul { padding-left: 14px; }
 
@@ -202,7 +200,8 @@ svg[data-drawing] [data-leaf] { fill: var(--you); }
 [data-reference-pages] a { display: block; padding: 8px 18px; font-weight: 700; text-decoration: none; border: 1px solid var(--line-strong); }
 
 /* ---------- page end ---------- */
-nav[data-nav="see-also"] { margin-top: 32px; font-size: 13.5px; }
+nav[data-nav="see-also"] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 32px; font-size: 13.5px; }
+[data-see-also-label] { margin: 0; color: var(--muted); }
 nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .pagination { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: auto; margin-top: 24px; margin-bottom: 40px; }
 .pagination a { display: block; padding: 10px 14px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -246,6 +245,7 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   [data-page-body] ul[data-tiles] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-tiles] li:nth-child(3) { border-left: 0; }
   [data-tiles] li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .pagination a:only-child { grid-column: 1 / -1; }
 }
 /* Without scripts there is nothing for these controls to do. */
 :root:not([data-js]) :is(button[data-menu], [data-look-control], [data-theme-control]) { display: none; }

@@ -23,7 +23,7 @@ Numbers are measured from the prototypes on `prototype/432` (b49bf45: `prototype
 ## Content and order (shared)
 
 - **Top bar:** brand; Look switcher *(new: a labelled native select)*; EN / NL pair, visible on every width; theme control (Starlight's *(new)*); GitHub link (hidden below 50rem). No search.
-- **Every page:** the page tree; a breadcrumb (G draws it as a path bar, `~/agent-plugins/<page>`; D and A as a small line above the title *(new)*); the article; the footer line; "On this page" after the article in the markup.
+- **Every page:** the page tree (a page with pages under it is listed once, its pages indented under it, with no separate group label *(new)*); a breadcrumb (G draws it as a path bar, `~/agent-plugins/<page>`; D and A as a small line above the title *(new)*); the article; the footer line; "On this page" after the article in the markup.
 - **Side panels:** "Plugins" (Getting started) under the tree; "Needs" (Claude Code, GitHub repository, `gh`) under "On this page" on Home and Getting started.
 - **Home, in this order:** command line block with a Copy button *(new button)*; title; one-line lede; a wrapper holding the primary link "Getting started →" and one line, "Four steps to a first command" (Dutch: "Vier stappen naar een eerste commando") *(new in G and D)*; run diagram; "What this site is" with four plugin tiles (`factory`, `wayfinding`, `design`, `toolkit`); "Reference" with "Open the reference", then Skills and Agents links *(new in G and D)*; previous / next.
 - **Getting started, in this order:** title; the lede sentence; the requirements as their own paragraph; four steps; previous / next. The two troubleshooting notes carry their titles; the last paragraph of step 4 is marked as the "your turn" note.
@@ -115,9 +115,9 @@ No word breaks or overflows in a heading in any look, at any width, in English o
 
 ## Shape
 
-- **G:** radius 0 everywhere; 1 px borders on panels, window and code. Current page: `accent` fill with a leading `>`. Note: 1 px border plus 3 px `accent` left edge, label prefixed `[ ! ]`. Panel labels in `[ BRACKETS ]`, group labels prefixed `//`. Four 22 px corner brackets, 2 px, at the viewport corners from 50rem. Three 8 px dots in the path bar. A block cursor after the brand and the Home title. Step marker: 11 px `accent` square.
+- **G:** radius 0 everywhere; 1 px borders on panels, window and code. Current page: `accent` fill with a leading `>`. Note: 1 px border plus 3 px `accent` left edge, label prefixed `[ ! ]`. Panel labels in `[ BRACKETS ]`. Four 22 px corner brackets, 2 px, at the viewport corners from 50rem. Three 8 px dots in the path bar. A block cursor after the brand and the Home title. Step marker: 11 px `accent` square.
 - **D:** radius 20 px run diagram (16 below 50rem), 12 px notes, 10 px code, 8 px buttons, 6 px nav items and Copy, 4 px inline code, 999 px language pair. 1 px borders; side columns and window have none. Current page: `inline` fill with an inset 3 px `accent` bar. Step marker: `fg` circle with the number.
-- **A:** radius 0 everywhere; 1 px `line` rules divide top bar, columns and nav rows; code blocks bordered in `line-strong`. Current page: `accent` fill with a trailing `■`. Note: 1 px box with its label in a ruled strip. Step numeral: large, in `fg`, no shape. Primary button: `accent` fill, DM Mono uppercase *(new)*.
+- **A:** radius 0 everywhere; 1 px `line` rules divide top bar, columns and nav rows; code blocks bordered in `line-strong`. Current page: `accent` fill with a trailing `■`. Note: 1 px box with its label in a ruled strip. Step numeral: large, in `fg`, no shape. Primary block: `accent` fill; its label Archivo 800 at 125% width, uppercase, `clamp(19px,2vw,26px)` / 1.2; the line under it DM Mono; a 36 px arrow at the block's bottom right.
 
 Shadows: none in any look. `box-shadow` has two uses, neither a shadow: D's inset current-page bar, and the mask above the sticky top bar.
 
@@ -142,7 +142,7 @@ Shadows: none in any look. `box-shadow` has two uses, neither a shadow: D's inse
 
 - Content comes from the repository's pages and `apps/site/src/i18n/ui.mjs`, plus the run diagram texts above: no invented features, numbers, testimonials or claims.
 - Second person; the primary button names its destination; no exclamation marks.
-- Terminal ornaments (`//`, `[ ]`, `>`, `■`) are drawn in CSS and never read aloud. Visible words such as "step 1/4" are translated.
+- Terminal ornaments (`[ ]`, `>`, `■`) are drawn in CSS and never read aloud. Visible words such as "step 1/4" are translated.
 - Unreviewed Dutch pages stay marked as draft.
 
 ## Not carried over from the prototypes

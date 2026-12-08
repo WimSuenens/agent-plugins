@@ -258,7 +258,7 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 @keyframes draw-right { from { transform: scaleX(0); } }
 @keyframes knock { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root:not([data-look="d"], [data-look="a"])) :is(figure[data-command], h1[data-home], [data-page="home"] [data-lede], [data-start]) { animation: fade-in .2s step-start both !important; }
+  :where(:root:not([data-look="d"], [data-look="a"])) figure[data-command], :where(:root:not([data-look="d"], [data-look="a"])) h1[data-home], :where(:root:not([data-look="d"], [data-look="a"])) [data-page="home"] [data-lede], :where(:root:not([data-look="d"], [data-look="a"])) [data-start] { animation: fade-in .2s step-start both !important; }
   h1[data-home] { animation-delay: .25s !important; }
   [data-page="home"] [data-lede] { animation-delay: .45s !important; }
   [data-start] { animation-delay: .65s !important; }

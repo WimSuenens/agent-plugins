@@ -1,4 +1,4 @@
-/* Look G: flat panels around one window. Contracts: contracts/436-look-g.md; figures: design/direction.md.
+/* The shared shell and look G (flat panels around one window); look-d.css and look-a.css lie over it. Contracts: contracts/436-look-g.md; figures: design/direction.md.
    Breakpoints: 50rem (one column) and 72rem (right column). */
 :root {
   --font: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -10,7 +10,8 @@
 :root[lang] { scroll-padding-top: 80px; }
 html[data-lang-pending] body { visibility: hidden; }
 
-*, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+*, *::before, *::after { box-sizing: border-box; animation: none !important; }
+:where(:root:not([data-look="d"])) *, :where(:root:not([data-look="d"])) *::before, :where(:root:not([data-look="d"])) *::after { border-radius: 0 !important; box-shadow: none !important; }
 /* The only animations are Home's, at the end of this file; they outrank the line above. */
 
 body { margin: 0; padding: 14px; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.7; }
@@ -257,7 +258,7 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 @keyframes draw-right { from { transform: scaleX(0); } }
 @keyframes knock { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: no-preference) {
-  figure[data-command], h1[data-home], [data-page="home"] [data-lede], [data-start] { animation: fade-in .2s step-start both !important; }
+  :where(:root:not([data-look="d"], [data-look="a"])) :is(figure[data-command], h1[data-home], [data-page="home"] [data-lede], [data-start]) { animation: fade-in .2s step-start both !important; }
   h1[data-home] { animation-delay: .25s !important; }
   [data-page="home"] [data-lede] { animation-delay: .45s !important; }
   [data-start] { animation-delay: .65s !important; }

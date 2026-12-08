@@ -1,5 +1,5 @@
-/* The only file with colour literals. Look G of design/direction.md, light and dark, by role. Another look overrides
-   the role values under its own :root[data-look]. Every other style reads the roles. */
+/* The only file with colour literals. The looks of design/direction.md, light and dark, by role. G is the default; D and A
+   override the role values under their own :root[data-look]. Every other style reads the roles. */
 :root,
 :root[data-look="g"] {
   --bg: #e4eeea;
@@ -51,6 +51,78 @@
     --you: #e5ae62;
     color-scheme: dark;
   }
+}
+
+/* Looks D and A. Their dark values outrank G's. Scripts set the look, so without them it is G. */
+:root[data-look="d"] {
+  --bg: #fcfcff;
+  --surface: #fcfcff;
+  --code: #eef0fa;
+  --fg: #1c2048;
+  --muted: #4b5078;
+  --line: #d9dcef;
+  --line-strong: #767ba3;
+  --accent: #2e45c4;
+  --on-accent: #ffffff;
+  --link: #2e45c4;
+  --inline: #eef0fa;
+  --you: #ffbe3d;
+  --wash: #fff3d6;
+  /* The run diagram is a navy panel in both themes. */
+  --run-bg: #1c2048;
+  --run-fg: #ffffff;
+  --run-text: #d5d9f5;
+  --run-cmd: #cdd2f4;
+  --run-line: #8d9dff;
+  --run-track: #3d4373;
+  --run-edge: transparent;
+}
+
+:root[data-look="d"][data-js][data-theme="dark"] {
+  --bg: #12142b;
+  --surface: #12142b;
+  --code: #1a1d3a;
+  --fg: #eceefc;
+  --muted: #b0b5da;
+  --line: #33375f;
+  --line-strong: #767ba3;
+  --accent: #8d9dff;
+  --on-accent: #12142b;
+  --link: #a9b5ff;
+  --inline: #23274a;
+  --you: #ffbe3d;
+  --wash: #3a2f14;
+  --run-edge: var(--line);
+}
+
+:root[data-look="a"] {
+  --bg: #f3f4f2;
+  --surface: #ffffff;
+  --code: #ffffff;
+  --fg: #0c0d10;
+  --muted: #51545c;
+  --line: #bfc1c3;
+  --line-strong: #0c0d10;
+  --accent: #1f35d6;
+  --on-accent: #ffffff;
+  --link: #1f35d6;
+  --inline: #e6e8ee;
+  --you: #1f35d6;
+}
+
+:root[data-look="a"][data-js][data-theme="dark"] {
+  --bg: #0d0e12;
+  --surface: #14161c;
+  --code: #14161c;
+  --fg: #eef0f4;
+  --muted: #a3a7b3;
+  --line: #34363f;
+  --line-strong: #eef0f4;
+  --accent: #2c43e0;
+  --on-accent: #ffffff;
+  --link: #9fadff;
+  --inline: #20232d;
+  --you: #9fadff;
 }
 
 :root,

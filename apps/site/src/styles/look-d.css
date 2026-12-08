@@ -1,0 +1,150 @@
+/* Look D "one-way door": an open page; paper and navy, blue for agents, amber for you. Figures: design/direction.md.
+   Everything here sits under the root selector, over base.css; colours are the roles and --run-*, --wash of tokens.css. */
+:root[data-look="d"] {
+  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-head: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+  --sl-font: "Atkinson Hyperlegible Next";
+  --sl-font-mono: "Atkinson Hyperlegible Mono";
+  --pad: 56px;
+  &[lang] { scroll-padding-top: 24px; }
+  *, *::before, *::after { box-shadow: none !important; }
+
+  body { max-width: 90rem; margin: 0 auto; padding: 0; font-size: 17px; line-height: 1.6; }
+  code, pre { font-family: var(--font-code); }
+  h1, h2 { font-family: var(--font-head); text-wrap: balance; }
+  h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.1; font-weight: 750; letter-spacing: -.025em; }
+  h1[data-home] { font-size: clamp(44px, 7vw, 80px); }
+  h1[data-home]::after, nav[data-nav="site"] a::after { content: none; }
+  [data-corners] { display: none; }
+
+  /* top bar */
+  header[data-test="topbar"] { position: static; gap: 12px; height: 60px; padding: 0 32px; background: var(--bg); border: 0; border-bottom: 1px solid var(--line); }
+  nav[data-nav="site"] a { font-family: var(--font-head); font-size: 19px; font-weight: 750; }
+  nav[data-lang-switcher] { padding: 3px; background: var(--inline); border-radius: 999px; }
+  nav[data-lang-switcher] a { min-width: 38px; height: 28px; font-size: 14px; border: 0; border-radius: 999px; }
+  nav[data-lang-switcher] a[aria-current="true"] { color: var(--bg); background: var(--fg); }
+  :is([data-look-control], [data-theme-control]) { border-radius: 8px; }
+  :is([data-look-control], [data-theme-control]) select { font-size: 14px; }
+  a[data-github], button[data-menu] { border-radius: 6px; }
+
+  /* columns */
+  .frame { grid-template-columns: 15rem minmax(0, 1fr) 17rem; gap: 0; margin-top: 0; }
+  .frame:has(h1[data-home]) { grid-template-columns: 15rem minmax(0, 1fr); }
+  .frame:has(h1[data-home]) .side-right { display: none; }
+  .side-left { padding: 40px 20px 32px 32px; }
+  .side-right { padding: 64px 32px 32px 0; }
+  :is(nav[data-nav="pages"], nav[data-nav="contents"]) { padding: 0; background: none; border: 0; }
+  nav[data-nav="pages"] > .panel-label, [data-panel] { display: none; }
+  .panel-label { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  .panel-label::before, .panel-label::after { content: none; }
+  nav[data-nav="pages"] a { padding: 6px 12px; font-size: 16px; border-radius: 6px; }
+  nav[data-nav="pages"] a[aria-current="page"] { background: var(--inline); color: var(--fg); box-shadow: inset 3px 0 0 var(--accent) !important; }
+  nav[data-nav="pages"] a[aria-current="page"]::before, nav[data-nav="pages"] summary .group-label::before { content: none; }
+  nav[data-nav="pages"] summary { padding-inline: 12px; font-size: 14px; letter-spacing: 0; }
+  nav[data-nav="pages"] summary .large { font-size: 14px; font-weight: 700; }
+  nav[data-nav="pages"] ul ul { margin-left: 12px; padding-left: 4px; border-left-width: 2px; }
+  nav[data-nav="contents"] a { padding: 5px 0; font-size: 15px; color: var(--muted); }
+  nav[data-nav="contents"] a:hover { color: var(--link); background: none; text-decoration: underline; }
+
+  /* article */
+  .frame > main { width: 100%; max-width: 52rem; min-height: 0; padding-top: 56px; background: none; border: 0; }
+  .frame > main:has(h1[data-home]) { max-width: 66rem; }
+  nav[data-nav="breadcrumb"] { margin: 0 var(--pad) 12px; padding: 0; border: 0; font-size: 14px; text-transform: none; }
+  nav[data-nav="breadcrumb"] ol::before, [data-dots] { content: none; display: none; }
+  nav[data-nav="breadcrumb"] li + li::before { padding: 0 8px; }
+  main > footer { margin: 64px var(--pad) 0; padding: 20px 0 32px; font-size: 15px; }
+  [data-page-body] [data-lede] { max-width: 34ch; margin: 20px 0 0; font-size: clamp(20px, 2vw, 24px); font-weight: 400; line-height: 1.35; color: var(--fg); text-wrap: balance; }
+  [data-page="home"] [data-lede] { max-width: 30ch; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.35; }
+  [data-page-body] h2 { margin: 48px 0 12px; padding: 0; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; text-transform: none; color: var(--fg); border: 0; }
+  [data-page-body] h3 { font-size: 17px; }
+  [data-page-body] :not(pre) > code { border-radius: 4px; }
+  [data-field="manual"] { font-size: 14px; }
+  details[data-toc] { margin: 24px 0 0; padding: 10px 16px; border-radius: 12px; }
+  details[data-toc] summary { font-size: 14px; letter-spacing: 0; }
+
+  /* code blocks */
+  figure[data-code] { overflow: hidden; border-radius: 10px; }
+  figure[data-code] figcaption { padding-left: 16px; font-size: 14px; background: var(--surface); }
+  button[data-copy] { font-size: 14px; color: var(--fg); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 6px; }
+  button[data-copy]:hover { background: var(--inline); }
+  figure[data-code] pre { line-height: 1.7; }
+  figure[data-code] pre code { font-size: 14.8px; }
+  [data-tok] { color: var(--fg); font-weight: 400; }
+
+  /* steps and notes */
+  [data-page="getting-started"] > p:not([data-lede]) { margin-top: 28px; padding: 16px 20px; background: var(--inline); border-radius: 12px; }
+  [data-page="getting-started"] > p:not([data-lede]) code { background: var(--surface); }
+  ol[data-steps] { margin-top: 56px; counter-reset: step; }
+  ol[data-steps] > li { margin: 0; padding: 0 0 56px 64px; border: 0; counter-increment: step; }
+  ol[data-steps] > li:last-child { padding-bottom: 0; }
+  ol[data-steps] > li::before {
+    content: counter(step) / ""; position: absolute; left: 0; top: -6px; display: grid; place-items: center; width: 40px; height: 40px;
+    font: 750 18px/1 var(--font-head); color: var(--bg); background: var(--fg); border-radius: 50%;
+  }
+  ol[data-steps] > li::after { left: 19px; top: 40px; bottom: 6px; width: 2px; height: auto; background: var(--line); }
+  ol[data-steps] > li:last-child::after { content: none; }
+  [data-page-body] [data-step] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-page-body] ol[data-steps] h2 { margin: 0 0 16px; }
+  main aside, p[data-draft-notice] { padding: 16px 20px; font-size: 16px; background: none; border: 1px solid var(--line); border-radius: 12px; }
+  main aside .starlight-aside__title { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+  main aside .starlight-aside__title::before, p[data-draft-notice]::before { content: none; }
+  /* The "your turn" note and its door: a frame and an open leaf. */
+  [data-page-body] p[data-your-turn] { position: relative; margin-top: 24px; min-height: 104px; padding: 22px 24px 22px 96px; background: var(--wash); border-radius: 12px; }
+  p[data-your-turn]::before, p[data-your-turn]::after { content: "" / ""; position: absolute; top: calc(50% - 32px); left: 24px; }
+  p[data-your-turn]::before { width: 48px; height: 64px; background: var(--surface); border: 3px solid var(--fg); border-bottom: 0; }
+  p[data-your-turn]::after { margin: 3px 0 0 3px; width: 30px; height: 61px; background: var(--you); clip-path: polygon(0 0, 100% 12%, 100% 88%, 0 100%); }
+
+  /* Home */
+  .frame > main > figure[data-command] { margin-bottom: 40px; }
+  [data-start] { gap: 16px 20px; margin-top: 32px; }
+  [data-start] p { font-size: 17px; }
+  a[data-primary] { padding: 11px 22px; font-size: 17px; border-radius: 8px; }
+  a[data-primary]:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  [data-page="home"] > :is(h2, p:not([data-lede])) { max-width: 42rem; }
+  [data-page="home"] details[data-toc] { display: none; }
+  [data-page="home"] > #what { margin-top: 64px; }
+
+  figure[data-run] { margin-top: 48px; padding: 28px 32px 32px; color: var(--run-fg); background: var(--run-bg); border: 1px solid var(--run-edge); border-radius: 20px; }
+  figure[data-run] figcaption { margin-bottom: 20px; }
+  [data-run-title] { font-family: var(--font-head); font-size: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--run-fg); }
+  [data-page-body] figure[data-run] code { font-size: 14px; }
+  figure[data-run] code, figure[data-run] code [data-tok] { color: var(--run-cmd); }
+  figure[data-run] li { font-size: 15.5px; line-height: 1.5; color: var(--run-text); }
+  [data-run] [data-name] { font-family: var(--font-head); font-size: 20px; font-weight: 750; color: var(--run-fg); }
+  [data-run] [data-who="you"] [data-name] { color: var(--you); }
+  [data-art]::before { background: var(--run-track); }
+  [data-art]::after { background: var(--run-line); }
+  [data-node] { border-radius: 50%; }
+  [data-art="done"] [data-node] { background: var(--run-bg); border-color: var(--run-line); }
+  [data-ticks] i { background: var(--run-line); border-radius: 3px; }
+  svg[data-drawing="door"] { fill: var(--run-bg); }
+
+  [data-page-body] ul[data-tiles] { display: flex; flex-wrap: wrap; gap: 8px 32px; border: 0; }
+  [data-tiles] li { padding: 0; font-size: 17px; font-weight: 700; border: 0; }
+  [data-tiles] li::before, [data-tiles] li::after { content: none; }
+  [data-reference-pages] a { border-radius: 8px; }
+
+  .pagination a { border-radius: 8px; }
+
+  @media (width < 72rem) {
+    .frame, .frame:has(h1[data-home]) { grid-template-columns: 15rem minmax(0, 1fr); }
+  }
+  @media (width < 50rem) {
+    --pad: 20px;
+    header[data-test="topbar"] { gap: 6px; padding: 0 10px; }
+    nav[data-nav="site"] a { font-size: 16px; }
+    nav[data-lang-switcher] a { min-width: 28px; }
+    .side-left { padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .frame > main { padding-top: 28px; }
+    main > footer { margin-top: 48px; }
+    figure[data-code] pre code { font-size: 13px; }
+    ol[data-steps] { margin-top: 40px; }
+    ol[data-steps] > li { padding: 0 0 44px; }
+    ol[data-steps] > li::before { position: static; width: 32px; height: 32px; margin-bottom: 10px; font-size: 16px; }
+    ol[data-steps] > li::after { content: none; }
+    figure[data-run] { padding: 22px 18px; border-radius: 16px; }
+    [data-page-body] p[data-your-turn] { padding: 16px 16px 16px 80px; }
+    p[data-your-turn]::before, p[data-your-turn]::after { left: 16px; }
+  }
+}

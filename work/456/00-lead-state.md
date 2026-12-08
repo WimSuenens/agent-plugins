@@ -1,7 +1,7 @@
 # Lead state: #456
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhPadHw
-- next step: Verification (qa-engineer), then the person's look at D and A
+- next step: step 8.1, the person looks at D and A and answers merge and clean up?
 - open questions: none
 - frozen on: factory 3.18.0
 - ADR number: none
@@ -23,3 +23,5 @@
 ## Findings
 
 ## Abnormalities
+
+- A1 blocked-input (qa-engineer): UI critique file off the path list; countermeasure none, needs a plugin change

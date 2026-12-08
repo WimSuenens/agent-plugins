@@ -27,3 +27,8 @@
 
 - **Article width capped at 820 px, rejected:** too much empty space on the right on a large screen. The article and its text, ledes included, now fill the window; the owner chose this over keeping lines at a readable length. G only: D and A keep their own widths.
 - **Fix before merge:** side columns stay in view on long pages; on a phone "On this page" comes after the lede; the theme control looks like a control.
+
+## 2026-12-08, #436 step 2, Home
+
+- **Fade-in in two steps, replaced:** each block appears in one step, same order and times. At half opacity the text fails contrast, and the build's accessibility check could catch it there and hold back publication.
+- **Home as built (PR #455), accepted:** the owner asked to merge it. No reason given.

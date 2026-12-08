@@ -1,0 +1,15 @@
+---
+// Home's one command, drawn as the code blocks of the hand-written pages are (src/lib/rehypePage.mjs codeFigure).
+import Icon from "./Icon.astro";
+import { ui } from "../i18n/ui.mjs";
+import { tokensOfLine } from "../lib/rehypePage.mjs";
+const { lang, line } = Astro.props;
+const t = ui[lang];
+---
+<figure data-code data-command>
+  <figcaption>
+    <span data-code-label>{t.codeSession}</span>
+    <button type="button" data-copy data-copied={t.copied}><Icon name="copy" /><span>{t.copy}</span></button>
+  </figcaption>
+  <pre><code><span data-line>{tokensOfLine(line).map(([kind, value]) => (kind ? <span data-tok={kind}>{value}</span> : value))}</span></code></pre>
+</figure>

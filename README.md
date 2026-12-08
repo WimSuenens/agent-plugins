@@ -221,7 +221,7 @@ The documentation site is in `apps/site/` (Astro, static output). It is publishe
 
 The site has ten pages, five in English at the root and five in Dutch under `/nl/`:
 
-- **Home** (`/agent-plugins/`, Dutch `/agent-plugins/nl/`): the front page. Its Dutch version is an agent draft awaiting the owner's review.
+- **Home** (`/agent-plugins/`, Dutch `/agent-plugins/nl/`): the front page: the command that adds the marketplace, with a Copy button; the link to Getting started; a diagram of how a factory run goes; the four plugins; and the links into the reference. Its Dutch version is an agent draft awaiting the owner's review.
 - **Getting started** (`/agent-plugins/getting-started/`, Dutch `/agent-plugins/nl/getting-started/`): the four steps from nothing to a first command. Its Dutch version is a draft too.
 - **Reference** (`/agent-plugins/reference/`, Dutch `/agent-plugins/nl/reference/`): an overview with one section for each of its two child pages, Skills and Agents. Each section has a line with the counts, computed at build time, and a link to its page. The Dutch Reference is a draft.
 - **Skills** (`/agent-plugins/skills/`, Dutch `/agent-plugins/nl/skills/`): every skill of every plugin, generated at build time from `plugins/*/skills/*/SKILL.md`.

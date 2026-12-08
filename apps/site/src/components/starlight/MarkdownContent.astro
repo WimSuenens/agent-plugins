@@ -1,5 +1,5 @@
 ---
-// The page body, with the narrow-screen "On this page" after its lede. A hand-written page gets its lede and steps marked
+// The page body, with the narrow-screen "On this page" after its lede (on Home before the first section). A hand-written page gets its lede and steps marked
 // in the rendered HTML; component pages mark their own.
 import TocList from "../TocList.astro";
 import { ui } from "../../i18n/ui.mjs";
@@ -14,6 +14,7 @@ const written = getModel().entry(slug).source === "markdown";
 const rendered = await Astro.slots.render("default");
 const [head, tail] = splitAfterLede(
   written ? markContent(rendered, { steps: Astro.locals.starlightRoute.entry.data.steps, word: t.stepWord }) : rendered,
+  { beforeSection: slug === "" },
 );
 ---
 <div data-page-body data-page={slug || "home"}>

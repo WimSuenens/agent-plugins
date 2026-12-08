@@ -2,6 +2,7 @@
 // The shell in document order: top bar, page tree, then main and "On this page" (TwoColumnContent). The menu button of a
 // phone and the Copy buttons are wired here. Contracts: contracts/436-starlight-shell.md sections 4 and 5.
 import { ui } from "../../i18n/ui.mjs";
+import { plugins } from "../../data/plugins.mjs";
 import { pageOf } from "../../lib/route.mjs";
 const { slug, lang } = pageOf(Astro.locals.starlightRoute);
 const t = ui[lang];
@@ -16,7 +17,7 @@ const t = ui[lang];
     {slug === "getting-started" && (
       <aside data-panel="plugins" aria-labelledby="panel-plugins">
         <p class="panel-label" id="panel-plugins">{t.pluginsLabel}</p>
-        <ul>{["factory", "wayfinding", "design", "toolkit"].map((name) => <li>{name}</li>)}</ul>
+        <ul>{plugins.map((name) => <li>{name}</li>)}</ul>
       </aside>
     )}
   </div>

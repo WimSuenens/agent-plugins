@@ -1,13 +1,26 @@
 ---
+// Home's body, in the order of design/direction.md. The command line and the title above it are in PageTitle.
+import RunDiagram from "./RunDiagram.astro";
 import { ui } from "../i18n/ui.mjs";
+import { plugins } from "../data/plugins.mjs";
 import { getModel } from "../lib/pages.mjs";
 const { lang } = Astro.props;
 const t = ui[lang];
-const reference = getModel().link("reference", lang);
+const model = getModel();
+const [start, reference, skills, agents] = ["getting-started", "reference", "skills", "agents"].map((slug) => model.link(slug, lang));
 ---
 <p class="lede" data-lede>{t.lede}</p>
+<div data-start>
+  <a data-primary href={start.href}>{start.label}</a>
+  <p>{t.startNote}</p>
+</div>
+<RunDiagram lang={lang} />
 <h2 id="what">{t.whatH}</h2>
 <p>{t.whatP}</p>
+<ul data-tiles>{plugins.map((name) => <li>{name}</li>)}</ul>
 <h2 id="reference">{t.referenceH}</h2>
 <p>{t.referenceP}</p>
 <p><a href={reference.href}>{lang === "nl" ? reference.label : t.referenceLink}</a></p>
+<ul data-reference-pages>
+  {[skills, agents].map((page) => <li><a href={page.href}>{page.label}</a></li>)}
+</ul>

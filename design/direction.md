@@ -133,7 +133,7 @@ Shadows: none in any look. `box-shadow` has two uses, neither a shadow: D's inse
 
 ## Motion
 
-- **G:** on Home, command line, title, lede and button fade in (0.2 s, `steps(2)`) at 0, 0.25, 0.45 and 0.65 s; the title cursor blinks 4 times at 1.1 s, then stays.
+- **G:** on Home, command line, title, lede and button appear in one step at 0, 0.25, 0.45 and 0.65 s, never at partial opacity; the title cursor blinks 4 times at 1.1 s, then stays.
 - **Run diagram, all looks:** the four line segments draw in 0.4 s each (linear) starting at 0.3, 0.7, 2.0 and 2.4 s; between them the door leaf pulses to opacity 0.45 twice (0.4 s each, ease-in-out) from 1.1 s.
 - **D and A:** nothing else moves; A's "On this page" marker grows in 0.2 s.
 - `prefers-reduced-motion: reduce` removes all of it, including smooth scrolling.

@@ -4,6 +4,10 @@ export const ui = {
   en: {
     github: "Repository on GitHub",
     menu: "Menu",
+    lookLabel: "Look",
+    lookG: "Workbench",
+    lookD: "One-way door",
+    lookA: "Assembly sheet",
     pluginsLabel: "Plugins",
     needsLabel: "Needs",
     needsClaude: "Claude Code",
@@ -58,6 +62,10 @@ export const ui = {
   nl: {
     github: "Repository op GitHub",
     menu: "Menu",
+    lookLabel: "Uiterlijk",
+    lookG: "Werkbank",
+    lookD: "Eenrichtingsdeur",
+    lookA: "Montageblad",
     pluginsLabel: "Plugins",
     needsLabel: "Nodig",
     needsClaude: "Claude Code",

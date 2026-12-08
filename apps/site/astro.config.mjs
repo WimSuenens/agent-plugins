@@ -23,6 +23,9 @@ const pageTree = {
   },
 };
 
+// latin-ext before latin, or `ch` units resolve to 0.5em.
+const fonts = (family, ...weights) => weights.flatMap((weight) => [`@fontsource/${family}/latin-ext-${weight}.css`, `@fontsource/${family}/latin-${weight}.css`]);
+
 const override = (name) => `./src/components/starlight/${name}.astro`;
 
 export default defineConfig({
@@ -46,9 +49,17 @@ export default defineConfig({
       markdown: { headingLinks: false },
       head: [{ tag: "script", content: headScript(base.replace(/\/$/, "")) }],
       customCss: [
-        ...["400", "500", "700"].flatMap((weight) => [`@fontsource/jetbrains-mono/latin-ext-${weight}.css`, `@fontsource/jetbrains-mono/latin-${weight}.css`]),
+        // Declared for every look; a browser downloads only the families the active look uses.
+        ...fonts("jetbrains-mono", "400", "500", "700"),
+        ...fonts("bricolage-grotesque", "600", "800"),
+        ...fonts("atkinson-hyperlegible-next", "400", "700"),
+        ...fonts("atkinson-hyperlegible-mono", "400"),
+        ...fonts("dm-mono", "400", "500"),
+        "@fontsource-variable/archivo/wdth.css",
         "./src/styles/tokens.css",
         "./src/styles/base.css",
+        "./src/styles/look-d.css",
+        "./src/styles/look-a.css",
       ],
       components: Object.fromEntries(
         ["ThemeProvider", "PageFrame", "Header", "Sidebar", "SkipLink", "TwoColumnContent", "PageSidebar", "PageTitle", "ContentPanel", "MarkdownContent", "Footer"].map((name) => [name, override(name)]),

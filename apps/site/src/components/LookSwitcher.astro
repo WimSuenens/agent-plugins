@@ -1,0 +1,17 @@
+---
+// The look switcher: a labelled native select. The head script (lib/langScript.mjs) applies and remembers the choice;
+// the line after the select shows the stored one before first paint.
+import { ui } from "../i18n/ui.mjs";
+const t = ui[Astro.props.lang];
+---
+<div data-look-control>
+  <label>
+    <span class="sr-only">{t.lookLabel}</span>
+    <select data-look-select autocomplete="off">
+      <option value="g">{t.lookG}</option>
+      <option value="d">{t.lookD}</option>
+      <option value="a">{t.lookA}</option>
+    </select>
+  </label>
+</div>
+<script is:inline>document.querySelector("select[data-look-select]").value = document.documentElement.dataset.look || "g";</script>

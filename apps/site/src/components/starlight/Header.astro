@@ -1,8 +1,9 @@
 ---
-// Top bar: brand, language pair, theme control (Starlight's), GitHub link and the phone's menu button. No search.
+// Top bar: brand, look switcher, language pair, theme control (Starlight's), GitHub link and the phone's menu button. No search.
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import Icon from "../Icon.astro";
 import LangSwitcher from "../LangSwitcher.astro";
+import LookSwitcher from "../LookSwitcher.astro";
 import { ui } from "../../i18n/ui.mjs";
 import { getModel } from "../../lib/pages.mjs";
 import { pageOf } from "../../lib/route.mjs";
@@ -12,6 +13,7 @@ const model = getModel();
 const hrefs = { en: model.href(slug, "en"), nl: model.href(slug, "nl") };
 ---
 <nav data-nav="site" aria-label={t.mainNav}><a href={model.href("", lang)}>{t.siteName}</a></nav>
+<LookSwitcher lang={lang} />
 <LangSwitcher lang={lang} hrefs={hrefs} />
 <div data-theme-control><Icon name="theme" /><ThemeSelect /></div>
 <a data-github href="https://github.com/WimSuenens/agent-plugins"><Icon name="github" /><span class="sr-only">{t.github}</span></a>

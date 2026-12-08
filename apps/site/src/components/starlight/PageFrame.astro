@@ -1,6 +1,6 @@
 ---
 // The shell in document order: top bar, page tree, then main and "On this page" (TwoColumnContent). The menu button of a
-// phone and the Copy buttons are wired here. Contracts: contracts/436-starlight-shell.md sections 4 and 5.
+// phone, the section in view and the Copy buttons are wired here. Contracts: contracts/436-starlight-shell.md sections 4 and 5.
 import { ui } from "../../i18n/ui.mjs";
 import { plugins } from "../../data/plugins.mjs";
 import { pageOf } from "../../lib/route.mjs";
@@ -31,6 +31,23 @@ const t = ui[lang];
     const open = document.documentElement.toggleAttribute("data-menu-open");
     menu.setAttribute("aria-expanded", String(open));
   });
+
+  // The section in view: its step and its "On this page" link carry data-in-view. Every look tracks it; only A draws it.
+  const heads = [...document.querySelectorAll<HTMLElement>("[data-page-body] h2[id]")];
+  if (heads.length > 0) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('nav[data-nav="contents"] a')];
+    const stepOf = (head: HTMLElement) => head.closest<HTMLElement>("ol[data-steps] > li");
+    const mark = () => {
+      // The last section may be too short to reach the middle of the screen.
+      const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const current = atEnd ? heads[heads.length - 1] : (heads.findLast((h) => (stepOf(h) ?? h).getBoundingClientRect().top <= innerHeight / 2) ?? heads[0]);
+      for (const head of heads) stepOf(head)?.toggleAttribute("data-in-view", head === current);
+      for (const link of links) link.toggleAttribute("data-in-view", link.hash === `#${current.id}`);
+    };
+    addEventListener("scroll", mark, { passive: true });
+    addEventListener("resize", mark);
+    mark();
+  }
 
   // Copy: the word changes only after the clipboard took the text.
   const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-copy]");

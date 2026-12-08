@@ -13,7 +13,7 @@ const items = tocItems(Astro.locals.starlightRoute.toc);
     <TocList items={items} />
   </nav>
 )}
-{slug === "getting-started" && (
+{(slug === "" || slug === "getting-started") && (
   <aside data-panel="needs" aria-labelledby="panel-needs">
     <p class="panel-label" id="panel-needs">{t.needsLabel}</p>
     <dl>

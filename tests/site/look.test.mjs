@@ -470,14 +470,14 @@ test("note style: the two notes and the Dutch draft notice have a 1px border, a 
 // ---------- panels ----------
 const NEEDS = { en: /^Needs ?Claude Code ?required ?GitHub repository ?for the factory ?gh ?for the factory$/, nl: /^Nodig ?Claude Code ?vereist ?GitHub-repository ?voor de fabriek ?gh ?voor de fabriek$/ };
 
-test("panels: Plugins under the tree and Needs under \"On this page\", on Getting started only", async () => {
+test("panels: Plugins under the tree on Getting started; Needs under \"On this page\" there and on Home", async () => {
   for (const route of ROUTES) {
     const lang = langOf(route);
     const { ctx, page } = await open(route);
     const m = await page.evaluate(() => {
       const t = (e) => e.textContent.trim().replace(/\s+/g, " ");
       const [plugins, needs] = ["plugins", "needs"].map((n) => [...document.querySelectorAll(`[data-panel="${n}"]`)]);
-      if (!plugins.length && !needs.length) return { count: [0, 0] };
+      if (!plugins.length) return { count: [0, needs.length], needsText: needs[0] ? t(needs[0]) : "" };
       const p = plugins[0], n = needs[0], main = document.querySelector("main");
       return {
         count: [plugins.length, needs.length], pluginsText: t(p), items: [...p.querySelectorAll("li")].map(t), needsText: t(n),
@@ -488,6 +488,7 @@ test("panels: Plugins under the tree and Needs under \"On this page\", on Gettin
       };
     });
     await ctx.close();
+    if (route === HOME || route === `${BASE}/nl/`) { assert.deepEqual(m.count, [0, 1], route); assert.match(m.needsText, NEEDS[lang], route); continue; }
     if (!route.endsWith("/getting-started/")) { assert.deepEqual(m.count, [0, 0], `${route}: no panel`); continue; }
     assert.deepEqual(m.count, [1, 1], route);
     assert.deepEqual(m.items, ["factory", "wayfinding", "design", "toolkit"], route);
@@ -584,7 +585,7 @@ test("icons: every visible svg is one of the four drawings, stroked in the text 
   for (const width of [1280, 390]) {
     for (const route of [HOME, GS, `${BASE}/nl/skills/`]) {
       const { ctx, page } = await open(route, { viewport: { width, height: 900 } });
-      const icons = await page.evaluate(() => [...document.querySelectorAll("svg")].filter((s) => s.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && s.getBoundingClientRect().width > 1).map((s) => {
+      const icons = await page.evaluate(() => [...document.querySelectorAll("svg:not([data-drawing])")].filter((s) => s.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && s.getBoundingClientRect().width > 1).map((s) => {
         const cs = getComputedStyle(s), r = s.getBoundingClientRect();
         return {
           shapes: [...s.querySelectorAll("*")].map((c) => [c.tagName, ...["d", "cx", "cy", "x", "y", "width", "height", "r", "rx"].map((a) => c.getAttribute(a)).filter((v) => v !== null)].join(" ")),
@@ -613,11 +614,11 @@ const MOTION = () => [...document.querySelectorAll("*")].flatMap((e) => [null, "
 const secs = (v) => v.split(",").map((x) => (x.trim().endsWith("ms") ? parseFloat(x) / 1000 : parseFloat(x)));
 
 for (const preference of ["reduce", "no-preference"]) {
-  test(`motion, ${preference}: no animation anywhere; ${preference === "reduce" ? "no transition and no smooth scrolling" : "a transition is at most 0.3s"}`, async () => {
+  test(`motion, ${preference}: ${preference === "reduce" ? "no animation, transition or smooth scrolling" : "no animation outside Home and a transition is at most 0.3s"}`, async () => {
     for (const route of ROUTES) {
       const { ctx, page } = await open(route, { reducedMotion: preference });
       for (const m of await page.evaluate(MOTION)) {
-        assert.equal(m.an, "none", `${route} ${m.sel} animation`);
+        if (preference === "reduce" || (route !== HOME && route !== `${BASE}/nl/`)) assert.equal(m.an, "none", `${route} ${m.sel} animation`);
         if (preference === "reduce") {
           assert.ok(secs(m.td).every((s) => s === 0) && secs(m.ad).every((s) => s === 0), `${route} ${m.sel} duration ${m.td} / ${m.ad}`);
           assert.notEqual(m.sb, "smooth", `${route} ${m.sel}`);

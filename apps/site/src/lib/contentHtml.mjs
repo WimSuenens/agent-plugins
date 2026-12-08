@@ -15,10 +15,11 @@ export function markContent(html, { steps = false, word = "step" } = {}) {
 }
 
 // The body in two halves: the narrow-screen "On this page" goes between them. The cut is right after the lede paragraph,
-// or at the start of a body that opens with a section, so that the disclosure stays above the first h2.
-export function splitAfterLede(html) {
+// or at the start of a body that opens with a section, so that the disclosure stays above the first h2. With
+// `beforeSection` it is right before the first h2: Home keeps its primary link and run diagram under the lede.
+export function splitAfterLede(html, { beforeSection = false } = {}) {
   const lede = /<p\b[^>]*\sdata-lede\b[^>]*>[\s\S]*?<\/p>/.exec(html);
   const section = html.search(/<h2[\s>]/);
-  const at = lede && (section < 0 || lede.index < section) ? lede.index + lede[0].length : 0;
+  const at = beforeSection && section >= 0 ? section : lede && (section < 0 || lede.index < section) ? lede.index + lede[0].length : 0;
   return [html.slice(0, at), html.slice(at)];
 }

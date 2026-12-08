@@ -21,11 +21,11 @@ Done when: the pick, or its absence, and every constraint are written down.
 
 Write one counted line per dimension: concept, colour, type, shape, structure, icons, motion. Add voice when the project has copy. Where the pick is measured, the numbers come from it; where it says nothing, choose and mark the choice as new. A mood word gets one forced-choice question to the owner, and the counted answer is what you write.
 
-Several looks on one structure (for instance light and dark, or house alternatives): state which dimensions may differ between looks (colour, type, borders) and which may not (layout, markup), then give each look its own counted lines.
+Several looks side by side: ask the owner which dimensions may differ between them and which every look shares, then give each look its own counted lines.
 
 Optionally skim 1 or 2 files from `references/kits/` for how specific a direction can get. Take a kit whose domain differs from the project. Never reuse its colours, fonts, copy or devices.
 
-Done when: every dimension holds numbers, names or rules, with no mood word left.
+Done when: every dimension holds numbers, names or rules, with no mood word left, and every line can be built within the quality floor of `/design:screen` step 3, in each frame of a motion too: text that fades in fails contrast halfway.
 
 ## 3. Variants (only when there is no pick)
 
@@ -46,5 +46,7 @@ Write `design/direction.md`:
 Several named directions kept side by side: `design/direction-<slug>.md`. Confirm path and name with the owner and honour an override.
 
 Check the file against the pick: a screen built only from this file must look like the pick. Where it would not, a dimension is still too loose: fix the line, not the screen.
+
+When the owner changes a choice, reread every dimension and rewrite each line that assumed the old one.
 
 Report the path and the next step: `/design:screen` builds screens to it, and `/design:design-system` reads it when building the design system.

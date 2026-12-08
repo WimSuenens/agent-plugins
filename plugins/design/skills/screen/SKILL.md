@@ -13,9 +13,9 @@ Take one screen from reference examples to a built result the owner approved. De
 - **What must not move**: read the contracts and tests that pin its text, field names, structure and behaviour. A redesign changes look and arrangement; if it needs more, stop and ask the owner.
 - **References**: read `design/references/` first. Missing or thin: ask the owner for examples, or, when they leave the choice to you, pick 3 to 6 contemporary screens of the same kind. Record each as a link plus what is worth taking from it.
 - **Direction**: `design/direction.md` if present; it binds every choice.
-- **Baseline**: run the project and capture the screen at 1440 and 390 px.
+- **Baseline**: run the project, capture the screen at 1440 and 390 px, and write `design/baseline-<screen>.md`: one line per thing the screen fails to do today.
 
-Done when: all five are written down in `design/` (the baseline as screenshots with a short note).
+Done when: the first four are known and the baseline note exists, also when a direction already settles the look.
 
 ## 2. Commit
 
@@ -40,11 +40,13 @@ Done when: no known blocker or major fault remains, and what is still weak or un
 
 ## 5. Owner verdict
 
-Show the screenshots and a running page with realistic data, opened for them, with the weak points. Ask which to take and why, for each one rejected too. The owner decides; do not pick for them.
+Show the screenshots and a running page with realistic data, opened for them, beside the baseline, with the weak points. The owner decides; do not pick for them. Ask for the choice and its reason: with one build, what makes it right and what still bothers them; with several, also why each other one lost. A bare approval, such as "merge it", gets that question once.
 
 The owner asks to see a component library or another stack: build it as a throwaway variant with the same layout and colours, and report what it breaks, weighs and adds beside how it looks. Ask which details they like: one such as icons often needs no library.
 
-Write every verdict with its reason to `design/references/verdicts.md`. Write the chosen commitments to `design/direction.md`.
+Write every verdict to `design/references/verdicts.md` with the reason in the owner's words, and the chosen commitments to `design/direction.md`.
+
+Done when: each verdict has a reason, or records that the owner was asked and gave none.
 
 ## 6. Make it real
 

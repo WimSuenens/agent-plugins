@@ -8,8 +8,9 @@
   },
   "scripts": {
     "build:site": "astro build",
-    "build": "astro build && node scripts/a11y-check.mjs --dist ${SITE_OUT_DIR:-dist}",
+    "build": "astro build && node scripts/a11y-check.mjs --dist ${SITE_OUT_DIR:-dist} && node scripts/perf-check.mjs --dist ${SITE_OUT_DIR:-dist}",
     "check:a11y": "node scripts/a11y-check.mjs --dist ${SITE_OUT_DIR:-dist}",
+    "check:perf": "node scripts/perf-check.mjs --dist ${SITE_OUT_DIR:-dist}",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

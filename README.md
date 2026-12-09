@@ -267,10 +267,12 @@ Needs Node 22 or later (the deploy workflow uses 22).
 cd apps/site
 npm ci
 npx playwright install chromium   # once; the accessibility check drives Chromium
-npm run build                     # Astro build, then the accessibility check
+npm run build                     # Astro build, then the accessibility and performance checks
 ```
 
 `npm run build` writes the site to `apps/site/dist/`. It ends with `a11y: 10 pages checked, 0 violations` on today's ten pages when every page passes. The count is the number of pages built, so it moves when a page is added. A failed check exits non-zero and fails the build.
+
+The build then checks the performance budgets. Every page in every look is loaded on a phone-sized screen: at most 200 KB in all, 160 KB of it fonts and 10 KB script (compressed, as served). Home and Getting started must show their largest content within 2.5 s on an emulated slow 4G phone. The budgets are the constants at the top of `apps/site/scripts/perf-check.mjs`; `npm run check:perf` runs the check on its own.
 
 To look at the result, serve the build (the pages sit under `/agent-plugins/`):
 
@@ -299,7 +301,7 @@ The acceptance suite needs the steps above first (`npm ci` and the Chromium inst
 
 ### Deploy
 
-The workflow `site` (`.github/workflows/site.yml`) runs when a push or a pull request touches `apps/site/`, `plugins/` or the workflow file, and on a manual run from the Actions tab (`workflow_dispatch`). Every run installs, runs the unit tests and builds with the accessibility check. Only a run on `main` deploys: a push to `main` publishes the build to the `github-pages` environment. Pull requests build and check but never deploy. A failed check fails the build, so nothing deploys.
+The workflow `site` (`.github/workflows/site.yml`) runs when a push or a pull request touches `apps/site/`, `plugins/` or the workflow file, and on a manual run from the Actions tab (`workflow_dispatch`). Every run installs, runs the unit tests and builds with the accessibility and performance checks. Only a run on `main` deploys: a push to `main` publishes the build to the `github-pages` environment. Pull requests build and check but never deploy. A failed check fails the build, so nothing deploys.
 
 Pages must use GitHub Actions as its source (repository Settings, then Pages), and the `github-pages` environment must accept `main`. A change to a SKILL.md or an agent file under `plugins/` reaches the Skills and Agents pages on the next push to `main`.
 

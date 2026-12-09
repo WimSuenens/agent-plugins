@@ -37,7 +37,7 @@ test("AC-24/25 the real build command exits 0 and checks every built page", () =
   assert.equal(r.status, 0, r.out.slice(-2000));
   const n = htmlFiles(dist).length;
   assert.equal(n, ROUTES.length, "English and Dutch: Home, Getting started, Reference, Skills, Agents (225 AC-16)");
-  assert.equal(lastLine(r.stdout), `a11y: ${n} pages checked, 0 violations`);
+  assert.ok(lines(r.stdout).includes(`a11y: ${n} pages checked, 0 violations`), r.out.slice(-2000));
 });
 
 test("AC-25 an image without alt on one page fails the check, naming route and rule; the original still passes", () => {
@@ -117,7 +117,7 @@ test("AC-26 a page added through the page tree is checked too: one more page tha
   const want = oracle(await loadEntries(copy)).pages.length;
   assert.equal(htmlFiles(b.dist).length, want);
   assert.equal(want, htmlFiles(realBuild()).length + 2, "an English and a Dutch page more");
-  assert.equal(lastLine(b.stdout), `a11y: ${want} pages checked, 0 violations`);
+  assert.ok(lines(b.stdout).includes(`a11y: ${want} pages checked, 0 violations`), b.out.slice(-2500));
 });
 
 test("AC-26 the page count is not written into the check script", () => {

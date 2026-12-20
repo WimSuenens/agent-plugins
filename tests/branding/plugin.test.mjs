@@ -34,8 +34,8 @@ test("every skill folder holds a SKILL.md whose name is the folder name", () => 
   }
 });
 
-test("strategy and showcase are user-invoked", () => {
-  for (const s of ["strategy", "showcase"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
+test("strategy, identity and showcase are user-invoked", () => {
+  for (const s of ["strategy", "identity", "showcase"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
 });
 
 test("every relative path a skill names exists", () => {

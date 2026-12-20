@@ -95,7 +95,7 @@ export function parseBrand(text) {
   // body
   let current = null;
   const seenHeadings = [];
-  let lastN = 0;
+  const seenNumbers = new Set();
   lines.slice(end + 1).forEach((raw, i) => {
     const n = end + 2 + i;
     let m;
@@ -117,8 +117,8 @@ export function parseBrand(text) {
       if (!d) return err(n, "malformed decision line; expected: - D<n> [draft|approved] <text>");
       if (!current || current.heading === "Changes") return err(n, `decision D${d[1]} is not under one of the ${HEADINGS.length - 1} sections above Changes`);
       const num = Number(d[1]);
-      if (num <= lastN) err(n, `decision D${num} does not increase (the last was D${lastN})`);
-      lastN = Math.max(lastN, num);
+      if (seenNumbers.has(num)) err(n, `decision D${num} appears twice`);
+      seenNumbers.add(num);
       current.decisions.push({ n: num, status: d[2], text: d[3].trim(), line: n });
     } else if (/^- v\d/.test(raw)) {
       const c = raw.match(/^- v(\d+) \((\d{4}-\d{2}-\d{2})\): (\S.*)$/);

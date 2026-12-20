@@ -82,9 +82,14 @@ test("a malformed decision line is an error with its line number", () => {
   assert.equal(bad.split("\n")[e.line - 1].startsWith("- D4 draft"), true);
 });
 
-test("decision numbers must increase", () => {
+test("a decision number must be unique", () => {
   const r = parseBrand(good.replace("- D4 [draft]", "- D2 [draft]"));
-  assert.ok(messages(r).some((m) => m.includes("does not increase")));
+  assert.ok(messages(r).includes("decision D2 appears twice"));
+});
+
+test("numbers need not increase down the file: a later decision in an earlier section takes the next free number", () => {
+  const r = parseBrand(good.replace("- D2 [draft]", "- D20 [draft]"));
+  assert.deepEqual(r.errors, []);
 });
 
 test("a gap in the numbers is allowed", () => {

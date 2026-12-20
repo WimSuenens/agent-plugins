@@ -36,7 +36,7 @@ A section holds **decision lines** and may hold other text (a reader ignores it)
 - D<n> [draft|approved] <text>
 ```
 
-`<n>` increases down the file and is never reused; a gap is allowed (a removed decision keeps its number gone). `<text>` is in the content language and is a counted decision: a number, a name, an allowed set, or a rule with its exception. A line that starts `- D` and a digit but does not match is an error. A decision line under `Changes`, or before the first heading, is an error. An extra `##` heading is a warning.
+`<n>` is unique in the file and is never reused, not even after its decision is removed. The numbers need not increase down the file: a decision added later to an earlier section takes the next free number. `<text>` is in the content language and is a counted decision: a number, a name, an allowed set, or a rule with its exception. A line that starts `- D` and a digit but does not match is an error. A decision line under `Changes`, or before the first heading, is an error. An extra `##` heading is a warning.
 
 `Changes` holds change lines, exactly:
 
@@ -57,7 +57,7 @@ A decision is `draft` or `approved`. The front matter `status` mirrors them, so 
 | Writer | Writes |
 |---|---|
 | `strategy` | The front matter keys `format`, `status`, `version`, `language`, `name`; the sections `Purpose` to `Rules`. |
-| `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `logo`; `logo_status`. |
+| `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `logo`; `logo_status`; `name` when Naming changes it. |
 | `showcase` | The status of decisions the person approves, `status`, `version` and `Changes`; nothing else. |
 
 ## Language and the files made from the brand

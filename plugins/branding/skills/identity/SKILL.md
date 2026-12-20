@@ -1,0 +1,46 @@
+---
+name: identity
+description: Build the brand's visual identity with the owner (name, colours, type, logo, imagery), written as counted decisions and front matter in branding/brand.md. Run after /branding:strategy.
+disable-model-invocation: true
+---
+
+# Identity
+
+Turn the strategy into a name, a palette, a type pair, a logo and imagery rules the owner can judge and a page can be checked against. Writing the identity sections and their front matter is the only task while this skill runs.
+
+Paths below are relative to this skill's folder. The format is `../../references/format.md`; the scripts are in `../../scripts/` and need Node. Read `references/interview.md` for the questions and `references/logo.md` before the logo round.
+
+## 1. Open
+
+- Run `node ../../scripts/brand.mjs check branding/brand.md`. On an error, report each line and fix nothing without the owner's yes. Without a `brand.md`, tell the owner to run `/branding:strategy` first.
+- Read the strategy sections. Identity rests on Audience, Personality and tone and Core message: when one holds no decision, say so and recommend `/branding:strategy` first; go on only when the owner says yes.
+- Ask in the language the owner writes in; `language` names the language of the decisions.
+- Changing an `approved` decision follows the change rule in the format: the decision goes back to `draft`, `version` rises, a line goes under `Changes`.
+- **Existing visuals.** When the brand has a name in use, a logo, colours or fonts, measure them instead of describing them: computed colours and font families from a website or files the owner names, and the logo files themselves. Show the list and ask for each item: keep, change or drop.
+
+Done when: the strategy state is known and every existing visual has a verdict.
+
+## 2. Rounds
+
+Rounds run in this order, because each uses the one before: Naming, Colour, Type, Logo, Imagery. For each round:
+
+1. Read its block in `references/interview.md`.
+2. Ask the owner at most four numbered questions, each with your recommended answer. The recommendation is a proposal; the owner decides.
+3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading with the next free number, and write the matching front matter.
+
+Done when: every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.
+
+Front matter written by the rounds: `name` after Naming; `colours` after Colour; `fonts` after Type; `logo` and `logo_status` after Logo. Keep every other key as it is.
+
+## 3. Check
+
+- `node ../../scripts/brand.mjs check branding/brand.md`, fixed until it passes.
+- `node ../../scripts/contrast.mjs branding/brand.md`: body text on background reaches 4.5:1. A pair that fails gets a decision that names its allowed use, or is changed.
+- `node ../../scripts/check-logo.mjs <svg> branding/brand.md` for each logo you wrote, with `--mono` for the one-colour version.
+- Render each logo you wrote at its minimum screen width and look at it when a browser tool is available. Without one, tell the owner the logo was not rendered.
+
+Without Node, say which checks did not run.
+
+## 4. Close
+
+Report the decisions written per section, the palette with its measured ratios, and the logo's status. When the logo is a concept, say that a designer should finish it and that a trademark and domain check of the name has not been done. All decisions are `draft`: this skill never approves. Name the next step: `/branding:showcase` presents the brand to the owners and records their approval.

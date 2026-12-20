@@ -17,6 +17,8 @@ The **working draft** is the spec itself: copy [assets/system-template.md](asset
 
 In both modes, read `design/direction.md` (or `design/direction-*.md`) if present. Its counted commitments override the defaults in this skill: palette size, type roles, the elevation device, motion rules, voice.
 
+Read `branding/brand.md` too when its front matter says `status: approved` and `format: 1`. Its `colours` are the base values of the colour roles, its `fonts` the type families, and its Colour and Type decisions bind like a direction's counted commitments; a direction written from the brand file already agrees with it. In step 3 the brand's pairs are measured like any other pair. A pair the brand cannot pass at the step-2 level is a finding for the owner to take to `/branding:identity`, and this skill never edits the brand file. A `draft` brand file, or one of another format, is not used; say so once.
+
 Invoke `/design:ux-psychology` now; the vocabulary is used in every later step.
 
 **Done when** the mode is set, and in extract mode the inventory is written to the draft's Context section.

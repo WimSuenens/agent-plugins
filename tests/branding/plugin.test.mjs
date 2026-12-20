@@ -64,3 +64,12 @@ test("the scripts import nothing outside the plugin and no package", () => {
     for (const m of text.matchAll(/^import .* from "([^"]+)"/gm)) assert.ok(m[1].startsWith("node:") || m[1].startsWith("./"), `${f}: ${m[1]}`);
   }
 });
+
+test("the design skills that bind to a brand file say when: an approved branding/brand.md of format 1", () => {
+  for (const f of ["direction", "design-system"]) {
+    const text = fs.readFileSync(path.join(PLUGIN, "../design/skills", f, "SKILL.md"), "utf8");
+    assert.ok(text.includes("`branding/brand.md`"), f);
+    assert.ok(text.includes("`status: approved`") && text.includes("`format: 1`"), f);
+    assert.ok(text.includes("/branding:identity"), `${f}: a brand decision changes through identity, not through design`);
+  }
+});

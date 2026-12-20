@@ -14,12 +14,13 @@ Read `references/counted.md` first: what counted and mood words look like per di
 - **The project**: what it is, who uses it, hard constraints (brand colours, accessibility, platform, dark mode, stack).
 - **A pick or not**: the owner may already have chosen a look: a prototype, a screenshot, a running page, or a name from earlier work. Read it, and read `design/references/` and `design/direction.md` if they exist. An existing direction is revised, not replaced, unless the owner says so.
 - **Look first**: measure the pick instead of describing it: computed colours, font families and sizes, radii, spacing, border and shadow rules, icon set, motion durations. Screenshot at 1440 and 390 px.
+- **The brand file**: `branding/brand.md`, when it exists. It binds only when its front matter says `status: approved` and `format: 1`. Then its `colours` and `fonts` and its decisions under Colour, Type and Personality and tone are given, not asked: the colour, type and voice lines of the direction copy them with their decision numbers (D<n>), and the owner is asked only about what the brand leaves open (concept, shape, structure, icons, motion). A brand file that is still `draft`, or of another format, is not used; say so once and go on.
 
-Done when: the pick, or its absence, and every constraint are written down.
+Done when: the pick, or its absence, the brand file's state and every constraint are written down.
 
 ## 2. Commit
 
-Write one counted line per dimension: concept, colour, type, shape, structure, icons, motion. Add voice when the project has copy. Where the pick is measured, the numbers come from it; where it says nothing, choose and mark the choice as new. A mood word gets one forced-choice question to the owner, and the counted answer is what you write.
+Write one counted line per dimension: concept, colour, type, shape, structure, icons, motion. Add voice when the project has copy. Where the pick is measured, the numbers come from it; where it says nothing, choose and mark the choice as new. Where the brand file binds, the numbers come from the brand file: a pick that contradicts it is shown to the owner with the line it breaks, and the owner decides. A changed brand decision goes through `/branding:identity`, never through this skill. A mood word gets one forced-choice question to the owner, and the counted answer is what you write.
 
 Several looks side by side: ask the owner which dimensions may differ between them and which every look shares, then give each look its own counted lines.
 

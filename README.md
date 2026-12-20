@@ -33,8 +33,8 @@ Upstream has no design vocabulary: `/prototype` can generate UI variations and `
 | `ux-psychology` | model | Glossary by **mechanism** (perception, memory, interaction cost, decisions, motivation, trust, accessibility). Every principle carries an evidence grade — *replicated*, *contested* or *folklore* — never a statistic. Ends with the **three-check test** for dark patterns: truthful framing, symmetric exit, endorsement. |
 | `ux-review` | model | Six-pass review of a screenshot, URL or component code. Findings carry severity, principle, evidence, fix, and a dark-pattern flag. Optional outputs: `design/reviews/` and the issue tracker. |
 | `screen` | model | Takes one real screen from reference examples to a built result: three variants when no direction exists, a screenshot critique, the owner's verdict kept in `design/`, then production code. |
-| `design-system` | user | Builds `design/system.md` plus tokens in the repo's stack (DTCG on request), from scratch or extracted from existing UI. Asks the one-way doors, chooses the two-way doors. Reads `design/direction.md` when one exists. |
-| `direction` | model | Writes a project's visual direction to `design/direction.md` as counted commitments, from a look the owner already picked, from references, or from `screen` variants the owner judges. |
+| `design-system` | user | Builds `design/system.md` plus tokens in the repo's stack (DTCG on request), from scratch or extracted from existing UI. Asks the one-way doors, chooses the two-way doors. Reads `design/direction.md` when one exists, and an approved `branding/brand.md`. |
+| `direction` | model | Writes a project's visual direction to `design/direction.md` as counted commitments, from a look the owner already picked, from references, or from `screen` variants the owner judges. Takes colours, fonts and voice from an approved `branding/brand.md`. |
 | `setup-design-skill` | user | Writes `docs/agents/design.md` and its `AGENTS.md` pointer once per repo. |
 
 It reaches upstream two ways:

@@ -1,6 +1,25 @@
 # Changelog
 
-One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here yet.
+One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
+
+## branding (#471)
+
+New plugin, no `version` (it installs from the current commit, like `design`). Seven skills: `strategy`, `identity`, `showcase`, `templates`, `review`, `principles` and `setup-branding-skill`. The decision is [ADR 0032](docs/adr/0032-brand-md-is-the-one-source-of-a-brand.md); the format is [contracts/471-brand-format.md](contracts/471-brand-format.md), shipped once as `plugins/branding/references/format.md`.
+
+**What it gives the person who runs it:**
+
+- **One source.** `branding/brand.md`: numbered decisions, each `draft` or `approved`; the file is `approved` only when every section has a decision and all are approved. A changed approved decision goes back to draft and is logged under `Changes`.
+- **Interviews that bring an answer.** `strategy` and `identity` ask at most four questions a round, each with a recommended answer.
+- **A presentation and a style guide.** `showcase` makes `branding/presentation.html` for the decision makers and, only from an approved brand, `branding/style-guide.html` for everyone who applies it. Both are one file with no external resource.
+- **Templates and reviews.** `templates` makes slides, a document, a one-pager and social formats; `review` reports off-brand work as findings with the decision number.
+- **Measured, not guessed.** `contrast.mjs` (WCAG), `check-logo.mjs`, `check-palette.mjs`, `check-showcase.mjs`, `brand.mjs` and `tokens.mjs` are deterministic and tested.
+- **Design takes the brand as given.** `design:direction` and `design:design-system` read an approved `branding/brand.md` and never edit it.
+
+**Tests.** `tests/branding/*.test.mjs` (`node --test tests/branding/*.test.mjs`) and the scenario cards in `tests/branding/scenarios.md`. `claude plugin validate plugins/branding` passes with two warnings: the missing `version` and the `domain` field, both intentional across this repo.
+
+**No pilot.** No company was used as a pilot. The plugin is built completely and the owner tests it with a brand of their own.
+
+**Unverified.** Nothing ran in a live Claude Code session. What only a session shows: whether the interviews keep to four questions with a recommendation each; whether `templates` reaches the brand's fidelity with `anthropic-skills:pptx`, `docx` and `pdf` (if not, we build our own generator, which is the deferral trigger); whether `review` cites the right decision for real work; whether the copy buttons of the style guide work in the owner's browser; and that the citations of `principles` were written from the literature as known and not re-read. The Dutch site page is a draft until `review.nl` is set to `reviewed`. The site built, its 34 tests, the accessibility check (0 violations) and the performance budget passed locally.
 
 ## factory 3.18.0 (#342)
 

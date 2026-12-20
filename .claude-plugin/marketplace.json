@@ -43,6 +43,13 @@
       "keywords": ["design", "design-system", "ux", "ux-psychology", "ux-review", "dark-patterns", "accessibility", "visual-direction"]
     },
     {
+      "name": "branding",
+      "source": "./plugins/branding",
+      "description": "Build a company's brand and the files made from it: an interview that writes branding/brand.md as counted decisions, a visual identity, a presentation for the decision makers, a style guide, templates, brand reviews and an optional developer layer.",
+      "category": "design",
+      "keywords": ["branding", "brand-strategy", "visual-identity", "style-guide", "templates", "presentation"]
+    },
+    {
       "name": "factory",
       "source": "./plugins/factory",
       "description": "Software factory over wayfinding: a lead and seven role agents build one slice end to end, with private role memory, one worktree per item, and plain-language decision cards for one-way doors.",

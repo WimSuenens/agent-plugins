@@ -21,6 +21,14 @@ export const pages = [
     review: { nl: "draft" },
   },
   {
+    slug: "branding",
+    parent: "",
+    title: { en: "Branding", nl: "Branding" },
+    source: "markdown",
+    seeAlso: ["reference", "getting-started"],
+    review: { nl: "draft" },
+  },
+  {
     slug: "reference",
     parent: "",
     title: { en: "Reference", nl: "Naslag" },

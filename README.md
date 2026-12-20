@@ -5,6 +5,7 @@ A personal Claude Code marketplace. Its main plugins:
 - **`mattpocock-skills`** — upstream, unmodified, fetched straight from `mattpocock/skills`.
 - **`wayfinding`** — the planning overlay: `wayfinder`, `beachhead`, `reversibility`, `setup-wayfinding-skill`, `ask-me`.
 - **`design`** — the design overlay: `ux-psychology`, `ux-review`, `screen`, `design-system`, `direction`, `setup-design-skill`. See [The design overlay](#the-design-overlay).
+- **`branding`** — a company's brand and the files made from it: `strategy`, `identity`, `showcase`, `templates`, `review`, `principles`, `setup-branding-skill`. See [The branding plugin](#the-branding-plugin).
 - **`factory`** — a lead, seven role agents and the integrator (the dispatch plan) that take an idea to a destination, slice by slice: `run`, `setup-factory-skill`. See [The factory](#the-factory).
 
 It also lists `toolkit` (`source-to-pptx`) and `discover` (`debrief`).
@@ -50,6 +51,29 @@ The research behind it — every principle traced to primary sources and graded,
 /design:design-system         writes design/system.md + tokens
 /design:ux-review             on any screen, flow or component
 ```
+
+## The branding plugin
+
+`branding` helps a company decide its brand and then makes the files from that decision. It needs no repository and no tracker. The one source is `branding/brand.md`: a flat front matter (colours, fonts, logo) and eleven fixed sections whose content is numbered decisions, each `draft` or `approved` (ADR 0032, [contracts/471-brand-format.md](contracts/471-brand-format.md)). Everything else is made from it and checked against it.
+
+| Skill | Invoked by | What it does |
+|---|---|---|
+| `strategy` | user | Interviews the owner in rounds of at most four questions, each with a recommended answer, and writes purpose, audience, positioning, personality and tone, core message and rules. |
+| `identity` | user | The same for name, colour, type, logo and imagery. Draws the logo as SVG and checks it (`check-logo.mjs`), measures every colour pair (`contrast.mjs`). |
+| `showcase` | user | `presentation`: one HTML file that argues the brand to the owners and ends on the decisions to approve; approval is recorded by the skill from the owner's words. `guide`: the style guide, only from an approved brand, with a checklist of one question per decision. |
+| `templates` | user | Slides, a document, a one-pager and social formats. Leans on `anthropic-skills:pptx`, `docx` and `pdf` when they exist, and builds an HTML fallback and says what it could not make when they do not. `check-palette.mjs` checks the colours of the result. |
+| `review` | model | Checks a text, page, image or file against the decisions, as findings with the decision number, evidence, severity and a fix. Says what it could not test. |
+| `principles` | model | The brand-science vocabulary, each term with an evidence grade and no statistic. |
+| `setup-branding-skill` | user | Optional. Writes `branding/tokens.json` (DTCG) and a `### Branding` pointer in `AGENTS.md`. |
+
+```
+/branding:strategy  →  /branding:identity  →  /branding:showcase  →  approve  →  /branding:showcase guide
+                                                                  →  /branding:templates  →  /branding:review
+```
+
+The scripts need Node and run without installing anything; without Node the skills say which checks did not run. Once `branding/brand.md` is approved, `design:direction` and `design:design-system` take its colours, fonts and voice as given and never edit it.
+
+No pilot company was chosen: the plugin is built completely and the owner tests it. The CHANGELOG lists what has not run.
 
 ## The factory
 

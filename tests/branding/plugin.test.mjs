@@ -35,7 +35,7 @@ test("every skill folder holds a SKILL.md whose name is the folder name", () => 
 });
 
 test("strategy, identity and showcase are user-invoked", () => {
-  for (const s of ["strategy", "identity", "showcase", "templates"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
+  for (const s of ["strategy", "identity", "showcase", "templates", "setup-branding-skill"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
 });
 
 test("every relative path a skill names exists", () => {
@@ -72,4 +72,17 @@ test("the design skills that bind to a brand file say when: an approved branding
     assert.ok(text.includes("`status: approved`") && text.includes("`format: 1`"), f);
     assert.ok(text.includes("/branding:identity"), `${f}: a brand decision changes through identity, not through design`);
   }
+});
+
+test("review and principles are model-invoked: they carry no disable-model-invocation and a trigger in the description", () => {
+  for (const s of ["review"]) {
+    const text = read("skills", s, "SKILL.md");
+    assert.equal(/disable-model-invocation/.test(text.split("\n---\n")[0]), false, s);
+    assert.match(text.split("\n---\n")[0], /Use when/, s);
+  }
+});
+
+test("review and the style guide share one checklist reference", () => {
+  assert.ok(fs.existsSync(path.join(PLUGIN, "references/checklist.md")));
+  assert.match(read("skills/review/SKILL.md"), /references\/checklist\.md/);
 });

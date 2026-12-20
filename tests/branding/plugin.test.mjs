@@ -75,7 +75,7 @@ test("the design skills that bind to a brand file say when: an approved branding
 });
 
 test("review and principles are model-invoked: they carry no disable-model-invocation and a trigger in the description", () => {
-  for (const s of ["review"]) {
+  for (const s of ["review", "principles"]) {
     const text = read("skills", s, "SKILL.md");
     assert.equal(/disable-model-invocation/.test(text.split("\n---\n")[0]), false, s);
     assert.match(text.split("\n---\n")[0], /Use when/, s);
@@ -85,4 +85,13 @@ test("review and principles are model-invoked: they carry no disable-model-invoc
 test("review and the style guide share one checklist reference", () => {
   assert.ok(fs.existsSync(path.join(PLUGIN, "references/checklist.md")));
   assert.match(read("skills/review/SKILL.md"), /references\/checklist\.md/);
+});
+
+test("principles grades every entry and quotes no percentage", () => {
+  const text = read("skills/principles/SKILL.md");
+  const entries = text.split("\n").filter((l) => l.startsWith("- **") && !l.startsWith("- **replicated") && !l.startsWith("- **contested") && !l.startsWith("- **folklore"));
+  assert.ok(entries.length >= 12);
+  for (const e of entries) assert.match(e, /\((replicated|contested|folklore|a standard|a convention)/, e.slice(0, 50));
+  const body = text.split("## Claims that quote a figure")[0];
+  assert.equal(/\d\s*%/.test(body), false, "a percentage in the glossary");
 });

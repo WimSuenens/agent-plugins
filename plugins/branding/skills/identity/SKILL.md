@@ -25,7 +25,7 @@ Done when: the strategy state is known and every existing visual has a verdict.
 Rounds run in this order, because each uses the one before: Naming, Colour, Type, Logo, Imagery. For each round:
 
 1. Read its block in `references/interview.md`.
-2. Ask the owner at most four numbered questions, each with your recommended answer. The recommendation is a proposal; the owner decides.
+2. Ask the owner at most four numbered questions, each with your recommended answer. The recommendation is a proposal; the owner decides. When a recommendation leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
 3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading with the next free number, and write the matching front matter.
 
 Done when: every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.

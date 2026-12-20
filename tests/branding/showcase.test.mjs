@@ -61,3 +61,43 @@ test("a brand.md with a format error is reported, not checked", () => {
 test("visibleText decodes entities and ignores script, style and tags", () => {
   assert.equal(visibleText("<style>x{}</style><p>a &amp; b&nbsp;<b>c</b> &#8364; 5</p><script>var s='x'</script>"), "a & b c € 5");
 });
+
+// the style guide
+const approved = brand.replaceAll("[draft]", "[approved]").replace("status: draft", "status: approved");
+const guide = fs.readFileSync(path.join(here, "../../plugins/branding/skills/showcase/references/example-style-guide.html"), "utf8");
+const g = (html, b = approved, dir = null) => checkShowcase(html, b, { guide: true, dir });
+
+test("the example style guide passes every check against the approved fixture", () => {
+  assert.deepEqual(g(guide), []);
+  assert.deepEqual(g(guide, approved, path.join(here, "../../plugins/branding/skills/showcase/references")), []);
+});
+
+test("the guide is made only from an approved brand", () => {
+  assert.deepEqual(g(guide, brand).filter((p) => p.startsWith("the style guide is made only")), ["the style guide is made only from an approved brand; brand.md says status draft"]);
+});
+
+test("the version and status attributes must match brand.md", () => {
+  assert.deepEqual(g(guide.replace('data-brand-version="1"', 'data-brand-version="2"')), ['the <html> element needs data-brand-version="1"']);
+  assert.deepEqual(g(guide.replace('data-brand-status="approved"', 'data-brand-status="draft"')), ['the <html> element needs data-brand-status="approved"']);
+});
+
+test("a missing section id is found", () => {
+  assert.deepEqual(g(guide.replace('id="imagery"', 'id="pictures"')), ['the section id="imagery" is missing']);
+});
+
+test("a colour, a font and a contrast ratio that do not appear are found", () => {
+  assert.ok(g(guide.replaceAll("#E3B02D", "#E3B02E")).some((p) => p.startsWith("colour #E3B02D does not appear")));
+  assert.ok(g(guide.replaceAll("Fraunces", "Fraunz")).some((p) => p === 'font "Fraunces" does not appear'));
+  assert.ok(g(guide.replaceAll("15.28:1", "15.2:1")).some((p) => p.includes("15.28:1")));
+});
+
+test("the checklist needs a question for every decision", () => {
+  const problems = g(guide.replace('data-decision="D7"', 'data-x="D7"'));
+  assert.deepEqual(problems, ["the checklist has no question for D7"]);
+});
+
+test("a relative link to a missing file is found, an anchor and a web link are not", () => {
+  const dir = path.join(here, "../../plugins/branding/skills/showcase/references");
+  const bad = guide.replace("</main>", '<a href="templates/slides-v1.pptx">x</a><a href="#top">y</a><a href="https://example.com">z</a></main>');
+  assert.deepEqual(g(bad, approved, dir).filter((p) => p.startsWith("the link")), ["the link templates/slides-v1.pptx points at a file that does not exist"]);
+});

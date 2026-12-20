@@ -31,7 +31,7 @@ Done when: every item has a verdict. A kept item becomes a `draft` decision in i
 One round per heading, in this order: Purpose, Audience, Positioning, Personality and tone, Core message, Rules.
 
 1. Read that heading's block in `references/interview.md`.
-2. Ask the owner at most four numbered questions, each with your recommended answer: a standard where one can be defended, an example answer where it cannot. The recommendation is a proposal; the owner decides.
+2. Ask the owner at most four numbered questions, each with your recommended answer: a standard where one can be defended, an example answer where it cannot. The recommendation is a proposal; the owner decides. When a recommendation leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
 3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading, with the next free number.
 4. Next round.
 

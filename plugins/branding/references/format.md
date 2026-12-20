@@ -1,0 +1,67 @@
+# The `branding/brand.md` format
+
+The one source of a brand: every `branding` skill, and later the `design` plugin, reads this file. Format version 1. The reference implementation is `scripts/brand.mjs` in the plugin root; `node brand.mjs check <file>` prints every error below with its line number and exits 1 when there is one.
+
+The file is at `branding/brand.md` in the user's project. `branding/` also holds `assets/` (logos, optional font files) and the files made from the brand; a skill writes only its own files there and never deletes or overwrites any other.
+
+## Front matter
+
+The file starts with a line `---`, the front matter, and a line `---`. The front matter is a **flat YAML subset**: a scalar `key: value`, or a list key `key:` followed by items. An item starts `  - key: value` and continues with `    key: value`. A comment line starts `#`. A hex value is quoted, because `#` starts a comment. Nothing else (no nesting, no anchors, no multi-line values) is read; a line outside the subset is an error.
+
+| Key | Kind | Rule |
+|---|---|---|
+| `format` | integer | `1`. |
+| `status` | scalar | `draft` or `approved` (see Status). |
+| `version` | integer | At least 1 (see Version and change). |
+| `language` | scalar | Language code of the content and of the files made from it: `nl`, `en`, `pt-BR`. |
+| `name` | scalar | The brand's name. |
+| `logo_status` | scalar | `concept` or `final`. Required when `logo` has an item. |
+| `colours` | list | Items `role`, `name`, `hex` (`#RRGGBB`). Roles are unique. When the list has an item, roles `background` and `text` exist. Any other role word is free (`primary`, `accent`…). |
+| `fonts` | list | Items `role`, `family`, `licence` (`open`, `licensed` or `system`), and optionally `file` (a path under `branding/`). Roles are unique. |
+| `logo` | list | Items `variant`, `path` (a path under `branding/`, normally an SVG). |
+
+An unknown key, at the top or in an item, is a warning: a later format may add keys, and a reader ignores them.
+
+**Single source.** A colour, a font or a logo path lives in the front matter and nowhere else. The Colour, Type and Logo sections hold rules about them (shares, exceptions, minimum sizes), and refer to a colour or font by its role or name.
+
+## Body
+
+After the front matter: an optional `# <name>` title, then these `##` headings, **all present, in this order**, with these exact English words whatever the `language`:
+
+`Purpose`, `Audience`, `Positioning`, `Personality and tone`, `Core message`, `Rules`, `Naming`, `Logo`, `Colour`, `Type`, `Imagery`, `Changes`
+
+A section holds **decision lines** and may hold other text (a reader ignores it). A decision line is exactly:
+
+```
+- D<n> [draft|approved] <text>
+```
+
+`<n>` increases down the file and is never reused; a gap is allowed (a removed decision keeps its number gone). `<text>` is in the content language and is a counted decision: a number, a name, an allowed set, or a rule with its exception. A line that starts `- D` and a digit but does not match is an error. A decision line under `Changes`, or before the first heading, is an error. An extra `##` heading is a warning.
+
+`Changes` holds change lines, exactly:
+
+```
+- v<n> (<YYYY-MM-DD>): <text>
+```
+
+## Status
+
+A decision is `draft` or `approved`. The front matter `status` mirrors them, so a reader needs no scan: `status: approved` **if and only if** every section above `Changes` holds at least one decision and every decision is `approved`. Either mismatch is an error. A draft file with an empty section is a warning, not an error: the interview fills the sections in order.
+
+## Version and change
+
+`version` is 1 until a decision changes **after** the file was `approved`. That change sets the decision to `draft` (so `status` becomes `draft`), raises `version` by one, and adds a line `- v<n> (<date>): D<k> changed: <why>` under `Changes`. Approving it again keeps the new version. When `version` is above 1, the last change line carries the same number, and change lines increase. The files made from the brand name the version and say "not yet approved" while any decision is `draft`.
+
+## Who writes what
+
+| Writer | Writes |
+|---|---|
+| `strategy` | The front matter keys `format`, `status`, `version`, `language`, `name`; the sections `Purpose` to `Rules`. |
+| `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `logo`; `logo_status`. |
+| `showcase` | The status of decisions the person approves, `status`, `version` and `Changes`; nothing else. |
+
+## Language and the files made from the brand
+
+Headings and keys stay English. Content, and the text of `presentation.html` and `style-guide.html`, follow `language`.
+
+`branding/presentation.html` is one self-contained file: no external resource (no `http(s)` in `src`, `href` or `url()`), `<html lang>` equal to `language`, a viewport meta tag, an `@media print` rule, every decision line of `brand.md` verbatim, and, when `logo` has an item, an inline `<svg>` inside an element carrying `data-logo-status="<logo_status>"`. `plugins/branding/scripts/check-showcase.mjs <html> <brand.md>` checks these.

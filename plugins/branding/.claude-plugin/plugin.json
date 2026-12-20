@@ -1,0 +1,18 @@
+{
+  "name": "branding",
+  "description": "Build a company's brand and the materials made from it: an interview that writes branding/brand.md as counted decisions, a visual identity, a presentation for the decision makers, a style guide and templates. Plain Markdown by default, developer extras opt-in.",
+  "domain": "Brand strategy, visual identity and brand materials.",
+  "author": {
+    "name": "Wim Suenens",
+    "url": "https://wim.suenens.me"
+  },
+  "license": "MIT",
+  "keywords": [
+    "branding",
+    "brand-strategy",
+    "visual-identity",
+    "style-guide",
+    "presentation",
+    "templates"
+  ]
+}

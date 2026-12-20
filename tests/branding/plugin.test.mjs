@@ -1,0 +1,66 @@
+// The shape of the branding plugin: manifest, skills, the skeleton a new brand.md starts from.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseBrand } from "../../plugins/branding/scripts/brand.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PLUGIN = path.join(here, "../../plugins/branding");
+const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8");
+const skills = fs.readdirSync(path.join(PLUGIN, "skills"));
+
+test("plugin.json names the plugin and carries no version", () => {
+  const m = JSON.parse(read(".claude-plugin/plugin.json"));
+  assert.equal(m.name, "branding");
+  assert.equal("version" in m, false);
+  assert.ok(m.description.length > 20);
+});
+
+test("plugin.json carries the domain sentence the factory reads (contract 119)", () => {
+  const m = JSON.parse(read(".claude-plugin/plugin.json"));
+  assert.ok(m.domain.length > 20 && m.domain.endsWith("."));
+});
+
+test("every skill folder holds a SKILL.md whose name is the folder name", () => {
+  assert.ok(skills.length >= 2);
+  for (const s of skills) {
+    const text = read("skills", s, "SKILL.md");
+    const front = text.split("\n---\n")[0];
+    assert.match(front, new RegExp(`^---\\nname: ${s}\\n`), s);
+    assert.match(front, /\ndescription: \S/, s);
+    assert.equal(/description: .*: /.test(front), false, `${s}: an unquoted ": " in the description breaks strict YAML`);
+  }
+});
+
+test("strategy and showcase are user-invoked", () => {
+  for (const s of ["strategy", "showcase"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
+});
+
+test("every relative path a skill names exists", () => {
+  for (const s of skills) {
+    const text = read("skills", s, "SKILL.md");
+    for (const m of text.matchAll(/`((?:\.\.\/\.\.\/|references\/)[\w./-]+)`/g)) assert.ok(fs.existsSync(path.join(PLUGIN, "skills", s, m[1])), `${s}: ${m[1]}`);
+  }
+});
+
+test("the skeleton of a new brand.md has no error and one warning per empty section", () => {
+  const block = read("skills/strategy/references/skeleton.md").match(/```markdown\n([\s\S]*?)```/)[1];
+  const filled = block.replace("<code, e.g. en or nl>", "en").replace("<the brand's name, or the working name>", "Copperwire").replace("# <name>", "# Copperwire");
+  const r = parseBrand(filled);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.warnings.length, 11);
+});
+
+test("the shipped format text names every heading the checker requires", () => {
+  const format = read("references/format.md");
+  for (const h of ["Purpose", "Audience", "Positioning", "Personality and tone", "Core message", "Rules", "Naming", "Logo", "Colour", "Type", "Imagery", "Changes"]) assert.ok(format.includes("`" + h + "`"), h);
+});
+
+test("the scripts import nothing outside the plugin and no package", () => {
+  for (const f of fs.readdirSync(path.join(PLUGIN, "scripts"))) {
+    const text = read("scripts", f);
+    for (const m of text.matchAll(/^import .* from "([^"]+)"/gm)) assert.ok(m[1].startsWith("node:") || m[1].startsWith("./"), `${f}: ${m[1]}`);
+  }
+});

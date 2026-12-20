@@ -172,3 +172,13 @@ _Avoid_: sitemap, nav config
 
 **Draft page** — a Dutch page of the documentation site whose review status in the page tree is not `reviewed` (absent counts as draft); it shows a notice that the translation is not yet reviewed by the owner. See [the page tree contract](contracts/188-page-tree.md) and [the components contract](contracts/188-wiki-components.md).
 _Avoid_: unreviewed page, WIP page
+
+## Branding
+
+**Brand file** — `branding/brand.md` in a user's project, the one source of a brand: a flat front matter for the machine-readable values and eleven fixed English headings holding the decisions. Everything else the `branding` plugin makes is made from it and never edited back. See [0032](docs/adr/0032-brand-md-is-the-one-source-of-a-brand.md) and [471-brand-format](contracts/471-brand-format.md).
+_Avoid_: brand book (the file is not the presentation), brand guidelines
+
+**Brand decision** — a counted line `- D<n> [draft|approved] <text>` in the brand file: a number, a name, an allowed set, or a rule with its exception. It has its own status; the file's `status` is `approved` only when every decision is. A changed approved decision returns to `draft` and raises `version`.
+_Avoid_: guideline, principle (a principle is `brand-principles` vocabulary, with an evidence grade)
+
+**Showcase** — the `branding` skill that builds `branding/presentation.html`, one self-contained file that argues the brand to the owners and ends on the decisions to approve, and that records their approval in the brand file. The HTML cannot save anything; the owners say which decisions they approve.

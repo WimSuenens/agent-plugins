@@ -5,6 +5,7 @@ A personal Claude Code marketplace. Its main plugins:
 - **`mattpocock-skills`** — upstream, unmodified, fetched straight from `mattpocock/skills`.
 - **`wayfinding`** — the planning overlay: `wayfinder`, `beachhead`, `reversibility`, `setup-wayfinding-skill`, `ask-me`.
 - **`design`** — the design overlay: `ux-psychology`, `ux-review`, `screen`, `design-system`, `direction`, `setup-design-skill`. See [The design overlay](#the-design-overlay).
+- **`branding`** — a company's brand and the files made from it: `strategy`, `identity`, `showcase`, `templates`, `review`, `principles`, `setup-branding-skill`. See [The branding plugin](#the-branding-plugin).
 - **`factory`** — a lead, seven role agents and the integrator (the dispatch plan) that take an idea to a destination, slice by slice: `run`, `setup-factory-skill`. See [The factory](#the-factory).
 
 It also lists `toolkit` (`source-to-pptx`) and `discover` (`debrief`).
@@ -33,8 +34,8 @@ Upstream has no design vocabulary: `/prototype` can generate UI variations and `
 | `ux-psychology` | model | Glossary by **mechanism** (perception, memory, interaction cost, decisions, motivation, trust, accessibility). Every principle carries an evidence grade — *replicated*, *contested* or *folklore* — never a statistic. Ends with the **three-check test** for dark patterns: truthful framing, symmetric exit, endorsement. |
 | `ux-review` | model | Six-pass review of a screenshot, URL or component code. Findings carry severity, principle, evidence, fix, and a dark-pattern flag. Optional outputs: `design/reviews/` and the issue tracker. |
 | `screen` | model | Takes one real screen from reference examples to a built result: three variants when no direction exists, a screenshot critique, the owner's verdict kept in `design/`, then production code. |
-| `design-system` | user | Builds `design/system.md` plus tokens in the repo's stack (DTCG on request), from scratch or extracted from existing UI. Asks the one-way doors, chooses the two-way doors. Reads `design/direction.md` when one exists. |
-| `direction` | model | Writes a project's visual direction to `design/direction.md` as counted commitments, from a look the owner already picked, from references, or from `screen` variants the owner judges. |
+| `design-system` | user | Builds `design/system.md` plus tokens in the repo's stack (DTCG on request), from scratch or extracted from existing UI. Asks the one-way doors, chooses the two-way doors. Reads `design/direction.md` when one exists, and an approved `branding/brand.md`. |
+| `direction` | model | Writes a project's visual direction to `design/direction.md` as counted commitments, from a look the owner already picked, from references, or from `screen` variants the owner judges. Takes colours, fonts and voice from an approved `branding/brand.md`. |
 | `setup-design-skill` | user | Writes `docs/agents/design.md` and its `AGENTS.md` pointer once per repo. |
 
 It reaches upstream two ways:
@@ -50,6 +51,29 @@ The research behind it — every principle traced to primary sources and graded,
 /design:design-system         writes design/system.md + tokens
 /design:ux-review             on any screen, flow or component
 ```
+
+## The branding plugin
+
+`branding` helps a company decide its brand and then makes the files from that decision. It needs no repository and no tracker. The one source is `branding/brand.md`: a flat front matter (colours, fonts, logo) and eleven fixed sections whose content is numbered decisions, each `draft` or `approved` (ADR 0032, [contracts/471-brand-format.md](contracts/471-brand-format.md)). Everything else is made from it and checked against it.
+
+| Skill | Invoked by | What it does |
+|---|---|---|
+| `strategy` | user | Interviews the owner in rounds of at most four questions, each with a recommended answer, and writes purpose, audience, positioning, personality and tone, core message and rules. |
+| `identity` | user | The same for name, colour, type, logo and imagery. Draws the logo as SVG and checks it (`check-logo.mjs`), measures every colour pair (`contrast.mjs`). |
+| `showcase` | user | `presentation`: one HTML file that argues the brand to the owners and ends on the decisions to approve; approval is recorded by the skill from the owner's words. `guide`: the style guide, only from an approved brand, with a checklist of one question per decision. |
+| `templates` | user | Slides, a document, a one-pager and social formats. Leans on `anthropic-skills:pptx`, `docx` and `pdf` when they exist, and builds an HTML fallback and says what it could not make when they do not. `check-palette.mjs` checks the colours of the result. |
+| `review` | model | Checks a text, page, image or file against the decisions, as findings with the decision number, evidence, severity and a fix. Says what it could not test. |
+| `principles` | model | The brand-science vocabulary, each term with an evidence grade and no statistic. |
+| `setup-branding-skill` | user | Optional. Writes `branding/tokens.json` (DTCG) and a `### Branding` pointer in `AGENTS.md`. |
+
+```
+/branding:strategy  →  /branding:identity  →  /branding:showcase  →  approve  →  /branding:showcase guide
+                                                                  →  /branding:templates  →  /branding:review
+```
+
+The scripts need Node and run without installing anything; without Node the skills say which checks did not run. Once `branding/brand.md` is approved, `design:direction` and `design:design-system` take its colours, fonts and voice as given and never edit it.
+
+No pilot company was chosen: the plugin is built completely and the owner tests it. The CHANGELOG lists what has not run.
 
 ## The factory
 

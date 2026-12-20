@@ -1,0 +1,44 @@
+---
+name: strategy
+description: Interview the owner into the brand's strategy (purpose, audience, positioning, personality and tone, core message, rules), written as counted decisions to branding/brand.md. Run first; /branding:identity follows.
+disable-model-invocation: true
+---
+
+# Strategy
+
+Turn an interview into `branding/brand.md`: counted decisions the owner can check a page against, not mood words. Writing the strategy sections is the only task while this skill runs.
+
+Paths below are relative to this skill's folder. The format is `../../references/format.md`; read it first. The scripts are in `../../scripts/`; they need Node.
+
+## 1. Open
+
+- **Language.** Ask in the language the owner writes in and set `language` to its code. Write decisions in that language; headings and keys stay English.
+- **What exists.** Read `branding/brand.md` when it exists and run `node ../../scripts/brand.mjs check branding/brand.md`; on an error, report each line and fix nothing without the owner's yes. Read the other files in `branding/` as source material.
+- **Resume.** An existing file continues at the first of the six strategy headings that holds no decision. Changing an `approved` decision follows the change rule in the format: the decision goes back to `draft`, `version` rises, a line goes under `Changes`.
+- **New or existing.** Ask one question: does the brand already exist (a name in use, materials, a website), or is it new? Recommend what the files and the owner's words suggest.
+- **Start the file.** No `brand.md` yet: create it from `references/skeleton.md`.
+
+Done when: the language, the new-or-existing answer and the state of `brand.md` are known.
+
+## 2. Audit (existing brand only)
+
+Gather the words the brand already uses: a stated purpose, who its customers are, its claims, five real sentences of its copy. Material comes from `branding/`, a website the owner names, or documents they point at. Show the owner the list and ask for each item: keep, change or drop. Visual facts (colours, fonts, logo) wait for `/branding:identity`.
+
+Done when: every item has a verdict. A kept item becomes a `draft` decision in its section during the rounds, and the owner's verdict is the reason.
+
+## 3. Rounds
+
+One round per heading, in this order: Purpose, Audience, Positioning, Personality and tone, Core message, Rules.
+
+1. Read that heading's block in `references/interview.md`.
+2. Ask the owner at most four numbered questions, each with your recommended answer: a standard where one can be defended, an example answer where it cannot. The recommendation is a proposal; the owner decides. When a recommendation leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
+3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading, with the next free number.
+4. Next round.
+
+Done when: every decision is counted: a number, a name, an allowed set, or a rule with its exception. A mood word ("modern", "friendly") gets one forced-choice question, and the counted answer is what you write.
+
+## 4. Close
+
+Run `node ../../scripts/brand.mjs check branding/brand.md` and fix every error. Without Node, say the file was not machine-checked.
+
+Report the decision count per section and that all of them are `draft`. Name the next step: `/branding:identity` fills Naming, Logo, Colour, Type and Imagery; `/branding:showcase` presents the brand to the owners and records their approval. This skill never approves a decision.

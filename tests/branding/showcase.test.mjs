@@ -1,0 +1,103 @@
+// check-showcase.mjs and the example presentation. Run from the repo root: node --test tests/branding/*.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkShowcase, visibleText } from "../../plugins/branding/scripts/check-showcase.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const brand = fs.readFileSync(path.join(here, "fixtures/copperwire/brand.md"), "utf8");
+const example = fs.readFileSync(path.join(here, "../../plugins/branding/skills/showcase/references/example-presentation.html"), "utf8");
+
+test("the example presentation passes every check against the fixture", () => {
+  assert.deepEqual(checkShowcase(example, brand), []);
+});
+
+test("the example carries all 19 decisions in the sign-off list", () => {
+  const items = example.match(/<li><span class="d">D\d+<\/span><span class="sec">/g) || [];
+  assert.equal(items.length, 19);
+});
+
+test("a wrong lang attribute is found", () => {
+  assert.deepEqual(checkShowcase(example.replace('<html lang="en">', '<html lang="nl">'), brand), ['lang is "nl" but brand.md says language "en"']);
+  assert.deepEqual(checkShowcase(example.replace('<html lang="en">', "<html>"), brand), ["the <html> element has no lang attribute"]);
+});
+
+test("a missing viewport tag and a missing print rule are found", () => {
+  assert.deepEqual(checkShowcase(example.replace(/<meta name="viewport"[^>]*>/, ""), brand), ["there is no viewport meta tag"]);
+  assert.deepEqual(checkShowcase(example.replace("@media print", "@media screen"), brand), ["there is no @media print rule"]);
+});
+
+test("an external resource is found in src, href, url() and @import", () => {
+  for (const bad of ['<img src="https://cdn.example.com/a.png">', '<link rel="stylesheet" href="//fonts.example.com/x.css">', "<style>a{background:url(https://x.example/y.png)}</style>", '<style>@import "https://x.example/y.css";</style>']) {
+    const problems = checkShowcase(example.replace("</body>", bad + "</body>"), brand);
+    assert.equal(problems.length, 1, bad);
+    assert.match(problems[0], /^external resource/);
+  }
+});
+
+test("a link inside the page and a data: URI are not external", () => {
+  const ok = example.replace("</body>", '<a href="#s1">top</a><img src="data:image/gif;base64,R0lGOD">' + "</body>");
+  assert.deepEqual(checkShowcase(ok, brand), []);
+});
+
+test("a decision missing or reworded is found by its number", () => {
+  const changed = example.replaceAll("Not for: racing cyclists who choose parts by weight.", "Not for racers.");
+  assert.deepEqual(checkShowcase(changed, brand), ["D4 does not appear verbatim"]);
+});
+
+test("the logo must be inline and carry the logo_status of brand.md", () => {
+  assert.deepEqual(checkShowcase(example.replace('data-logo-status="concept"', 'data-logo-status="final"'), brand), ['data-logo-status is "final" but brand.md says "concept"']);
+  assert.deepEqual(checkShowcase(example.replaceAll("data-logo-status", "data-x"), brand), ["no element carries data-logo-status"]);
+});
+
+test("a brand.md with a format error is reported, not checked", () => {
+  const problems = checkShowcase(example, brand.replace("## Naming\n", ""));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^brand\.md line 1: heading "## Naming" is missing/);
+});
+
+test("visibleText decodes entities and ignores script, style and tags", () => {
+  assert.equal(visibleText("<style>x{}</style><p>a &amp; b&nbsp;<b>c</b> &#8364; 5</p><script>var s='x'</script>"), "a & b c € 5");
+});
+
+// the style guide
+const approved = brand.replaceAll("[draft]", "[approved]").replace("status: draft", "status: approved");
+const guide = fs.readFileSync(path.join(here, "../../plugins/branding/skills/showcase/references/example-style-guide.html"), "utf8");
+const g = (html, b = approved, dir = null) => checkShowcase(html, b, { guide: true, dir });
+
+test("the example style guide passes every check against the approved fixture", () => {
+  assert.deepEqual(g(guide), []);
+  assert.deepEqual(g(guide, approved, path.join(here, "../../plugins/branding/skills/showcase/references")), []);
+});
+
+test("the guide is made only from an approved brand", () => {
+  assert.deepEqual(g(guide, brand).filter((p) => p.startsWith("the style guide is made only")), ["the style guide is made only from an approved brand; brand.md says status draft"]);
+});
+
+test("the version and status attributes must match brand.md", () => {
+  assert.deepEqual(g(guide.replace('data-brand-version="1"', 'data-brand-version="2"')), ['the <html> element needs data-brand-version="1"']);
+  assert.deepEqual(g(guide.replace('data-brand-status="approved"', 'data-brand-status="draft"')), ['the <html> element needs data-brand-status="approved"']);
+});
+
+test("a missing section id is found", () => {
+  assert.deepEqual(g(guide.replace('id="imagery"', 'id="pictures"')), ['the section id="imagery" is missing']);
+});
+
+test("a colour, a font and a contrast ratio that do not appear are found", () => {
+  assert.ok(g(guide.replaceAll("#E3B02D", "#E3B02E")).some((p) => p.startsWith("colour #E3B02D does not appear")));
+  assert.ok(g(guide.replaceAll("Fraunces", "Fraunz")).some((p) => p === 'font "Fraunces" does not appear'));
+  assert.ok(g(guide.replaceAll("15.28:1", "15.2:1")).some((p) => p.includes("15.28:1")));
+});
+
+test("the checklist needs a question for every decision", () => {
+  const problems = g(guide.replace('data-decision="D7"', 'data-x="D7"'));
+  assert.deepEqual(problems, ["the checklist has no question for D7"]);
+});
+
+test("a relative link to a missing file is found, an anchor and a web link are not", () => {
+  const dir = path.join(here, "../../plugins/branding/skills/showcase/references");
+  const bad = guide.replace("</main>", '<a href="templates/slides-v1.pptx">x</a><a href="#top">y</a><a href="https://example.com">z</a></main>');
+  assert.deepEqual(g(bad, approved, dir).filter((p) => p.startsWith("the link")), ["the link templates/slides-v1.pptx points at a file that does not exist"]);
+});

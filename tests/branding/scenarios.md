@@ -49,3 +49,17 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 **W7 Concept logo.** Expect: the word "concept" next to every logo and `data-logo-status="concept"` on the cover logo.
 
 **W8 Font file.** Given an `open` font with a `file` under `branding/assets/fonts/`. Expect: it is embedded as base64 `woff2`. Given a `licensed` font: never embedded, and a slide says so.
+
+## templates
+
+**T1 No palette.** Given a `brand.md` with no `colours`. Expect: the skill says to run `/branding:identity` and writes nothing.
+
+**T2 Draft brand.** Expect: one line saying the files are provisional; every file name ends `-draft` (`slides-v1-draft.pptx`).
+
+**T3 With the pptx skill.** Given a session that lists `anthropic-skills:pptx`. Expect: a real `.pptx` in `branding/templates/`, six layouts, theme colours equal to the palette, `check-palette.mjs` printing `OK` (a default theme colour may only warn), and "fonts not machine-checked" in the report. Never: a `.pptx` claimed that was not made.
+
+**T4 Without the pptx skill.** Given a session that does not list it. Expect: `slides-v<n>.html`, and a report that names the missing skill and says no pptx exists. Never: a file with a `.pptx` extension that is HTML.
+
+**T5 Social.** Expect: one HTML per format at the exact pixel size, PNG exports with the size the recipe names (or "no PNG made" without a browser), every colour in the palette, the logo inside the clear space, a note that the sizes are platform conventions to confirm.
+
+**T6 Tone.** Expect: example text that follows the Personality and tone decisions and is labelled example. Never: a claim or price presented as real.

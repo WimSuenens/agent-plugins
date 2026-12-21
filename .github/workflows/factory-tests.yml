@@ -1,4 +1,4 @@
-# Runs the factory test suite (bash tests/run.sh) on every pull request and on main, on macOS.
+# Runs the factory test suite (bash tests/run.sh) on every pull request, on main and by hand, on macOS.
 # macOS because the scripts are written for bash 3.2 and the awk and sed of a Mac. The runner is macos-26: the sed of macos-15 does not end the text of `c\` and `i\` with a newline, which two tests rely on.
 name: factory-tests
 
@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

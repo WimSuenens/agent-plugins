@@ -2,7 +2,7 @@
 
 The one source of a brand: every `branding` skill, and later the `design` plugin, reads this file. Format version 1. The reference implementation is `scripts/brand.mjs` in the plugin root; `node brand.mjs check <file>` prints every error below with its line number and exits 1 when there is one.
 
-The file is at `branding/brand.md` in the user's project. `branding/` also holds `assets/` (logos, optional font files) and the files made from the brand; a skill writes only its own files there and never deletes or overwrites any other.
+The file is at `branding/brand.md` in the user's project. `branding/` also holds `assets/` (logos, optional font files), `feedback/` (files readers of the presentation send back) and the files made from the brand; a skill writes only its own files there and never deletes or overwrites any other.
 
 ## Front matter
 
@@ -58,12 +58,12 @@ A decision is `draft` or `approved`. The front matter `status` mirrors them, so 
 |---|---|
 | `strategy` | The front matter keys `format`, `status`, `version`, `language`, `name`; the sections `Purpose` to `Rules`. |
 | `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `logo`; `logo_status`; `name` when Naming changes it. |
-| `showcase` | The status of decisions the person approves, `status`, `version` and `Changes`; nothing else. |
+| `showcase` | The status of decisions the person approves, `status`, `version` and `Changes`; and, from readers' feedback the person confirms, the text of a `draft` decision. Nothing else. |
 
 ## Language and the files made from the brand
 
 Headings and keys stay English. Content, and the text of `presentation.html` and `style-guide.html`, follow `language`.
 
-`branding/presentation.html` is one self-contained file: no external resource (no `http(s)` in `src`, `href` or `url()`), `<html lang>` equal to `language`, a viewport meta tag, an `@media print` rule, every decision line of `brand.md` verbatim, and, when `logo` has an item, an inline `<svg>` inside an element carrying `data-logo-status="<logo_status>"`. `plugins/branding/scripts/check-showcase.mjs <html> <brand.md>` checks these.
+`branding/presentation.html` is one self-contained file: no external resource (no `http(s)` in `src`, `href` or `url()`), `<html lang>` equal to `language`, a viewport meta tag, an `@media print` rule, every decision line of `brand.md` verbatim, each shown decision text in its own `<span data-d="D<n>">`, the feedback layer that `scripts/feedback.mjs add` puts in, made from the current `brand.md`, and, when `logo` has an item, an inline `<svg>` inside an element carrying `data-logo-status="<logo_status>"`. `plugins/branding/scripts/check-showcase.mjs <html> <brand.md>` checks these.
 
 `branding/style-guide.html` meets the same checks and is made only from an approved brand. In addition: `<html>` carries `data-brand-version` equal to `version` and `data-brand-status="approved"`; nine sections with the ids `essence`, `voice`, `logo`, `colour`, `type`, `imagery`, `applications`, `checklist`, `governance`; every colour's hex and name, every font family, and the contrast ratio of every pair of colours as `<ratio>:1`; in `checklist`, one element `data-decision="D<n>"` per decision; and every relative link pointing at a file that exists. `check-showcase.mjs <html> <brand.md> --guide` checks these.

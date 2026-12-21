@@ -42,6 +42,16 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 - Below 860 px every grid is one column and nothing scrolls sideways.
 - `@media print`: A4 landscape, one slide per page, controls hidden, backgrounds printed.
 
+## Feedback
+
+Readers propose changes in the page itself. `scripts/feedback.mjs add` puts that layer in the file; you write no editing, storing or downloading code of your own. What it needs from the page:
+
+- **Every shown decision text is its own `<span data-d="D<n>">`**, holding the whole text and no other element: on the content slide and again in the approval list. No copy of a decision text stands outside such a span.
+- Each slide is a `<section id="…">` inside `<main>`; it gets a comment field.
+- The page's key handler ignores keys typed in a form field, and no control of the page sits bottom left, where the feedback button is.
+- The slide counter takes the slide that crosses the middle of the screen (`rootMargin: "-50% 0px -50% 0px"`), so a slide that grows with its fields keeps counting.
+- The approval slide says that a change goes through "Give feedback" (in the page's language), that the reader downloads it and sends it back, and that the file approves nothing by itself.
+
 ## Say what was not verified
 
 When the render, the contrast measurement or a font embed did not happen, the report to the owner says so. The page never claims it.

@@ -6,21 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseBrand } from "./brand.mjs";
 import { pairs } from "./contrast.mjs";
+import { layerProblems, stripLayer } from "./feedback.mjs";
+import { visibleText } from "./text.mjs";
+
+export { visibleText };
 
 export const GUIDE_SECTIONS = ["essence", "voice", "logo", "colour", "type", "imagery", "applications", "checklist", "governance"];
-
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€", ndash: "–", mdash: "—", hellip: "…", laquo: "«", raquo: "»" };
-
-export function visibleText(html) {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 export function checkShowcase(html, brandText, { guide = false, dir = null } = {}) {
   const { brand, errors: brandErrors } = parseBrand(brandText);
@@ -31,7 +22,7 @@ export function checkShowcase(html, brandText, { guide = false, dir = null } = {
   if (!lang) problems.push("the <html> element has no lang attribute");
   else if (lang[1] !== f.language) problems.push(`lang is "${lang[1]}" but brand.md says language "${f.language}"`);
   if (!/<meta[^>]+name=["']viewport["']/i.test(html)) problems.push("there is no viewport meta tag");
-  if (!/@media\s+print/i.test(html)) problems.push("there is no @media print rule");
+  if (!/@media\s+print/i.test(stripLayer(html))) problems.push("there is no @media print rule");
 
   const external = [
     ...html.matchAll(/\b(?:src|href|poster|action)\s*=\s*["']\s*(?:https?:)?\/\/[^"']*/gi),
@@ -50,6 +41,7 @@ export function checkShowcase(html, brandText, { guide = false, dir = null } = {
     if (!/<svg[\s>]/i.test(html)) problems.push("the logo is not an inline <svg>");
   }
   if (guide) problems.push(...checkGuide(html, brand, text, dir));
+  else problems.push(...layerProblems(html, brand));
   return problems;
 }
 

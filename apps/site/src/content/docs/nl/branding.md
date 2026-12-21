@@ -20,7 +20,7 @@ Voer de commando's in deze volgorde uit. Elk leest wat het vorige schreef. De dr
 |---|---|
 | `/branding:strategy` | een interview: doel, doelgroep, positionering, toon, kernboodschap, regels |
 | `/branding:identity` | naam, kleuren, lettertypen, logo en beeld |
-| `/branding:showcase` | een presentatie voor de eigenaars; legt hun akkoord vast; daarna de stijlgids |
+| `/branding:showcase` | een presentatie voor de eigenaars; verwerkt hun feedback en legt hun akkoord vast; daarna de stijlgids |
 | `/branding:templates` | de templates die je kiest, in de layouts die je kiest |
 | `/branding:review` | toetst een tekst, een pagina of een afbeelding aan het merk |
 
@@ -33,9 +33,16 @@ Het interview werkt in rondes: het stelt alles wat het op dat moment kan vragen,
 | `branding/brand.md` | De ene bron: front matter met kleuren, lettertypen en logo, en de genummerde beslissingen. |
 | `branding/presentation.html` | Eén bestand dat het merk bepleit bij de eigenaars en eindigt op de beslissingen ter goedkeuring. |
 | `branding/style-guide.html` | De naslag voor iedereen die het merk toepast. Alleen gemaakt uit een goedgekeurd merk. |
+| `branding/feedback/` | De feedbackbestanden die lezers terugstuurden. Jij zet ze daar. |
 | `branding/templates/` | De templates, je keuzes in `templates.md` en de mockups in `mockups/`. |
 
-Een beslissing is `draft` of `approved`. De eigenaars keuren goed door aan `/branding:showcase` te zeggen welke beslissingen ze aanvaarden. Het HTML-bestand zelf kan niets opslaan.
+Een beslissing is `draft` of `approved`. De eigenaars keuren goed door aan `/branding:showcase` te zeggen welke beslissingen ze aanvaarden.
+
+## Feedback op de presentatie
+
+In `presentation.html` kan een lezer met de knop "Feedback geven" een andere formulering voorstellen voor een `draft`-beslissing (en het origineel herstellen), akkoord aanvinken, vragen om ze te schrappen, en een opmerking geven bij een beslissing, een slide of het geheel. De browser bewaart wat je invulde. "Naam en download" zet het in een `.json`-bestand, dat je op een ander toestel ook weer kunt openen.
+
+Zet de bestanden die je ontvangt in `branding/feedback/` en voer `/branding:showcase feedback` uit. Die toont elk voorstel naast de huidige tekst en vraagt welke je overneemt. Zonder jouw antwoord verandert er niets, en "akkoord" in de pagina keurt geen beslissing goed.
 
 ## Templates en mockups
 

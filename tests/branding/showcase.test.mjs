@@ -5,10 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkShowcase, visibleText } from "../../plugins/branding/scripts/check-showcase.mjs";
+import { parseBrand } from "../../plugins/branding/scripts/brand.mjs";
+import { addLayer } from "../../plugins/branding/scripts/feedback.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const brand = fs.readFileSync(path.join(here, "fixtures/copperwire/brand.md"), "utf8");
-const example = fs.readFileSync(path.join(here, "../../plugins/branding/skills/showcase/references/example-presentation.html"), "utf8");
+const source = fs.readFileSync(path.join(here, "../../plugins/branding/skills/showcase/references/example-presentation.html"), "utf8");
+const example = addLayer(source, parseBrand(brand).brand).html;
 
 test("the example presentation passes every check against the fixture", () => {
   assert.deepEqual(checkShowcase(example, brand), []);
@@ -44,7 +47,7 @@ test("a link inside the page and a data: URI are not external", () => {
 
 test("a decision missing or reworded is found by its number", () => {
   const changed = example.replaceAll("Not for: racing cyclists who choose parts by weight.", "Not for racers.");
-  assert.deepEqual(checkShowcase(changed, brand), ["D4 does not appear verbatim"]);
+  assert.ok(checkShowcase(changed, brand).includes("D4 does not appear verbatim"));
 });
 
 test("the logo must be inline and carry the logo_status of brand.md", () => {
@@ -60,6 +63,12 @@ test("a brand.md with a format error is reported, not checked", () => {
 
 test("visibleText decodes entities and ignores script, style and tags", () => {
   assert.equal(visibleText("<style>x{}</style><p>a &amp; b&nbsp;<b>c</b> &#8364; 5</p><script>var s='x'</script>"), "a & b c € 5");
+});
+
+test("a presentation without the feedback layer, or with one older than brand.md, is found", () => {
+  assert.deepEqual(checkShowcase(source, brand), ["there is no feedback layer; run feedback.mjs add"]);
+  const after = brand.replace("- D1 [draft]", "- D1 [approved]");
+  assert.deepEqual(checkShowcase(example, after), ["the feedback layer is older than brand.md; run feedback.mjs add"]);
 });
 
 // the style guide

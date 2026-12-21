@@ -2,6 +2,22 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## branding (#476)
+
+Readers of the presentation can answer in it. Decided in a grilling session on 2026-12-21.
+
+**What changes for the person who runs it:**
+
+- **Feedback in `presentation.html`.** A "Give feedback" button: per `draft` decision a proposed rewording (with restore), a comment, "agree" and "remove"; a comment per `approved` decision, per slide and in general. Kept in the browser, downloaded as a `.json` file and opened again from one.
+- **New: `/branding:showcase feedback`.** It reads `branding/feedback/`, shows every reader's proposal next to the current text and, after your answer, writes the rewordings you take into `brand.md`. Everything else goes to `strategy` or `identity`. It approves nothing.
+- **A presentation made earlier has no feedback layer.** Run `/branding:showcase presentation` again to get it.
+
+**How.** The layer is a fixed script (`review-layer.js`), put in the file by `feedback.mjs add`; the model writes no storing or downloading code. `check-showcase.mjs` now fails on a presentation without it, or with one older than `brand.md`, and on a decision text outside its `data-d` span.
+
+**Tests.** `tests/branding/feedback.test.mjs` (new) and a new case in `showcase.test.mjs`; `node --test tests/branding/*.test.mjs` passes. The example presentation with the layer was driven in headless Chromium: editing, restore, reload, download, opening a file, a proposal on a changed text, print styles and a 390 px screen.
+
+**Unverified.** Nothing ran in a live Claude Code session: whether `showcase` marks up a presentation the checker accepts, and whether the `feedback` mode holds to its steps. The page was not opened in Safari or Firefox, or from a mail client.
+
 ## branding (#473)
 
 Changes after the first round of use questions. Decided in a grilling session on 2026-12-21.

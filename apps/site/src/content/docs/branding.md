@@ -20,7 +20,7 @@ Run the commands in this order. Each one reads what the one before wrote. Lost? 
 |---|---|
 | `/branding:strategy` | an interview: purpose, audience, positioning, tone, core message, rules |
 | `/branding:identity` | name, colours, type, logo and imagery |
-| `/branding:showcase` | a presentation for the owners; records their approval; then the style guide |
+| `/branding:showcase` | a presentation for the owners; takes their feedback and records their approval; then the style guide |
 | `/branding:templates` | the templates you choose, in the layouts you choose |
 | `/branding:review` | checks a text, a page or an image against the brand |
 
@@ -33,9 +33,16 @@ The interview works in rounds: it asks everything it can ask at that moment, and
 | `branding/brand.md` | The one source: front matter with the colours, fonts and logo, and the numbered decisions. |
 | `branding/presentation.html` | One file that argues the brand to the owners and ends on the decisions to approve. |
 | `branding/style-guide.html` | The reference for everyone who applies the brand. Made only from an approved brand. |
+| `branding/feedback/` | The feedback files readers sent back. You put them there. |
 | `branding/templates/` | The templates, your choices in `templates.md` and the mockups in `mockups/`. |
 
-A decision is `draft` or `approved`. The owners approve by telling `/branding:showcase` which decisions they accept. The HTML file cannot save anything.
+A decision is `draft` or `approved`. The owners approve by telling `/branding:showcase` which decisions they accept.
+
+## Feedback on the presentation
+
+In `presentation.html`, the button "Give feedback" lets a reader propose another wording for a `draft` decision (and restore the original), agree, ask to remove it, and comment on a decision, a slide or the whole. The browser keeps what was typed. "Name and download" saves it as a `.json` file, which can also be opened again on another device.
+
+Put the files you receive in `branding/feedback/` and run `/branding:showcase feedback`. It shows each proposal next to the current text and asks which to take. Nothing changes without your answer, and agreeing in the page does not approve a decision.
 
 ## Templates and mockups
 

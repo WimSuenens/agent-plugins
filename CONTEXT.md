@@ -181,4 +181,7 @@ _Avoid_: brand book (the file is not the presentation), brand guidelines
 **Brand decision** — a counted line `- D<n> [draft|approved] <text>` in the brand file: a number, a name, an allowed set, or a rule with its exception. It has its own status; the file's `status` is `approved` only when every decision is. A changed approved decision returns to `draft` and raises `version`.
 _Avoid_: guideline, principle (a principle is `brand-principles` vocabulary, with an evidence grade)
 
-**Showcase** — the `branding` skill that builds `branding/presentation.html`, one self-contained file that argues the brand to the owners and ends on the decisions to approve, and that records their approval in the brand file. The HTML cannot save anything; the owners say which decisions they approve.
+**Showcase** — the `branding` skill that builds `branding/presentation.html`, one self-contained file that argues the brand to the owners and ends on the decisions to approve, that takes in what readers say about it, and that records the owners' approval in the brand file. The HTML approves nothing; the owners say which decisions they approve.
+
+**Feedback file** — the `.json` a reader downloads from the presentation: proposed rewordings, comments, agreement and removal requests, each with the text it was said about. It lives in `branding/feedback/`, changes nothing by itself and is never a source of the brand.
+_Avoid_: approval (agreeing in the page is not one), export

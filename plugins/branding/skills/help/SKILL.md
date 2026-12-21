@@ -16,6 +16,7 @@ In the person's project, see what `branding/` holds:
 
 - `brand.md`: run `node ../../scripts/brand.mjs check branding/brand.md` and read its status, its version and which headings hold no decision. Without Node, read the file.
 - `presentation.html`, `style-guide.html` (its `data-brand-version`), `templates/templates.md` and the template files, `tokens.json` (its version).
+- `feedback/`, when it holds files: run `node ../../scripts/feedback.mjs read branding/brand.md branding/feedback/`; a proposal marked `new` or `stale` is not taken in yet.
 
 ## 2. Explain
 
@@ -25,7 +26,7 @@ One source, `branding/brand.md`, holds the brand as numbered decisions, each `dr
 |---|---|
 | `/branding:strategy` | an interview about purpose, audience, positioning, tone, core message and rules |
 | `/branding:identity` | name, colours, type, logo and imagery |
-| `/branding:showcase` | a presentation for the decision makers, records their approval; then the style guide |
+| `/branding:showcase` | a presentation for the decision makers that takes their feedback, records their approval; then the style guide |
 | `/branding:templates` | the templates you choose, in the layouts you choose, with mockups to comment on |
 | `/branding:review` | checks a text, page or image against the brand |
 | `/branding:principles` | the brand-science terms behind the advice, with how strong the evidence is |
@@ -44,6 +45,7 @@ Say where the project stands in a few lines, then name one next step: the first 
 | the check reports errors | name them; `/branding:strategy` or `/branding:identity` repairs, by the heading |
 | a strategy heading without a decision | `/branding:strategy` |
 | Naming, Logo, Colour, Type or Imagery without a decision | `/branding:identity` |
+| a feedback proposal not taken in | `/branding:showcase feedback` |
 | a `draft` decision | `/branding:showcase`, to present and approve |
 | approved, and no style guide or one of an older version | `/branding:showcase guide` |
 | no templates | `/branding:templates` |

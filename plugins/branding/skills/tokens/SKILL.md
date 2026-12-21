@@ -1,10 +1,10 @@
 ---
-name: setup-branding-skill
-description: Optional developer layer for the branding plugin. Generates branding/tokens.json from brand.md and writes docs/agents/branding.md with its AGENTS.md pointer, so every skill in the repo follows the brand. Run once per repo.
+name: tokens
+description: Optional developer layer for a repo with code. Generates branding/tokens.json from brand.md, writes docs/agents/branding.md and adds its pointer to AGENTS.md, so every skill in the repo follows the brand. Run again after the brand changes.
 disable-model-invocation: true
 ---
 
-# Setup the branding developer layer
+# Tokens and the developer layer
 
 The `branding` skills need nothing but the `branding/` folder. This skill is for a repo with code: it turns the brand into tokens a build can read, and tells every other skill in the repo to follow the brand, through the `AGENTS.md` (or `CLAUDE.md`) they already read.
 

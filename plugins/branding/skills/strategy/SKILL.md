@@ -14,7 +14,7 @@ Paths below are relative to this skill's folder. The format is `../../references
 
 - **Language.** Ask in the language the owner writes in and set `language` to its code. Write decisions in that language; headings and keys stay English.
 - **What exists.** Read `branding/brand.md` when it exists and run `node ../../scripts/brand.mjs check branding/brand.md`; on an error, report each line and fix nothing without the owner's yes. Read the other files in `branding/` as source material.
-- **Resume.** An existing file continues at the first of the six strategy headings that holds no decision. Changing an `approved` decision follows the change rule in the format: the decision goes back to `draft`, `version` rises, a line goes under `Changes`.
+- **Resume.** An existing file continues with the strategy headings that hold no decision. Changing an `approved` decision follows the change rule in the format: the decision goes back to `draft`, `version` rises, a line goes under `Changes`.
 - **New or existing.** Ask one question: does the brand already exist (a name in use, materials, a website), or is it new? Recommend what the files and the owner's words suggest.
 - **Start the file.** No `brand.md` yet: create it from `references/skeleton.md`.
 
@@ -28,14 +28,13 @@ Done when: every item has a verdict. A kept item becomes a `draft` decision in i
 
 ## 3. Rounds
 
-One round per heading, in this order: Purpose, Audience, Positioning, Personality and tone, Core message, Rules.
+Call the Skill tool with `mattpocock-skills:grilling` and run the interview by its rules: each round asks the whole frontier, with no maximum, and every question carries your recommended answer.
 
-1. Read that heading's block in `references/interview.md`.
-2. Ask the owner at most four numbered questions, each with your recommended answer: a standard where one can be defended, an example answer where it cannot. The recommendation is a proposal; the owner decides. When a recommendation leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
-3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading, with the next free number.
-4. Next round.
+`references/interview.md` is the question bank and says which headings wait for which. Its recommendations are a standard where one can be defended and an example answer where it cannot; the recommendation is a proposal, the owner decides. When one leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
 
-Done when: every decision is counted: a number, a name, an allowed set, or a rule with its exception. A mood word ("modern", "friendly") gets one forced-choice question, and the counted answer is what you write.
+One exception to grilling: write each answer as soon as its round is in, as `- D<n> [draft] <text>` under its heading with the next free number. An interrupted interview then loses nothing, and a `draft` decision approves nothing.
+
+Done when: the frontier is empty, the owner confirmed the shared understanding, and every decision is counted: a number, a name, an allowed set, or a rule with its exception. A mood word ("modern", "friendly") gets one forced-choice question, and the counted answer is what you write.
 
 ## 4. Close
 

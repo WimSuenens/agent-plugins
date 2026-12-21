@@ -4,7 +4,18 @@ A **mood word** gives nothing to check a page against: "modern", "friendly", "pr
 
 Two tests for a decision line. Could two people write the same page from it? Does it name an exception, or say there is none? When a line fails, ask one forced-choice question ("honest or bold?", "'you' or 'we'?") and write the answer. Never ask an open question about taste.
 
-Each block below is one round: the questions to choose from (at most four per round), the recommendation to bring, and what a counted line looks like. Adapt wording to the owner's words and to what the audit found; skip a question the earlier answers already settled, and say so.
+Each block below is one branch of the design tree: the questions to choose from, the recommendation to bring, and what a counted line looks like. Adapt wording to the owner's words and to what the audit found; skip a question the earlier answers already settled, and say so.
+
+What waits for what:
+
+| Heading | Waits for |
+|---|---|
+| Purpose | nothing |
+| Audience | nothing |
+| Positioning | Purpose, Audience |
+| Personality and tone | Audience |
+| Core message | Positioning, Personality and tone |
+| Rules | Personality and tone, Core message |
 
 ## Purpose
 

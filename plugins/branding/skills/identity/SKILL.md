@@ -22,13 +22,13 @@ Done when: the strategy state is known and every existing visual has a verdict.
 
 ## 2. Rounds
 
-Rounds run in this order, because each uses the one before: Naming, Colour, Type, Logo, Imagery. For each round:
+Call the Skill tool with `mattpocock-skills:grilling` and run the interview by its rules: each round asks the whole frontier, with no maximum, and every question carries your recommended answer.
 
-1. Read its block in `references/interview.md`.
-2. Ask the owner at most four numbered questions, each with your recommended answer. The recommendation is a proposal; the owner decides. When a recommendation leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
-3. Wait for the answers. Write each as `- D<n> [draft] <text>` under the heading with the next free number, and write the matching front matter.
+`references/interview.md` is the question bank and says which headings wait for which. The recommendation is a proposal; the owner decides. When one leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
 
-Done when: every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.
+One exception to grilling: write each answer as soon as its round is in, as `- D<n> [draft] <text>` under its heading with the next free number, and write the matching front matter. An interrupted interview then loses nothing, and a `draft` decision approves nothing.
+
+Done when: the frontier is empty, the owner confirmed the shared understanding, every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.
 
 Front matter written by the rounds: `name` after Naming; `colours` after Colour; `fonts` after Type; `logo` and `logo_status` after Logo. Keep every other key as it is.
 

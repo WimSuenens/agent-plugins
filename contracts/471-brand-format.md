@@ -24,4 +24,4 @@ One-way: the heading words and their order, the decision line shape, the key nam
 
 Two-way: the optional `file` key, the role words of a colour, the exact wording of a change line's text, and what each section's decisions say. Cost to undo: one edit in `brand.mjs` and the fixture.
 
-Not covered: the optional developer layer `branding/tokens.json` (DTCG), which `setup-branding-skill` adds in slice 5 and which is generated from this file, never the other way round.
+Not covered: the optional developer layer `branding/tokens.json` (DTCG), which `tokens` adds (named `setup-branding-skill` until #473) and which is generated from this file, never the other way round.

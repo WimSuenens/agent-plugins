@@ -37,7 +37,7 @@ Run `node ../../scripts/contrast.mjs branding/brand.md`. The file shows these fi
 
 Read the spec and the example of the mode. The example shows structure and quality; never reuse its colours, fonts, copy or devices, which belong to a fictional brand.
 
-Write `branding/presentation.html` or `branding/style-guide.html` to the spec, in the language `brand.md` names. For the guide, list `branding/templates/` first: each template that exists becomes a link.
+Write `branding/presentation.html` or `branding/style-guide.html` to the spec, in the language `brand.md` names. For the guide, list `branding/templates/` first: each template that exists becomes a link (`templates.md` and `mockups/` are working files, not templates).
 
 ## 4. Check
 

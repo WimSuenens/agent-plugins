@@ -2,7 +2,17 @@
 
 A **mood word** gives nothing to check a page against ("warm", "bold", "clean"). A **counted decision** can be checked: a number, a name, an allowed set, or a rule with its exception. When a line fails, ask one forced-choice question ("serif or sans?", "one accent or two?") and write the answer. Never ask an open question about taste.
 
-Each block is one round: questions to choose from (at most four per round), the recommendation to bring, and what a counted line looks like. Skip a question the strategy already settled, and say so. Anything the strategy decided (traits, audience, core line) is an input here: quote it when you propose.
+Each block is one branch of the design tree: questions to choose from, the recommendation to bring, and what a counted line looks like. Skip a question the strategy already settled, and say so. Anything the strategy decided (traits, audience, core line) is an input here: quote it when you propose.
+
+What waits for what:
+
+| Heading | Waits for |
+|---|---|
+| Naming | nothing |
+| Colour | nothing |
+| Type | nothing |
+| Logo | Naming, Colour, Type |
+| Imagery | Colour |
 
 ## Naming
 

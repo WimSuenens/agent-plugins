@@ -10,21 +10,21 @@ De plugin `branding` helpt een bedrijf zijn merk te bepalen en maakt daarna de b
 claude plugin install branding@wimsuenens
 ```
 
-De scripts die contrast meten en de bestanden controleren, hebben Node nodig. Zonder Node werken de skills nog steeds en zeggen ze welke controles niet liepen. De templates gebruiken de pptx-, docx- en pdf-skills als je sessie ze heeft.
+`mattpocock-skills` wordt mee geïnstalleerd: de interviews gebruiken zijn grilling-techniek. De scripts die contrast meten en de bestanden controleren, hebben Node nodig. Zonder Node werken de skills nog steeds en zeggen ze welke controles niet liepen. De templates gebruiken de pptx-, docx- en pdf-skills als je sessie ze heeft.
 
 ## De werkwijze
 
-Voer de commando's in deze volgorde uit. Elk leest wat het vorige schreef.
+Voer de commando's in deze volgorde uit. Elk leest wat het vorige schreef. De draad kwijt? `/branding:help` legt de plugin uit, kijkt in je map en noemt de volgende stap.
 
 | Commando | Wat het doet |
 |---|---|
 | `/branding:strategy` | een interview: doel, doelgroep, positionering, toon, kernboodschap, regels |
 | `/branding:identity` | naam, kleuren, lettertypen, logo en beeld |
 | `/branding:showcase` | een presentatie voor de eigenaars; legt hun akkoord vast; daarna de stijlgids |
-| `/branding:templates` | slides, een document, een one-pager en formaten voor sociale media |
+| `/branding:templates` | de templates die je kiest, in de layouts die je kiest |
 | `/branding:review` | toetst een tekst, een pagina of een afbeelding aan het merk |
 
-Het interview stelt hoogstens vier vragen tegelijk en geeft bij elke vraag een aanbevolen antwoord. Elk antwoord wordt een genummerde beslissing, zoals `D1` of `D14`, waartegen een pagina getoetst kan worden.
+Het interview werkt in rondes: het stelt alles wat het op dat moment kan vragen, en geeft bij elke vraag een aanbevolen antwoord. Elk antwoord wordt een genummerde beslissing, zoals `D1` of `D14`, waartegen een pagina getoetst kan worden.
 
 ## Wat het schrijft
 
@@ -33,12 +33,18 @@ Het interview stelt hoogstens vier vragen tegelijk en geeft bij elke vraag een a
 | `branding/brand.md` | De ene bron: front matter met kleuren, lettertypen en logo, en de genummerde beslissingen. |
 | `branding/presentation.html` | Eén bestand dat het merk bepleit bij de eigenaars en eindigt op de beslissingen ter goedkeuring. |
 | `branding/style-guide.html` | De naslag voor iedereen die het merk toepast. Alleen gemaakt uit een goedgekeurd merk. |
-| `branding/templates/` | De bestanden die `/branding:templates` maakt. |
+| `branding/templates/` | De templates, je keuzes in `templates.md` en de mockups in `mockups/`. |
 
 Een beslissing is `draft` of `approved`. De eigenaars keuren goed door aan `/branding:showcase` te zeggen welke beslissingen ze aanvaarden. Het HTML-bestand zelf kan niets opslaan.
 
+## Templates en mockups
+
+`/branding:templates` vraagt welke templates je wilt: slides, documenten, one-pagers, sociale media, briefpapier, visitekaartjes, e-mailhandtekeningen, offertes en facturen, nieuwsbrieven, posters, of iets anders. Voor het bouwt, tekent het twee of drie layouts in een [Excalidraw](https://excalidraw.com)-bestand. Open het in VS Code met de extensie `pomdtr.excalidraw-editor`, of op excalidraw.com. Typ je keuze en je opmerkingen in de kaders, verschuif blokken als je wilt, bewaar, en schrijf "klaar" in de chat.
+
+Je keuzes worden bewaard. Na een wijziging aan het merk kunnen de templates dus opnieuw gebouwd worden zonder nieuwe vragen.
+
 ## Voor ontwikkelaars
 
-`/branding:setup-branding-skill` is optioneel. Het schrijft `branding/tokens.json`, in het formaat van de Design Tokens Community Group, en vertelt de andere skills in je repository dat ze het merk volgen. Zodra het merk goedgekeurd is, nemen `/design:direction` en `/design:design-system` de kleuren en lettertypen over als gegeven.
+`/branding:tokens` is optioneel. Het schrijft `branding/tokens.json`, in het formaat van de Design Tokens Community Group, en vertelt de andere skills in je repository dat ze het merk volgen. Zodra het merk goedgekeurd is, nemen `/design:direction` en `/design:design-system` de kleuren en lettertypen over als gegeven.
 
 Zie ook de [Naslag](/nl/reference/) voor elke skill, en [Aan de slag](/nl/getting-started/) voor de marketplace.

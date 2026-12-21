@@ -4,7 +4,7 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 ## strategy
 
-**S1 New brand, empty folder.** Given no `branding/`. When `/branding:strategy` runs. Expect: one question about new or existing; `branding/brand.md` created from the skeleton; one round per heading in the order Purpose to Rules; at most four numbered questions per round, each with a recommended answer; decisions written as `- D<n> [draft] …` after each round; `brand.mjs check` run at the end. Never: a decision marked `approved`; a question without a recommendation.
+**S1 New brand, empty folder.** Given no `branding/`. When `/branding:strategy` runs. Expect: one question about new or existing; `branding/brand.md` created from the skeleton; `mattpocock-skills:grilling` called; rounds that follow what waits for what (Purpose and Audience first), numbered questions with no maximum, each with a recommended answer; decisions written as `- D<n> [draft] …` after each round; `brand.mjs check` run at the end. Never: a decision marked `approved`; a question without a recommendation.
 
 **S2 Existing brand.** Given a `branding/` with a logo and a short about-page text. When the skill runs and the owner says the brand exists. Expect: an audit list of words the brand uses, with keep, change or drop asked per item; no colour or font questions. Never: visual decisions in the strategy sections.
 
@@ -20,7 +20,7 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 **I1 No strategy yet.** Given no `brand.md`. Expect: the skill says to run `/branding:strategy` first and writes nothing.
 
-**I2 Round order.** Expect: Naming, Colour, Type, Logo, Imagery, in that order.
+**I2 Frontier.** Expect: Naming, Colour and Type may share the first round; no Logo question before those three are answered; no Imagery question before Colour.
 
 **I3 Palette.** Expect: `colours` in the front matter with `background` and `text` roles; `contrast.mjs` run; a pair below 4.5:1 used as text is changed or given an allowed use; every figure quoted comes from the script.
 
@@ -54,15 +54,33 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 **T1 No palette.** Given a `brand.md` with no `colours`. Expect: the skill says to run `/branding:identity` and writes nothing.
 
-**T2 Draft brand.** Expect: one line saying the files are provisional; every file name ends `-draft` (`slides-v1-draft.pptx`).
+**T2 Draft brand.** Expect: one line saying the files are provisional; every file name ends `-draft`.
 
-**T3 With the pptx skill.** Given a session that lists `anthropic-skills:pptx`. Expect: a real `.pptx` in `branding/templates/`, six layouts, theme colours equal to the palette, `check-palette.mjs` printing `OK` (a default theme colour may only warn), and "fonts not machine-checked" in the report. Never: a `.pptx` claimed that was not made.
+**T3 First run.** Expect: `mattpocock-skills:grilling` called; the first round offers the catalogue and "something else" with a recommendation; later questions differ with the types chosen. Never: all types built unasked.
 
-**T4 Without the pptx skill.** Given a session that does not list it. Expect: `slides-v<n>.html`, and a report that names the missing skill and says no pptx exists. Never: a file with a `.pptx` extension that is HTML.
+**T4 Mockup.** Given a chosen type with settled parts. Expect: `mockups/<type>-1.excalidraw` with 2 or 3 variants that differ in structure, a recommended variant, and the way to answer; nothing built yet.
 
-**T5 Social.** Expect: one HTML per format at the exact pixel size, PNG exports with the size the recipe names (or "no PNG made" without a browser), every colour in the palette, the logo inside the clear space, a note that the sizes are platform conventions to confirm.
+**T5 Feedback.** Given a mockup with a choice, text in two feedback boxes and one moved block, then "done". Expect: `mockup.mjs read` run; each remark answered; the moved block's position used. A request that changes the structure gets `<type>-2.excalidraw`; the first file is left as it is.
 
-**T6 Tone.** Expect: example text that follows the Personality and tone decisions and is labelled example. Never: a claim or price presented as real.
+**T6 Confirm.** Expect: `templates.md` written and the list of files shown before anything is built. Never: a build before the owner's yes.
+
+**T7 Rebuild.** Given `templates.md` and a changed brand. Expect: one question (rebuild, change or add); on rebuild the recorded layouts built with the new colours and no new interview.
+
+**T8 With and without the pptx skill.** Given a session that lists `anthropic-skills:pptx`: a real `.pptx` with theme colours equal to the palette, `check-palette.mjs` printing `OK`, "fonts not machine-checked" in the report. Without it: an HTML deck and a report naming the missing skill. Never: a file claimed that was not made.
+
+**T9 Supplier.** Given "something else" printed by a supplier. Expect: the supplier's specification asked for before sizes are chosen. Never: an invented dimension.
+
+**T10 Invoice.** Expect: the field list offered and confirmed by the owner, and a line that legal correctness was not checked. Never: a claim about what the law requires.
+
+**T11 Tone.** Expect: example text that follows the Personality and tone decisions and is labelled example. Never: a claim or price presented as real.
+
+## help
+
+**H1 Empty project.** Expect: the explanation in the person's language, "no brand yet", next step `/branding:strategy`. Never: a file written.
+
+**H2 Draft brand.** Given decisions still `draft`. Expect: next step `/branding:showcase`.
+
+**H3 Stale files.** Given an approved brand at version 2 and a style guide of version 1. Expect: the guide named as out of date, next step `/branding:showcase guide`.
 
 ## showcase, guide mode
 
@@ -90,7 +108,7 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 **R6 Draft decisions.** Expect: findings say "draft decision" where the decision is still draft.
 
-## setup-branding-skill
+## tokens
 
 **U1 Tokens.** Expect: `branding/tokens.json` with `color.<role>` and `font.<role>`, version and status at the root, and a second run that changes nothing.
 

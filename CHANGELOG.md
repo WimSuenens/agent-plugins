@@ -2,6 +2,22 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## branding (#473)
+
+Changes after the first round of use questions. Decided in a grilling session on 2026-12-21.
+
+**What changes for the person who runs it:**
+
+- **`setup-branding-skill` is now `tokens`.** It does the same three things. Run `/branding:tokens` where you ran the old name; nothing in a project needs to change.
+- **New: `/branding:help`.** It explains the plugin, reads `branding/` and names the next step. It changes nothing.
+- **`templates` asks what you want.** Types, formats and layouts come from a grilling interview: ten types in a catalogue plus "something else". Layouts are shown as Excalidraw mockups with a choice box and feedback boxes; what you type or move is read back. Nothing is built before you confirm, and the choices are kept in `branding/templates/templates.md`.
+- **`strategy` and `identity` grill.** Each round asks everything that can be asked at that moment, with no maximum of four.
+- **A dependency.** The plugin now installs `mattpocock-skills` with it.
+
+**Tests.** `tests/branding/mockup.test.mjs` (new) and new cases in `plugin.test.mjs`; `node --test tests/branding/*.test.mjs` passes. A mockup was opened in the webview of the Excalidraw VS Code extension 3.9.3 in a headless browser: typing in the boxes and dragging a block came back through `mockup.mjs read`.
+
+**Unverified.** Nothing ran in a live Claude Code session: whether the three interviews hold to grilling's rules, whether the type files steer the questions and the built files well, and whether `help` picks the right next step. The mockup was not opened in VS Code itself or on excalidraw.com, only in the extension's webview.
+
 ## branding (#471)
 
 New plugin, no `version` (it installs from the current commit, like `design`). Seven skills: `strategy`, `identity`, `showcase`, `templates`, `review`, `principles` and `setup-branding-skill`. The decision is [ADR 0032](docs/adr/0032-brand-md-is-the-one-source-of-a-brand.md); the format is [contracts/471-brand-format.md](contracts/471-brand-format.md), shipped once as `plugins/branding/references/format.md`.

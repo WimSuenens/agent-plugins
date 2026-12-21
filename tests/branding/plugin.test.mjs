@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseBrand } from "../../plugins/branding/scripts/brand.mjs";
+import { specErrors, writeMockup } from "../../plugins/branding/scripts/mockup.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.join(here, "../../plugins/branding");
@@ -34,8 +35,8 @@ test("every skill folder holds a SKILL.md whose name is the folder name", () => 
   }
 });
 
-test("strategy, identity and showcase are user-invoked", () => {
-  for (const s of ["strategy", "identity", "showcase", "templates", "setup-branding-skill"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
+test("the skills the owner starts are user-invoked", () => {
+  for (const s of ["strategy", "identity", "showcase", "templates", "tokens", "help"]) assert.match(read("skills", s, "SKILL.md"), /\ndisable-model-invocation: true\n/);
 });
 
 test("every relative path a skill names exists", () => {
@@ -94,4 +95,36 @@ test("principles grades every entry and quotes no percentage", () => {
   for (const e of entries) assert.match(e, /\((replicated|contested|folklore|a standard|a convention)/, e.slice(0, 50));
   const body = text.split("## Claims that quote a figure")[0];
   assert.equal(/\d\s*%/.test(body), false, "a percentage in the glossary");
+});
+
+test("grilling is a declared dependency from this marketplace, and the three interviews run on it with no maximum", () => {
+  const m = JSON.parse(read(".claude-plugin/plugin.json"));
+  assert.deepEqual(m.dependencies, ["mattpocock-skills"]);
+  const market = JSON.parse(fs.readFileSync(path.join(PLUGIN, "../../.claude-plugin/marketplace.json"), "utf8"));
+  assert.ok(market.plugins.some((p) => p.name === "mattpocock-skills"));
+  for (const s of ["strategy", "identity", "templates"]) {
+    const text = read("skills", s, "SKILL.md");
+    assert.ok(text.includes("`mattpocock-skills:grilling`"), s);
+    assert.equal(/at most four/.test(text), false, s);
+  }
+  for (const s of ["strategy", "identity"]) assert.equal(/at most four/.test(read("skills", s, "references/interview.md")), false, s);
+});
+
+test("help names every skill of the plugin", () => {
+  const text = read("skills/help/SKILL.md");
+  for (const s of skills) assert.ok(text.includes(`/branding:${s}`), s);
+});
+
+test("the template catalogue and its type files match, and every type has its four parts", () => {
+  const listed = [...read("skills/templates/references/catalogue.md").matchAll(/`types\/([\w-]+)\.md`/g)].map((m) => m[1]).sort();
+  const files = fs.readdirSync(path.join(PLUGIN, "skills/templates/references/types")).map((f) => f.replace(/\.md$/, "")).sort();
+  assert.deepEqual(listed, files);
+  assert.ok(files.includes("custom"));
+  for (const f of files) for (const h of ["Ask", "Craft", "Parts", "Check"]) assert.ok(read("skills/templates/references/types", `${f}.md`).includes(`\n## ${h}\n`), `${f}: ${h}`);
+});
+
+test("the mockup spec shown to the skill is one the script accepts", () => {
+  const spec = JSON.parse(read("skills/templates/references/mockup.md").match(/```json\n([\s\S]*?)```/)[1]);
+  assert.deepEqual(specErrors(spec), []);
+  assert.ok(writeMockup(spec).elements.length > 5);
 });

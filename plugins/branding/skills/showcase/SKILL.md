@@ -25,7 +25,7 @@ Run `node ../../scripts/brand.mjs check branding/brand.md`. On an error, report 
 
 For the guide, `status` must be `approved`. When it is not, say the guide is made only from an approved brand, name the decisions still `draft`, and offer the presentation.
 
-Then read the logo files named in `logo` and, for a font with `licence: open` and a `file`, the font file.
+Then read the logo files named in `logo`. For the fonts, run `node ../../scripts/embed-fonts.mjs branding/brand.md --out <scratch>/fonts.css`: it wraps every font with `licence: open` and a `file` into an `@font-face` with base64 `woff2`, and says on its stderr which fonts it embedded, how large they are and why any other was not. Paste its CSS into the page's `<style>`; write no base64 yourself. A font it calls LARGE is still embedded, and the report to the owner names the size and says a subset file (a `latin` download of the family) would shrink the page. Without Node, no font is embedded and the page says so.
 
 Done when: the check passes (or its absence is said) and every file `brand.md` points at is read. A missing file is named to the owner, not replaced.
 

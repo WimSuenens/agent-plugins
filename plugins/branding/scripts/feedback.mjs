@@ -13,7 +13,7 @@ const END = "<!-- branding-feedback:end -->";
 
 export const LABELS = {
   en: {
-    give: "Give feedback", feedback: "Feedback", change: "Proposed text", restore: "Restore original", agree: "Agree", remove: "Remove this decision",
+    give: "Give feedback", feedback: "Feedback", prev: "Previous", next: "Next", close: "Close", change: "Proposed text", restore: "Restore original", agree: "Agree", remove: "Remove this decision",
     comment: "Comment", slideComment: "Comment on this slide", name: "Your name", general: "General comment", download: "Download feedback", send: "Name and download",
     open: "Open feedback", proposal: "proposal", removeMark: "proposed to remove", earlier: "You wrote this on an earlier text:", closed: "This decision is approved now. You had written:",
     useMine: "Use it on the new text", discard: "Discard it", needName: "Fill in your name before downloading.",
@@ -21,7 +21,7 @@ export const LABELS = {
     noStorage: "This browser does not keep your input. Download your feedback before you close the page.",
   },
   nl: {
-    give: "Feedback geven", feedback: "Feedback", change: "Voorgestelde tekst", restore: "Origineel herstellen", agree: "Akkoord", remove: "Schrap deze beslissing",
+    give: "Feedback geven", feedback: "Feedback", prev: "Vorige", next: "Volgende", close: "Sluiten", change: "Voorgestelde tekst", restore: "Origineel herstellen", agree: "Akkoord", remove: "Schrap deze beslissing",
     comment: "Opmerking", slideComment: "Opmerking bij deze slide", name: "Je naam", general: "Algemene opmerking", download: "Feedback downloaden", send: "Naam en download",
     open: "Feedback openen", proposal: "voorstel", removeMark: "voorstel: schrappen", earlier: "Dit schreef je bij een eerdere tekst:", closed: "Deze beslissing is intussen goedgekeurd. Je had geschreven:",
     useMine: "Gebruik het voor de nieuwe tekst", discard: "Gooi het weg", needName: "Vul je naam in voor je downloadt.",

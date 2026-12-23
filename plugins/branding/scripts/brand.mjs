@@ -7,10 +7,11 @@ import { fileURLToPath } from "node:url";
 export const HEADINGS = ["Purpose", "Audience", "Positioning", "Personality and tone", "Core message", "Rules", "Naming", "Logo", "Colour", "Type", "Imagery", "Changes"];
 export const STATUSES = ["draft", "approved"];
 export const LICENCES = ["open", "licensed", "system"];
+export const FALLBACKS = ["serif", "sans-serif", "monospace", "system-ui", "cursive", "fantasy"];
 export const LOGO_STATUSES = ["concept", "final"];
 const SCALARS = ["format", "status", "version", "language", "name", "logo_status"];
 const LISTS = { colours: ["role", "name", "hex"], fonts: ["role", "family", "licence"], logo: ["variant", "path"] };
-const OPTIONAL = { colours: [], fonts: ["file"], logo: [] };
+const OPTIONAL = { colours: [], fonts: ["file", "fallback"], logo: [] };
 
 function unquote(v) {
   v = v.trim();
@@ -84,6 +85,7 @@ export function parseBrand(text) {
       }
       if (key === "colours" && it.hex && !/^#[0-9A-Fa-f]{6}$/.test(it.hex)) err(it._line, `hex must be #RRGGBB, not "${it.hex}"`);
       if (key === "fonts" && it.licence && !LICENCES.includes(it.licence)) err(it._line, `licence must be open, licensed or system, not "${it.licence}"`);
+      if (key === "fonts" && it.fallback && !FALLBACKS.includes(it.fallback)) err(it._line, `fallback must be one of ${FALLBACKS.join(", ")}, not "${it.fallback}"`);
     }
   }
   const colours = Array.isArray(f.colours) ? f.colours : [];

@@ -2,6 +2,22 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## branding (#478 to #483)
+
+Five fixes found while a real brand was made with the plugin, and one change to the feedback form the owner asked for. Decided with the owner on 2026-12-23.
+
+**What changes for the person who runs it:**
+
+- **`tokens` writes `branding/brand.tokens.json`** (was `tokens.json`), the file name the Design Tokens format recommends, with the vendor key `io.github.wimsuenens.branding` in `$extensions`. A font in `brand.md` may carry `fallback: serif | sans-serif | monospace | system-ui | cursive | fantasy`; its token is then an array, the family first, ready to become a font stack. The old `tokens.json` is not deleted: `tokens` names who still reads it and asks. Code that reads `branding/tokens.json` reads the new name after the next run of `/branding:tokens`.
+- **`identity` measures the palette before it writes the Colour decisions.** `contrast.mjs --colours role=#hex …` prints the pair table for a palette that is only proposed.
+- **Fonts are embedded by a script.** `embed-fonts.mjs` turns every open font with a file into an `@font-face` with base64 `woff2` (a `.ttf`, `.otf` or `.woff2`), without a Python install. It does not subset: a large font is reported as such.
+- **Feedback in the presentation opens in one dialog (#483).** A click on any decision tag opens a dialog with that decision's form; "Previous" and "Next" step through all decisions (and wrap round); a click outside or Escape closes it, and nothing typed is lost. The downloaded file is unchanged. A presentation made earlier has the old layer: run `/branding:showcase presentation` again to get the dialog.
+- **`check-showcase.mjs` fails on two layout faults:** a CSS rule that takes a `data-d` span as a direct child (the feedback layer wraps it in `div.brf-wrap`), and a logo `<svg>` without `viewBox` or a `<use>` without `width` and `height`. The reference says why; both examples now follow it.
+
+**Tests.** `embed-fonts.test.mjs` (new; every table of a font comes back byte for byte out of the Brotli stream), `layer-browser.test.mjs` (new; the dialog driven in Chromium, skipped when Playwright is not installed) and new cases in the tokens, contrast and showcase tests; `node --test tests/branding/*.test.mjs` passes. The wrapper's output was loaded in headless Chrome: two variable fonts, both `loaded`.
+
+**Unverified.** Nothing ran in a live Claude Code session. The dialog was not tried in Safari or Firefox. The woff2 uses the null transform for `glyf`: Chrome decodes it, Safari and Firefox were not tried, and no external woff2 validator ran. The DTCG file was not run through a token tool.
+
 ## branding (#476)
 
 Readers of the presentation can answer in it. Decided in a grilling session on 2026-12-21.

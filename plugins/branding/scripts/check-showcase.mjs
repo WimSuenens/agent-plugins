@@ -40,8 +40,17 @@ export function checkShowcase(html, brandText, { guide = false, dir = null } = {
     else if (m[1] !== f.logo_status) problems.push(`data-logo-status is "${m[1]}" but brand.md says "${f.logo_status}"`);
     if (!/<svg[\s>]/i.test(html)) problems.push("the logo is not an inline <svg>");
   }
+  for (const m of html.matchAll(/<svg\b([^>]*)>\s*<use\b([^>]*)>/gi)) {
+    if (!/\bviewBox\s*=/i.test(m[1])) problems.push("an <svg> that holds a <use> has no viewBox, so its height falls back to 150 px");
+    if (!/\bwidth\s*=/i.test(m[2]) || !/\bheight\s*=/i.test(m[2])) problems.push("a <use> has no width and height, so the symbol does not scale to its <svg>");
+  }
   if (guide) problems.push(...checkGuide(html, brand, text, dir));
-  else problems.push(...layerProblems(html, brand));
+  else {
+    problems.push(...layerProblems(html, brand));
+    // The layer wraps each data-d span in a div, so a rule that takes the span as a direct child stops matching.
+    const css = [...stripLayer(html).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
+    for (const m of css.matchAll(/>\s*[\w.#-]*\[data-d\b[^\]]*\]/g)) problems.push(`a CSS rule selects a data-d span as a direct child (${m[0].trim()}); the feedback layer wraps it in div.brf-wrap`);
+  }
   return problems;
 }
 

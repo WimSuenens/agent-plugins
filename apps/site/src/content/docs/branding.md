@@ -40,7 +40,7 @@ A decision is `draft` or `approved`. The owners approve by telling `/branding:sh
 
 ## Feedback on the presentation
 
-In `presentation.html`, the button "Give feedback" lets a reader propose another wording for a `draft` decision (and restore the original), agree, ask to remove it, and comment on a decision, a slide or the whole. The browser keeps what was typed. "Name and download" saves it as a `.json` file, which can also be opened again on another device.
+In `presentation.html`, the button "Give feedback" lets a reader propose another wording for a `draft` decision (and restore the original), agree, ask to remove it, and comment on a decision, a slide or the whole. A click on any decision tag opens one dialog with the form, and "Previous" and "Next" step through the other decisions; a click outside closes it. The browser keeps what was typed. "Name and download" saves it as a `.json` file, which can also be opened again on another device.
 
 Put the files you receive in `branding/feedback/` and run `/branding:showcase feedback`. It shows each proposal next to the current text and asks which to take. Nothing changes without your answer, and agreeing in the page does not approve a decision.
 
@@ -52,6 +52,6 @@ Your choices are saved, so after a change to the brand the templates can be buil
 
 ## For developers
 
-`/branding:tokens` is optional. It writes `branding/tokens.json`, in the Design Tokens Community Group format, and tells the other skills in your repository to follow the brand. Once the brand is approved, `/design:direction` and `/design:design-system` take its colours and fonts as given.
+`/branding:tokens` is optional. It writes `branding/brand.tokens.json`, in the Design Tokens Community Group format, and tells the other skills in your repository to follow the brand. Once the brand is approved, `/design:direction` and `/design:design-system` take its colours and fonts as given.
 
 See also the [Reference](/reference/) for every skill, and [Getting started](/getting-started/) for the marketplace.

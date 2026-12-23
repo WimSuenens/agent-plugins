@@ -15,7 +15,7 @@ A skill is available when the session lists it. When it is not, build the fallba
 
 ## HTML
 
-Self-contained: inline CSS and inline SVG, no external resource, `<meta name="viewport">`. Colours as hex from the palette, a brand family first in each `font-family`. Only a font with `licence: open` is embedded.
+Self-contained: inline CSS and inline SVG, no external resource, `<meta name="viewport">`. Colours as hex from the palette, a brand family first in each `font-family`. Only a font with `licence: open` is embedded; `scripts/embed-fonts.mjs` writes the `@font-face` rules.
 
 ## PNG export
 

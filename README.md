@@ -64,7 +64,7 @@ The research behind it — every principle traced to primary sources and graded,
 | `templates` | user | The template types, formats and layouts the owner chooses in a grilling interview. Layouts are shown as Excalidraw mockups with feedback boxes (`mockup.mjs` writes and reads them), and the choices are kept in `branding/templates/templates.md`. Leans on `anthropic-skills:pptx`, `docx` and `pdf` when they exist, and builds an HTML fallback and says what it could not make when they do not. `check-palette.mjs` checks the colours of the result. |
 | `review` | model | Checks a text, page, image or file against the decisions, as findings with the decision number, evidence, severity and a fix. Says what it could not test. |
 | `principles` | model | The brand-science vocabulary, each term with an evidence grade and no statistic. |
-| `tokens` | user | Optional, for a repo with code. Writes `branding/tokens.json` (DTCG), `docs/agents/branding.md` and a `### Branding` pointer in `AGENTS.md`. |
+| `tokens` | user | Optional, for a repo with code. Writes `branding/brand.tokens.json` (DTCG), `docs/agents/branding.md` and a `### Branding` pointer in `AGENTS.md`. |
 | `help` | user | Explains the plugin, reads `branding/` and names the next step. Changes nothing. |
 
 ```

@@ -19,6 +19,7 @@ The file starts with a line `---`, the front matter, and a line `---`. The front
 | `colours` | list | Items `role`, `name`, `hex` (`#RRGGBB`). Roles are unique. When the list has an item, roles `background` and `text` exist. Any other role word is free (`primary`, `accent`…). |
 | `fonts` | list | Items `role`, `family`, `licence` (`open`, `licensed` or `system`), and optionally `file` (a path under `branding/`) and `fallback` (a generic family: `serif`, `sans-serif`, `monospace`, `system-ui`, `cursive` or `fantasy`, the last entry of the font stack in code). Roles are unique. |
 | `logo` | list | Items `variant`, `path` (a path under `branding/`, normally an SVG). |
+| `icons` | list | Optional. Items `set`, `source` (a URL, or `custom`), `licence` (`open`, `licensed` or `system`; required unless `source` is `custom`) and optionally `path` (a folder under `branding/`; required when `source` is `custom`), `size` and `stroke` (numbers, px on a 24 px grid). Sets are unique. A `licensed` set is never copied into a file the plugin makes. |
 
 An unknown key, at the top or in an item, is a warning: a later format may add keys, and a reader ignores them.
 
@@ -57,13 +58,13 @@ A decision is `draft` or `approved`. The front matter `status` mirrors them, so 
 | Writer | Writes |
 |---|---|
 | `strategy` | The front matter keys `format`, `status`, `version`, `language`, `name`; the sections `Purpose` to `Rules`. |
-| `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `logo`; `logo_status`; `name` when Naming changes it. |
+| `identity` | `Naming`, `Logo`, `Colour`, `Type`, `Imagery`; the lists `colours`, `fonts`, `icons`, `logo`; `logo_status`; `name` when Naming changes it. |
 | `showcase` | The status of decisions the person approves, `status`, `version` and `Changes`; and, from readers' feedback the person confirms, the text of a `draft` decision. Nothing else. |
 
 ## Language and the files made from the brand
 
 Headings and keys stay English. Content, and the text of `presentation.html` and `style-guide.html`, follow `language`.
 
-`branding/presentation.html` is one self-contained file: no external resource (no `http(s)` in `src`, `href` or `url()`), `<html lang>` equal to `language`, a viewport meta tag, an `@media print` rule, every decision line of `brand.md` verbatim, each shown decision text in its own `<span data-d="D<n>">`, the feedback layer that `scripts/feedback.mjs add` puts in, made from the current `brand.md`, and, when `logo` has an item, an inline `<svg>` inside an element carrying `data-logo-status="<logo_status>"`. `plugins/branding/scripts/check-showcase.mjs <html> <brand.md>` checks these.
+`branding/presentation.html` is one self-contained file: no external resource (no `http(s)` in `src`, `href` or `url()`), `<html lang>` equal to `language`, a viewport meta tag, an `@media print` rule, every decision line of `brand.md` verbatim, each shown decision text in its own `<span data-d="D<n>">`, the feedback layer that `scripts/feedback.mjs add` puts in, made from the current `brand.md`, and, when `logo` has an item, an inline `<svg>` inside an element carrying `data-logo-status="<logo_status>"`, and, when `icons` has an item, the name of each set; an inline icon of a library set carries `data-icon-set="<set>"` and then the page holds the line `Icons: <set>, <licence>, <source>` and `branding/assets/icons/LICENSE-<set>.txt` exists, and no icon of a `licensed` set is copied. `plugins/branding/scripts/check-showcase.mjs <html> <brand.md>` checks these.
 
-`branding/style-guide.html` meets the same checks and is made only from an approved brand. In addition: `<html>` carries `data-brand-version` equal to `version` and `data-brand-status="approved"`; nine sections with the ids `essence`, `voice`, `logo`, `colour`, `type`, `imagery`, `applications`, `checklist`, `governance`; every colour's hex and name, every font family, and the contrast ratio of every pair of colours as `<ratio>:1`; in `checklist`, one element `data-decision="D<n>"` per decision; and every relative link pointing at a file that exists. `check-showcase.mjs <html> <brand.md> --guide` checks these.
+`branding/style-guide.html` meets the same checks and is made only from an approved brand. In addition: `<html>` carries `data-brand-version` equal to `version` and `data-brand-status="approved"`; a statement of the icon `size` and `stroke` in px when `icons` gives them, nine sections with the ids `essence`, `voice`, `logo`, `colour`, `type`, `imagery`, `applications`, `checklist`, `governance`; every colour's hex and name, every font family, and the contrast ratio of every pair of colours as `<ratio>:1`; in `checklist`, one element `data-decision="D<n>"` per decision; and every relative link pointing at a file that exists. `check-showcase.mjs <html> <brand.md> --guide` checks these.

@@ -30,6 +30,12 @@ fonts:
     family: Inter
     licence: open
     fallback: sans-serif
+icons:
+  - set: Lucide
+    licence: open
+    source: "https://lucide.dev"
+    size: 24
+    stroke: 2
 logo:
   - variant: primary
     path: assets/logo.svg

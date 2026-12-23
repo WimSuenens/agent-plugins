@@ -2,6 +2,21 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## branding (#485 to #488)
+
+Icons, decided in a grilling session on 2026-12-23: a library set as the base, 6 to 12 own brand icons, open licences only.
+
+**What changes for the person who runs it:**
+
+- **`identity` picks the icon set and measures it.** Offered sets have an open licence (MIT, ISC, Apache-2.0, CC0); one that asks for attribution comes only on request, as `licensed`. `icon-stroke.mjs` reads the set's real stroke width from a local package or, after saying so, from jsDelivr (only the set's name leaves the machine). A set at 2 px against a decision of 1.5 px is reported with both ways out; a set drawn with filled shapes has no stroke to measure, and the report says so. Measured on 2026-12-23: Lucide 2 px, Tabler 2 px, Heroicons outline 1.5 px, Phosphor and Material Symbols filled.
+- **`brand.md` gets an optional list `icons`** (`set`, `source`, `licence`, `path`, `size`, `stroke`). The format stays 1. `brand.tokens.json` carries `icon.size` and `icon.stroke` (DTCG `dimension`) and names the sets.
+- **New: `/branding:icons`.** Draws 6 to 12 icons only this brand has, in three style directions you choose from, then the rest in the chosen one. `check-icons.mjs` fails an icon that is not on the 24 px grid, has another stroke width than the decision, is filled, uses more than one colour or one outside the palette, mixes line caps or joins, holds text, a raster or CSS, or leaves the safe area of 2 to 22. `sprite.mjs` writes `icons.svg` and a proof sheet next to library icons. The set stays a concept until a designer has finished it.
+- **The style guide and the presentation show the set.** The guide states size and stroke; library icons are copied inline by `icon-specimens.mjs` with the line "Icons: <set>, <licence>, <source>" and `assets/icons/LICENSE-<set>.txt`. `check-showcase.mjs` fails on a specimen without them, on a copied icon of a `licensed` set and on a set `brand.md` does not list.
+
+**Tests.** `icons.test.mjs`, `check-icons.test.mjs`, `sprite.test.mjs` (new) and new cases in the showcase tests; `node --test tests/branding/*.test.mjs` passes. `check-icons.mjs` was run over all 2298 Lucide icons as a sanity check of the parser: 2194 pass, the rest are real exits from the safe area or intentional filled dots. The proof sheet and both examples were rendered at 1440 and 390 px.
+
+**Unverified.** Nothing ran in a live Claude Code session, so whether `/branding:icons` draws icons that pass the checks on the first rounds is unknown. Path bounds use control points for curves (a hull that can overshoot a little). The licence text is the set's own LICENSE file as fetched; no lawyer has read this. Heroicons' outline and solid variants share one set: the measurement reports both.
+
 ## branding (#478 to #483)
 
 Five fixes found while a real brand was made with the plugin, and one change to the feedback form the owner asked for. Decided with the owner on 2026-12-23.

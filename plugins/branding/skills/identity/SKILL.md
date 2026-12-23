@@ -31,17 +31,18 @@ One exception to grilling: write each answer as soon as its round is in, as `- D
 
 Done when: the frontier is empty, the owner confirmed the shared understanding, every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.
 
-Front matter written by the rounds: `name` after Naming; `colours` after Colour; `fonts` after Type; `logo` and `logo_status` after Logo. Keep every other key as it is.
+Front matter written by the rounds: `name` after Naming; `colours` after Colour; `fonts` after Type; `logo` and `logo_status` after Logo; `icons` after Imagery. Keep every other key as it is.
 
 ## 3. Check
 
 - `node ../../scripts/brand.mjs check branding/brand.md`, fixed until it passes.
 - `node ../../scripts/contrast.mjs branding/brand.md`: body text on background reaches 4.5:1. The pairs were measured in the Colour round (`references/interview.md`), so this run confirms the table: every pair under 4.5:1 is already named in a decision with its allowed use or size, or was changed.
 - `node ../../scripts/check-logo.mjs <svg> branding/brand.md` for each logo you wrote, with `--mono` for the one-colour version.
+- When an icon set was chosen, the report names the measured stroke, or says it was not measured and why.
 - Render each logo you wrote at its minimum screen width and look at it when a browser tool is available. Without one, tell the owner the logo was not rendered.
 
 Without Node, say which checks did not run.
 
 ## 4. Close
 
-Report the decisions written per section, the palette with its measured ratios, and the logo's status. When the logo is a concept, say that a designer should finish it and that a trademark and domain check of the name has not been done. All decisions are `draft`: this skill never approves. Name the next step: `/branding:showcase` presents the brand to the owners and records their approval.
+When an `icons` item was written, say that icons only this brand has come from `/branding:icons`. Report the decisions written per section, the palette with its measured ratios, and the logo's status. When the logo is a concept, say that a designer should finish it and that a trademark and domain check of the name has not been done. All decisions are `draft`: this skill never approves. Name the next step: `/branding:showcase` presents the brand to the owners and records their approval.

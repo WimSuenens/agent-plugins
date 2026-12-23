@@ -2,6 +2,7 @@
 //   node brand.mjs check <brand.md>    errors and warnings with line numbers; exit 1 on an error
 //   node brand.mjs parse <brand.md>    the parsed brand as JSON
 import fs from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const HEADINGS = ["Purpose", "Audience", "Positioning", "Personality and tone", "Core message", "Rules", "Naming", "Logo", "Colour", "Type", "Imagery", "Changes"];
@@ -10,13 +11,24 @@ export const LICENCES = ["open", "licensed", "system"];
 export const FALLBACKS = ["serif", "sans-serif", "monospace", "system-ui", "cursive", "fantasy"];
 export const LOGO_STATUSES = ["concept", "final"];
 const SCALARS = ["format", "status", "version", "language", "name", "logo_status"];
-const LISTS = { colours: ["role", "name", "hex"], fonts: ["role", "family", "licence"], logo: ["variant", "path"] };
-const OPTIONAL = { colours: [], fonts: ["file", "fallback"], logo: [] };
+const LISTS = { colours: ["role", "name", "hex"], fonts: ["role", "family", "licence"], logo: ["variant", "path"], icons: ["set", "source"] };
+const OPTIONAL = { colours: [], fonts: ["file", "fallback"], logo: [], icons: ["licence", "path", "size", "stroke"] };
 
 function unquote(v) {
   v = v.trim();
   if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1).replace(/\\"/g, '"');
   return v;
+}
+
+// An icons item: a library set names its licence and a URL; a custom set names its folder under branding/.
+function iconProblems(it, err) {
+  const custom = it.source === "custom";
+  if (it.source && !custom && !/^https?:\/\/\S+$/.test(it.source)) err(it._line, `icons source must be a URL or custom, not "${it.source}"`);
+  if (!custom && !it.licence) err(it._line, 'icons item is missing "licence"');
+  if (it.licence && !LICENCES.includes(it.licence)) err(it._line, `licence must be open, licensed or system, not "${it.licence}"`);
+  if (custom && !it.path) err(it._line, 'a custom icons item needs a "path"');
+  if (it.path && (path.isAbsolute(it.path) || it.path.split(/[\\/]/).includes(".."))) err(it._line, `icons path must stay under branding/, not "${it.path}"`);
+  for (const k of ["size", "stroke"]) if (it[k] !== undefined && !/^\d+(\.\d+)?$/.test(it[k])) err(it._line, `icons ${k} must be a number of px, not "${it[k]}"`);
 }
 
 function parseFront(lines, firstLine, errors) {
@@ -78,13 +90,14 @@ export function parseBrand(text) {
     for (const it of items) {
       for (const r of required) if (!it[r]) err(it._line, `${key} item is missing "${r}"`);
       for (const k of Object.keys(it)) if (k !== "_line" && !required.includes(k) && !OPTIONAL[key].includes(k)) warn(it._line, `unknown key "${k}" in ${key} item is ignored`);
-      const id = key === "logo" ? it.variant : it.role;
+      const id = key === "logo" ? it.variant : key === "icons" ? it.set : it.role;
       if (id) {
         if (seen.has(id)) err(it._line, `${key} has "${id}" twice`);
         seen.add(id);
       }
       if (key === "colours" && it.hex && !/^#[0-9A-Fa-f]{6}$/.test(it.hex)) err(it._line, `hex must be #RRGGBB, not "${it.hex}"`);
       if (key === "fonts" && it.licence && !LICENCES.includes(it.licence)) err(it._line, `licence must be open, licensed or system, not "${it.licence}"`);
+      if (key === "icons") iconProblems(it, err);
       if (key === "fonts" && it.fallback && !FALLBACKS.includes(it.fallback)) err(it._line, `fallback must be one of ${FALLBACKS.join(", ")}, not "${it.fallback}"`);
     }
   }

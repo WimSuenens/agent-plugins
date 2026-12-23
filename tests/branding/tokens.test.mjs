@@ -35,7 +35,7 @@ test("a font without a fallback stays the family alone; a fallback outside the g
 
 test("the root says where the tokens came from, with status and version", () => {
   assert.equal(EXTENSION_KEY, "io.github.wimsuenens.branding");
-  assert.deepEqual(t.$extensions[EXTENSION_KEY], { name: "Copperwire", version: 1, status: "draft", source: "branding/brand.md" });
+  assert.deepEqual(t.$extensions[EXTENSION_KEY], { name: "Copperwire", version: 1, status: "draft", source: "branding/brand.md", icons: [{ set: "Lucide", source: "https://lucide.dev", licence: "open" }] });
   assert.deepEqual(Object.keys(t.$extensions), [EXTENSION_KEY]);
   assert.match(t.$description, /Do not edit/);
 });
@@ -48,7 +48,7 @@ test("the same brand.md gives the same tokens, byte for byte", () => {
 });
 
 test("a brand without colours or fonts gives a file without those groups", () => {
-  const bare = text.replace(/colours:\n(?:  .*\n)+?fonts:/, "fonts:").replace(/fonts:\n(?:  .*\n)+?logo:/, "logo:");
+  const bare = text.replace(/colours:\n(?:  .*\n)+?fonts:/, "fonts:").replace(/fonts:\n(?:  .*\n)+?icons:/, "icons:");
   const b = tokens(parseBrand(bare).brand);
   assert.equal("color" in b, false);
   assert.equal("font" in b, false);

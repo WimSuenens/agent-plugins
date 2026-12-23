@@ -21,6 +21,7 @@ Run the commands in this order. Each one reads what the one before wrote. Lost? 
 | `/branding:strategy` | an interview: purpose, audience, positioning, tone, core message, rules |
 | `/branding:identity` | name, colours, type, logo and imagery |
 | `/branding:showcase` | a presentation for the owners; takes their feedback and records their approval; then the style guide |
+| `/branding:icons` | a small set of your own brand icons, in three styles to choose from |
 | `/branding:templates` | the templates you choose, in the layouts you choose |
 | `/branding:review` | checks a text, a page or an image against the brand |
 
@@ -45,6 +46,8 @@ In `presentation.html`, the button "Give feedback" lets a reader propose another
 Put the files you receive in `branding/feedback/` and run `/branding:showcase feedback`. It shows each proposal next to the current text and asks which to take. Nothing changes without your answer, and agreeing in the page does not approve a decision.
 
 ## Templates and mockups
+
+Icons: `/branding:identity` picks a library set with an open licence (Lucide, Heroicons, Tabler, Phosphor, Material Symbols) and measures its real stroke width against your decision, so a set at 2 px next to a decision of 1.5 px is reported, not hidden. `/branding:icons` then draws 6 to 12 icons only your brand has, in three styles you choose from, and checks each against the grid, the stroke and the palette.
 
 `/branding:templates` asks which templates you want: slides, documents, one-pagers, social media, letterhead, business cards, email signatures, quotes and invoices, newsletters, posters, or something else. Before it builds, it draws two or three layouts in an [Excalidraw](https://excalidraw.com) file. Open it in VS Code with the extension `pomdtr.excalidraw-editor`, or at excalidraw.com. Type your choice and your remarks in the boxes, move blocks if you like, save, and write "done" in the chat.
 

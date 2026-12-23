@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkShowcase, visibleText } from "../../plugins/branding/scripts/check-showcase.mjs";
@@ -127,4 +128,30 @@ test("a relative link to a missing file is found, an anchor and a web link are n
   const dir = path.join(here, "../../plugins/branding/skills/showcase/references");
   const bad = guide.replace("</main>", '<a href="templates/slides-v1.pptx">x</a><a href="#top">y</a><a href="https://example.com">z</a></main>');
   assert.deepEqual(g(bad, approved, dir).filter((p) => p.startsWith("the link")), ["the link templates/slides-v1.pptx points at a file that does not exist"]);
+});
+
+// icons on the page
+const refs = path.join(here, "../../plugins/branding/skills/showcase/references");
+const specimenRow = (set, n = 2) => Array.from({ length: n }, (_, i) => `<svg viewBox="0 0 24 24" data-icon="a${i}" data-icon-set="${set}"><path d="M4 4h16"/></svg>`).join("");
+
+test("the page names the icon set, and the guide states the stroke and the size", () => {
+  assert.deepEqual(checkShowcase(example.replaceAll("Lucide", "Other"), brand).filter((p) => /icon set/.test(p)), ['the page does not name the icon set "Lucide"']);
+  assert.deepEqual(g(guide.replaceAll("2 px", "two pixels")).filter((p) => /icon stroke/.test(p)), ["the guide does not state the icon stroke of 2 px"]);
+  assert.deepEqual(g(guide.replaceAll("24 px", "24 pixels")).filter((p) => /icon size/.test(p)), ["the guide does not state the icon size of 24 px"]);
+});
+
+test("a copied library icon needs the credit line and the licence file; a licensed set is never copied", () => {
+  const noLine = example.replace("Icons: Lucide, ISC, https://lucide.dev", "Icons from a library");
+  assert.deepEqual(checkShowcase(noLine, brand).filter((p) => /Icons:/.test(p)), ['icons of "Lucide" are shown without the line "Icons: Lucide, <licence>, https://lucide.dev"']);
+  assert.deepEqual(checkShowcase(example, brand, { dir: refs }), []);
+  const bare = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "guide-"));
+  assert.deepEqual(checkShowcase(example, brand, { dir: bare }), ["icons of \"Lucide\" are shown without assets/icons/LICENSE-lucide.txt"]);
+  const licensed = brand.replace('    licence: open\n    source: "https://lucide.dev"', '    licence: licensed\n    source: "https://lucide.dev"');
+  assert.deepEqual(checkShowcase(example, licensed).filter((p) => /licensed/.test(p)), ['the set "Lucide" is licensed: its icons are never copied into a file']);
+});
+
+test("a specimen of a set brand.md does not list is found; a custom set needs no credit line", () => {
+  assert.deepEqual(checkShowcase(example.replace("</body>", specimenRow("Ghost") + "</body>"), brand), ['an icon specimen names the set "Ghost", which brand.md does not list under icons']);
+  const custom = brand.replace("icons:\n", '  # own\nicons:\n').replace('    stroke: 2\n', '    stroke: 2\n  - set: Copperwire icons\n    source: custom\n    path: assets/icons\n');
+  assert.deepEqual(checkShowcase(example.replace("</body>", specimenRow("Copperwire icons") + "<p>Copperwire icons</p></body>"), custom), []);
 });

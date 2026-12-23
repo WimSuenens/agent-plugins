@@ -77,7 +77,7 @@ function project(fontsBlock, files = {}) {
   const d = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "embed-"));
   fs.mkdirSync(path.join(d, "assets/fonts"), { recursive: true });
   for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(d, name), data);
-  const text = brandText.replace(/fonts:\n(?:  .*\n)+?logo:/, `fonts:\n${fontsBlock}logo:`);
+  const text = brandText.replace(/fonts:\n(?:  .*\n)+?icons:/, `fonts:\n${fontsBlock}icons:`);
   fs.writeFileSync(path.join(d, "brand.md"), text);
   return d;
 }

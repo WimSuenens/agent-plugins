@@ -21,6 +21,7 @@ Voer de commando's in deze volgorde uit. Elk leest wat het vorige schreef. De dr
 | `/branding:strategy` | een interview: doel, doelgroep, positionering, toon, kernboodschap, regels |
 | `/branding:identity` | naam, kleuren, lettertypen, logo en beeld |
 | `/branding:showcase` | een presentatie voor de eigenaars; verwerkt hun feedback en legt hun akkoord vast; daarna de stijlgids |
+| `/branding:icons` | een kleine set eigen merkiconen, in drie stijlen om uit te kiezen |
 | `/branding:templates` | de templates die je kiest, in de layouts die je kiest |
 | `/branding:review` | toetst een tekst, een pagina of een afbeelding aan het merk |
 
@@ -45,6 +46,8 @@ In `presentation.html` kan een lezer met de knop "Feedback geven" een andere for
 Zet de bestanden die je ontvangt in `branding/feedback/` en voer `/branding:showcase feedback` uit. Die toont elk voorstel naast de huidige tekst en vraagt welke je overneemt. Zonder jouw antwoord verandert er niets, en "akkoord" in de pagina keurt geen beslissing goed.
 
 ## Templates en mockups
+
+Iconen: `/branding:identity` kiest een bibliotheekset met een open licentie (Lucide, Heroicons, Tabler, Phosphor, Material Symbols) en meet de echte lijndikte tegen je beslissing, zodat een set van 2 px bij een beslissing van 1,5 px gemeld wordt in plaats van verborgen. `/branding:icons` tekent daarna 6 tot 12 iconen die alleen jouw merk heeft, in drie stijlen om uit te kiezen, en controleert elk icoon op het raster, de lijndikte en het palet.
 
 `/branding:templates` vraagt welke templates je wilt: slides, documenten, one-pagers, sociale media, briefpapier, visitekaartjes, e-mailhandtekeningen, offertes en facturen, nieuwsbrieven, posters, of iets anders. Voor het bouwt, tekent het twee of drie layouts in een [Excalidraw](https://excalidraw.com)-bestand. Open het in VS Code met de extensie `pomdtr.excalidraw-editor`, of op excalidraw.com. Typ je keuze en je opmerkingen in de kaders, verschuif blokken als je wilt, bewaar, en schrijf "klaar" in de chat.
 

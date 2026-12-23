@@ -27,6 +27,7 @@ One source, `branding/brand.md`, holds the brand as numbered decisions, each `dr
 | `/branding:strategy` | an interview about purpose, audience, positioning, tone, core message and rules |
 | `/branding:identity` | name, colours, type, logo and imagery |
 | `/branding:showcase` | a presentation for the decision makers that takes their feedback, records their approval; then the style guide |
+| `/branding:icons` | a small set of your own brand icons, in three styles to choose from |
 | `/branding:templates` | the templates you choose, in the layouts you choose, with mockups to comment on |
 | `/branding:review` | checks a text, page or image against the brand |
 | `/branding:principles` | the brand-science terms behind the advice, with how strong the evidence is |
@@ -49,6 +50,7 @@ Say where the project stands in a few lines, then name one next step: the first 
 | a `draft` decision | `/branding:showcase`, to present and approve |
 | approved, and no style guide or one of an older version | `/branding:showcase guide` |
 | no templates | `/branding:templates` |
+| an `icons` item with a library set, and the owner wants icons only this brand has | `/branding:icons` |
 | all of it | `/branding:review` on new work |
 
 Also name what is out of date: templates or `brand.tokens.json` made from an older version of the brand.

@@ -22,6 +22,6 @@ The full text is [plugins/branding/references/format.md](../plugins/branding/ref
 
 One-way: the heading words and their order, the decision line shape, the key names and the status rule. Another plugin parses them.
 
-Two-way: the optional `file` and `fallback` keys, the role words of a colour, the exact wording of a change line's text, and what each section's decisions say. Cost to undo: one edit in `brand.mjs` and the fixture.
+Two-way: the optional `file` and `fallback` keys, the optional list `icons` (#485), the role words of a colour, the exact wording of a change line's text, and what each section's decisions say. Cost to undo: one edit in `brand.mjs` and the fixture.
 
 Not covered: the optional developer layer `branding/brand.tokens.json` (DTCG, named `tokens.json` until #478), which `tokens` adds (named `setup-branding-skill` until #473) and which is generated from this file, never the other way round.

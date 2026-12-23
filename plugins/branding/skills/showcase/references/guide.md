@@ -18,7 +18,7 @@ Nine sections with these ids, in this order, each in a `<section>` with its own 
 | `logo` | Naming and Logo with their decisions; every variant on the grounds the decisions allow; the clear space drawn; the forbidden uses drawn and crossed out. The logo sits in an element with `data-logo-status`, and a `concept` logo says so. |
 | `colour` | Colour with its decisions; a swatch per colour with name, role, hex and RGB and a button that copies the hex; the shares as a bar; the contrast of every pair of colours with its grade. |
 | `type` | Type with its decisions; a specimen of each family; a line saying whether the fonts are embedded. |
-| `imagery` | Imagery with its decisions and a frame in the decided ratio. |
+| `imagery` | Imagery with its decisions and a frame in the decided ratio. With an `icons` item, an "Icons" part: the set, the grid (`size` px), the stroke (`stroke` px), the colour rules, what is never done (stretching, filling, changing the stroke), the specimen icons, and the line "Icons: <set>, <licence>, <source>". |
 | `applications` | A link to each template in `branding/templates/` (not `templates.md`, not `mockups/`). With none, one sentence says so and names `/branding:templates`. |
 | `checklist` | "Is this on-brand?": one yes/no question per decision, each an element with `data-decision="D<n>"`, from `../../references/checklist.md`. A decision that is a goal and not a check says so in place of a question. |
 | `governance` | The version and status, how a change is made (through the skills, never by hand), and the list under `Changes`. |

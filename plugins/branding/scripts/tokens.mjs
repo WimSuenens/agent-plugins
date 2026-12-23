@@ -23,6 +23,15 @@ export function tokens(brand) {
       out.color[c.role] = { $type: "color", $value: { colorSpace: "srgb", components: comps, alpha: 1, hex: c.hex.toLowerCase() }, $description: c.name };
     }
   }
+  const icons = Array.isArray(f.icons) ? f.icons : [];
+  if (icons.length) {
+    out.$extensions[EXTENSION_KEY].icons = icons.map((i) => ({ set: i.set, source: i.source, ...(i.licence ? { licence: i.licence } : {}) }));
+    const sized = icons.find((i) => i.size || i.stroke);
+    if (sized) {
+      out.icon = {};
+      for (const k of ["size", "stroke"]) if (sized[k]) out.icon[k] = { $type: "dimension", $value: { value: Number(sized[k]), unit: "px" }, $description: `${sized.set}` };
+    }
+  }
   const fonts = Array.isArray(f.fonts) ? f.fonts : [];
   if (fonts.length) {
     out.font = {};

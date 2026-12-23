@@ -20,7 +20,7 @@ Done when: the brand file passes and the place for the pointer is known.
 
 ## 2. Tokens
 
-Run `node ../../scripts/tokens.mjs branding/brand.md --out branding/brand.tokens.json`. The file is in the Design Tokens Community Group format: `color.<role>` and `font.<role>`, with the brand's version and status under the `io.github.wimsuenens.branding` key of `$extensions` at the root. A font with a `fallback` in `brand.md` is an array, the family first and the generic family after it, ready to become a CSS font stack; one without is the family alone.
+Run `node ../../scripts/tokens.mjs branding/brand.md --out branding/brand.tokens.json`. The file is in the Design Tokens Community Group format: `color.<role>` and `font.<role>`, with the brand's version and status under the `io.github.wimsuenens.branding` key of `$extensions` at the root. When `icons` has a `size` or `stroke`, they are `icon.size` and `icon.stroke` (`dimension`, in px), and the set is named in `$extensions`. A font with a `fallback` in `brand.md` is an array, the family first and the generic family after it, ready to become a CSS font stack; one without is the family alone.
 
 Tell the owner the file is generated: change the brand with `/branding:identity`, then run this step again. Never edit `brand.tokens.json` by hand.
 

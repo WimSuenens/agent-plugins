@@ -18,7 +18,7 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 | 2 | Why | Purpose, Audience, Positioning. |
 | 3 | Who we are | The traits of Personality and tone, and Core message: the core line large. |
 | 4 | Name and logo | Naming, Logo: the logo, its one-colour versions on the grounds the decisions allow. |
-| 5 | Colour, type, imagery | Colour, Type, Imagery: swatches with name, hex and role; the contrast table; a type specimen; the photo ratio. |
+| 5 | Colour, type, imagery | Colour, Type, Imagery: swatches with name, hex and role; the contrast table; a type specimen; the photo ratio; when `icons` has a set, 8 to 12 of its icons and the line "Icons: <set>, <licence>, <source>". |
 | 6 | How it sounds | The sentence rules of Personality and tone, with example copy that follows them: one thing the brand says, and one it would not, side by side. |
 | 7 | In use, and rules | Mock-ups of what the brand will make (a post, a price list or flyer, a slide), and the Rules. |
 | 8 | Approval | Every decision, with its number, section and status; how to approve. |
@@ -34,6 +34,7 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 
 - Colours and fonts come from the front matter, held in CSS custom properties. The page's own use of them follows the Colour and Type decisions that can be measured: shares, forbidden uses, sizes, line length.
 - **Fonts.** A font with `licence: open` and a `file` is embedded as base64 `woff2` by `scripts/embed-fonts.mjs`, never by hand. A `licensed` font is never embedded. Every other case falls back to a system stack of the same kind, and a slide says the fonts are not embedded.
+- **Icons.** When `icons` has an item, the page names the set. A library set with an open licence is shown with 8 to 12 of its icons copied inline by `scripts/icon-specimens.mjs` (never by hand), the line `Icons: <set>, <licence>, <source>`, and `branding/assets/icons/LICENSE-<set>.txt` written next to the file. A `licensed` set is never copied: the page names it and says so. A custom set is shown from its own files in `branding/assets/icons/`. Without Node or a network the specimens are left out and the report says so.
 - **Logo.** One inline `<symbol viewBox="0 0 W H">` used with `<use>`. Every `<svg>` that holds a `<use>` carries the same `viewBox="0 0 W H"`, and the `<use>` carries `width="W" height="H"`; the size comes from CSS on the `<svg>` (`width: …; height: auto`). Without the `viewBox` on the outer `<svg>`, `height: auto` falls back to the 150 px default and the logo is the wrong size; `check-showcase.mjs` fails on it. Wordmark text in an SVG takes its width from the font: set `textLength` so it cannot run past its `viewBox`, and look for a cut-off last letter in the render.
 
 ## Behaviour

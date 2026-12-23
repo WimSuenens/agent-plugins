@@ -69,9 +69,19 @@ Recommend: the direction that fits the traits best, with the reason. A generated
 1. Photography, illustration, or neither: which is the main image type?
 2. What do images show, and what do they never show?
 3. Which format: a ratio, how many per page, light, crop?
-4. Which icon set, size and stroke, when icons are used?
+4. Which icon set, size and stroke, when icons are used? See "Icons" below.
 
 Recommend: what the audience and the traits suggest, as one forced choice per question.
+
+### Icons
+
+Icons are a library set, plus own brand icons only when the owner asks for them (`/branding:icons`).
+
+1. Offer two or three sets with an **open** licence (`MIT`, `ISC`, `Apache-2.0`, `CC0-1.0`): for example Lucide (ISC), Heroicons (MIT), Tabler (MIT), Phosphor (MIT), Material Symbols (Apache-2.0). A set that asks for attribution (Font Awesome Free is one) is offered only when the owner asks for it, and is written `licence: licensed`.
+2. Before the owner decides, **measure**: `node ../../scripts/icon-stroke.mjs "<set>" --dir .` reads the set's real stroke width and licence from a local `node_modules/@iconify-json/<prefix>` when there is one, and otherwise from jsDelivr. Say first that the set's name is the only thing that leaves the machine; with `--offline`, or without a network, report "not measured". A set drawn with filled shapes (Phosphor, Material Symbols) has no stroke width to measure: say so.
+3. When the measured stroke differs from the decision (a set at 2 px, a decision of 1.5 px), show the measured value and give two ways out: another set, or a different decision. Never write a decision the chosen set does not meet without saying so.
+4. Write the front matter item (`set`, `licence`, `source` with the set's URL, `size`, `stroke`) and the counted decision: "Icons are outline icons on a 24 px grid with a 1.5 px stroke…".
+5. End by saying that own brand icons come from `/branding:icons`.
 
 - Mood: "Authentic photography."
 - Counted: "Photos show hands and tools at work, in daylight, with no posed faces; one photo per page, ratio 3:2."

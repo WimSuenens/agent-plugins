@@ -8,6 +8,7 @@ import { parseBrand } from "./brand.mjs";
 import { pairs } from "./contrast.mjs";
 import { layerProblems, stripLayer } from "./feedback.mjs";
 import { visibleText } from "./text.mjs";
+import { licenceFile } from "./icon-specimens.mjs";
 
 export { visibleText };
 
@@ -44,12 +45,37 @@ export function checkShowcase(html, brandText, { guide = false, dir = null } = {
     if (!/\bviewBox\s*=/i.test(m[1])) problems.push("an <svg> that holds a <use> has no viewBox, so its height falls back to 150 px");
     if (!/\bwidth\s*=/i.test(m[2]) || !/\bheight\s*=/i.test(m[2])) problems.push("a <use> has no width and height, so the symbol does not scale to its <svg>");
   }
+  problems.push(...iconProblems(html, Array.isArray(f.icons) ? f.icons : [], text, guide, dir));
   if (guide) problems.push(...checkGuide(html, brand, text, dir));
   else {
     problems.push(...layerProblems(html, brand));
     // The layer wraps each data-d span in a div, so a rule that takes the span as a direct child stops matching.
     const css = [...stripLayer(html).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
     for (const m of css.matchAll(/>\s*[\w.#-]*\[data-d\b[^\]]*\]/g)) problems.push(`a CSS rule selects a data-d span as a direct child (${m[0].trim()}); the feedback layer wraps it in div.brf-wrap`);
+  }
+  return problems;
+}
+
+const rx = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Icons on the page: the set is named, a copied library icon carries its credit line and licence file, a licensed set is never copied.
+function iconProblems(html, icons, text, guide, dir) {
+  const problems = [];
+  for (const i of icons) {
+    if (!text.includes(i.set)) problems.push(`the page does not name the icon set "${i.set}"`);
+    if (guide && i.stroke && !text.includes(`${i.stroke} px`)) problems.push(`the guide does not state the icon stroke of ${i.stroke} px`);
+    if (guide && i.size && !text.includes(`${i.size} px`)) problems.push(`the guide does not state the icon size of ${i.size} px`);
+  }
+  const shown = new Set([...html.matchAll(/<svg\b[^>]*\bdata-icon-set="([^"]*)"/g)].map((m) => m[1]));
+  for (const name of shown) {
+    const item = icons.find((i) => i.set === name);
+    if (!item) problems.push(`an icon specimen names the set "${name}", which brand.md does not list under icons`);
+    else if (item.source === "custom") continue;
+    else if (item.licence === "licensed") problems.push(`the set "${name}" is licensed: its icons are never copied into a file`);
+    else {
+      if (!new RegExp(`Icons: ${rx(name)}, [^,\\n]+, ${rx(item.source)}`).test(text)) problems.push(`icons of "${name}" are shown without the line "Icons: ${name}, <licence>, ${item.source}"`);
+      if (dir && !fs.existsSync(path.join(dir, "assets", "icons", licenceFile(name)))) problems.push(`icons of "${name}" are shown without assets/icons/${licenceFile(name)}`);
+    }
   }
   return problems;
 }

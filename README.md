@@ -61,6 +61,7 @@ The research behind it — every principle traced to primary sources and graded,
 | `strategy` | user | Grills the owner in rounds, each question with a recommended answer, and writes purpose, audience, positioning, personality and tone, core message and rules. |
 | `identity` | user | The same for name, colour, type, logo and imagery. Draws the logo as SVG and checks it (`check-logo.mjs`), measures every colour pair (`contrast.mjs`). |
 | `showcase` | user | `presentation`: one HTML file that argues the brand to the owners and ends on the decisions to approve; approval is recorded by the skill from the owner's words. In the page, readers propose rewordings, comment, agree or ask to remove a decision, and download that as a file (`feedback.mjs` puts that layer in and reads the files). `feedback`: takes those files in, decision by decision. `guide`: the style guide, only from an approved brand, with a checklist of one question per decision. |
+| `icons` | user | Draws 6 to 12 own brand icons in three style directions the owner chooses from, on the decided 24 px grid and stroke. `check-icons.mjs` fails an icon that breaks the grid, stroke, colour or safe area; `sprite.mjs` writes `icons.svg` and a proof sheet. The library set and its measured stroke (`icon-stroke.mjs`) come from `identity`. |
 | `templates` | user | The template types, formats and layouts the owner chooses in a grilling interview. Layouts are shown as Excalidraw mockups with feedback boxes (`mockup.mjs` writes and reads them), and the choices are kept in `branding/templates/templates.md`. Leans on `anthropic-skills:pptx`, `docx` and `pdf` when they exist, and builds an HTML fallback and says what it could not make when they do not. `check-palette.mjs` checks the colours of the result. |
 | `review` | model | Checks a text, page, image or file against the decisions, as findings with the decision number, evidence, severity and a fix. Says what it could not test. |
 | `principles` | model | The brand-science vocabulary, each term with an evidence grade and no statistic. |
@@ -69,7 +70,7 @@ The research behind it — every principle traced to primary sources and graded,
 
 ```
 /branding:strategy  →  /branding:identity  →  /branding:showcase  →  approve  →  /branding:showcase guide
-                                                                  →  /branding:templates  →  /branding:review
+                                                                  →  /branding:icons  →  /branding:templates  →  /branding:review
 ```
 
 The scripts need Node and run without installing anything; without Node the skills say which checks did not run. Once `branding/brand.md` is approved, `design:direction` and `design:design-system` take its colours, fonts and voice as given and never edit it.

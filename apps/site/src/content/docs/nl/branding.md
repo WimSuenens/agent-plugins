@@ -40,7 +40,7 @@ Een beslissing is `draft` of `approved`. De eigenaars keuren goed door aan `/bra
 
 ## Feedback op de presentatie
 
-In `presentation.html` kan een lezer met de knop "Feedback geven" een andere formulering voorstellen voor een `draft`-beslissing (en het origineel herstellen), akkoord aanvinken, vragen om ze te schrappen, en een opmerking geven bij een beslissing, een slide of het geheel. De browser bewaart wat je invulde. "Naam en download" zet het in een `.json`-bestand, dat je op een ander toestel ook weer kunt openen.
+In `presentation.html` kan een lezer met de knop "Feedback geven" een andere formulering voorstellen voor een `draft`-beslissing (en het origineel herstellen), akkoord aanvinken, vragen om ze te schrappen, en een opmerking geven bij een beslissing, een slide of het geheel. Een klik op eender welke beslissingstag opent één dialoog met het formulier, en "Vorige" en "Volgende" lopen langs de andere beslissingen; een klik erbuiten sluit het. De browser bewaart wat je invulde. "Naam en download" zet het in een `.json`-bestand, dat je op een ander toestel ook weer kunt openen.
 
 Zet de bestanden die je ontvangt in `branding/feedback/` en voer `/branding:showcase feedback` uit. Die toont elk voorstel naast de huidige tekst en vraagt welke je overneemt. Zonder jouw antwoord verandert er niets, en "akkoord" in de pagina keurt geen beslissing goed.
 
@@ -52,6 +52,6 @@ Je keuzes worden bewaard. Na een wijziging aan het merk kunnen de templates dus 
 
 ## Voor ontwikkelaars
 
-`/branding:tokens` is optioneel. Het schrijft `branding/tokens.json`, in het formaat van de Design Tokens Community Group, en vertelt de andere skills in je repository dat ze het merk volgen. Zodra het merk goedgekeurd is, nemen `/design:direction` en `/design:design-system` de kleuren en lettertypen over als gegeven.
+`/branding:tokens` is optioneel. Het schrijft `branding/brand.tokens.json`, in het formaat van de Design Tokens Community Group, en vertelt de andere skills in je repository dat ze het merk volgen. Zodra het merk goedgekeurd is, nemen `/design:direction` en `/design:design-system` de kleuren en lettertypen over als gegeven.
 
 Zie ook de [Naslag](/nl/reference/) voor elke skill, en [Aan de slag](/nl/getting-started/) voor de marketplace.

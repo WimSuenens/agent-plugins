@@ -1,15 +1,18 @@
-// Generates branding/tokens.json (Design Tokens Community Group format, 2025.10) from branding/brand.md; no dependencies.
-//   node tokens.mjs <brand.md> [--out <tokens.json>]     JSON to stdout, or to the file
+// Generates branding/brand.tokens.json (Design Tokens Community Group format, 2025.10) from branding/brand.md; no dependencies.
+//   node tokens.mjs <brand.md> [--out <brand.tokens.json>]     JSON to stdout, or to the file
 // The tokens are made from the brand file and never edited back into it.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseBrand } from "./brand.mjs";
 
+// The vendor key of $extensions: reverse domain notation, as the format recommends against clashes.
+export const EXTENSION_KEY = "io.github.wimsuenens.branding";
+
 export function tokens(brand) {
   const f = brand.front;
   const out = {
     $description: `Generated from branding/brand.md (${f.name}, version ${f.version}, ${f.status}). Do not edit: run the generator again.`,
-    $extensions: { branding: { name: f.name, version: Number(f.version), status: f.status, source: "branding/brand.md" } },
+    $extensions: { [EXTENSION_KEY]: { name: f.name, version: Number(f.version), status: f.status, source: "branding/brand.md" } },
   };
   const colours = Array.isArray(f.colours) ? f.colours : [];
   if (colours.length) {
@@ -23,7 +26,7 @@ export function tokens(brand) {
   const fonts = Array.isArray(f.fonts) ? f.fonts : [];
   if (fonts.length) {
     out.font = {};
-    for (const x of fonts) out.font[x.role] = { $type: "fontFamily", $value: x.family, $description: `licence: ${x.licence}` };
+    for (const x of fonts) out.font[x.role] = { $type: "fontFamily", $value: x.fallback ? [x.family, x.fallback] : x.family, $description: `licence: ${x.licence}` };
   }
   return out;
 }
@@ -34,7 +37,7 @@ function main(argv) {
   const skip = out >= 0 ? out + 1 : -1;
   const file = argv.find((a, i) => !a.startsWith("--") && i !== skip);
   if (!file || (out >= 0 && !outFile)) {
-    console.error("usage: node tokens.mjs <brand.md> [--out <tokens.json>]");
+    console.error("usage: node tokens.mjs <brand.md> [--out <brand.tokens.json>]");
     return 2;
   }
   const { brand, errors } = parseBrand(fs.readFileSync(file, "utf8"));

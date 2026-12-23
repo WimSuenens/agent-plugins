@@ -52,3 +52,14 @@ test("the fixture's body text passes the 4.5:1 its decision D17 promises", () =>
 test("the CLI exits 2 without a file", () => {
   assert.equal(spawnSync(process.execPath, [CONTRAST], { encoding: "utf8" }).status, 2);
 });
+
+test("--colours measures a proposed palette without a brand.md, and refuses a malformed value", () => {
+  const run = (...a) => spawnSync(process.execPath, [CONTRAST, ...a], { encoding: "utf8" });
+  const ok = run("--colours", "background=#F5F2EA", "text=#1A1B22", "secondary=#C9A227", "highlight=#9E2A2B");
+  assert.equal(ok.status, 0);
+  assert.equal(ok.stdout.trim().split("\n").length, 6);
+  assert.match(ok.stdout, /secondary\s+#C9A227\s+on\s+highlight\s+#9E2A2B\s+3\.07:1\s+AA-large/);
+  assert.equal(JSON.parse(run("--colours", "a=#000000", "b=#FFFFFF", "--json").stdout)[0].ratio, 21);
+  assert.equal(run("--colours", "a=#000000", "b=red").status, 2);
+  assert.equal(run("--colours", "a=#000000").status, 2);
+});

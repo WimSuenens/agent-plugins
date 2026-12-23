@@ -1,5 +1,6 @@
 // WCAG contrast ratios for every pair of colours in branding/brand.md; no dependencies.
 //   node contrast.mjs <brand.md> [--json]
+//   node contrast.mjs --colours <role>=<#hex> <role>=<#hex> ... [--json]     a palette that is only proposed, before anything is written
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseBrand } from "./brand.mjs";
@@ -35,20 +36,40 @@ export function pairs(colours) {
   return out;
 }
 
+// "role=#RRGGBB" arguments to colour items; null when one is malformed.
+export function proposed(args) {
+  const out = [];
+  for (const a of args) {
+    const m = a.match(/^([a-z][a-z0-9-]*)=(#[0-9A-Fa-f]{6})$/);
+    if (!m) return null;
+    out.push({ role: m[1], hex: m[2] });
+  }
+  return out;
+}
+
 function main(argv) {
-  const file = argv.find((a) => !a.startsWith("--"));
-  if (!file) {
-    console.error("usage: node contrast.mjs <brand.md> [--json]");
-    return 2;
+  let colours;
+  if (argv.includes("--colours")) {
+    colours = proposed(argv.slice(argv.indexOf("--colours") + 1).filter((a) => !a.startsWith("--")));
+    if (!colours) {
+      console.error("usage: node contrast.mjs --colours <role>=<#RRGGBB> <role>=<#RRGGBB> ... [--json]");
+      return 2;
+    }
+  } else {
+    const file = argv.find((a) => !a.startsWith("--"));
+    if (!file) {
+      console.error("usage: node contrast.mjs <brand.md> [--json]   or   --colours <role>=<#RRGGBB> ...");
+      return 2;
+    }
+    const { brand, errors } = parseBrand(fs.readFileSync(file, "utf8"));
+    if (errors.length) {
+      for (const e of errors) console.error(`ERROR  line ${e.line}: ${e.message}`);
+      return 2;
+    }
+    colours = Array.isArray(brand.front.colours) ? brand.front.colours : [];
   }
-  const { brand, errors } = parseBrand(fs.readFileSync(file, "utf8"));
-  if (errors.length) {
-    for (const e of errors) console.error(`ERROR  line ${e.line}: ${e.message}`);
-    return 2;
-  }
-  const colours = Array.isArray(brand.front.colours) ? brand.front.colours : [];
   if (colours.length < 2) {
-    console.error("brand.md has fewer than two colours; nothing to compare");
+    console.error("fewer than two colours; nothing to compare");
     return 2;
   }
   const rows = pairs(colours);

@@ -8,7 +8,8 @@
   var L = data.labels;
   var KEY = "branding-feedback:" + data.brand;
   var decisions = new Map(data.decisions.map(function (d) { return [d.id, d]; }));
-  var items = [], slideFields = [], nameField, generalField, counter, message, showSheet;
+  var items = [], forms = new Map(), order = [], slideFields = [], nameField, generalField, counter, message, showSheet;
+  var dialog, parts = {}, current = -1, opener = null;
   var state = empty();
 
   function empty() { return { name: "", general: "", slides: {}, decisions: {} }; }
@@ -148,30 +149,32 @@
     var d = decisions.get(id), e = state.decisions[id];
     var old = stale(id);
     var proposal = e && !old ? e.proposal : null;
+    var removed = !!e && !old && e.remove;
     items.forEach(function (item) {
       if (item.id !== id) return;
       var shown = proposal === null ? d.text : oneLine(proposal);
-      var removed = !!e && !old && e.remove;
       item.text.textContent = shown;
       item.text.classList.toggle("brf-changed", proposal !== null);
       item.text.classList.toggle("brf-removed", removed);
       if (removed) item.text.setAttribute("data-brf-mark", L.removeMark);
       else if (proposal !== null) item.text.setAttribute("data-brf-mark", L.proposal);
       else item.text.removeAttribute("data-brf-mark");
-      item.details.classList.toggle("brf-filled", filled(e));
-      setValue(item.comment, e ? e.comment : "");
-      item.stale.hidden = !old;
-      if (old) {
-        item.staleText.textContent = e.original === d.text ? L.closed : L.earlier + " " + e.original;
-        item.staleProposal.textContent = e.proposal === null ? (e.remove ? L.remove : L.agree) : e.proposal;
-        if (item.useMine) item.useMine.hidden = e.proposal === null;
-      }
-      if (!item.change) return;
-      setValue(item.change, proposal === null ? d.text : proposal);
-      item.agree.checked = !!e && !old && e.agree;
-      item.remove.checked = removed;
-      item.restore.disabled = proposal === null;
+      item.tag.classList.toggle("brf-filled", filled(e));
     });
+    var form = forms.get(id);
+    if (!form) return;
+    setValue(form.comment, e ? e.comment : "");
+    form.stale.hidden = !old;
+    if (old) {
+      form.staleText.textContent = e.original === d.text ? L.closed : L.earlier + " " + e.original;
+      form.staleProposal.textContent = e.proposal === null ? (e.remove ? L.remove : L.agree) : e.proposal;
+      if (form.useMine) form.useMine.hidden = e.proposal === null;
+    }
+    if (!form.change) return;
+    setValue(form.change, proposal === null ? d.text : proposal);
+    form.agree.checked = !!e && !old && e.agree;
+    form.remove.checked = removed;
+    form.restore.disabled = proposal === null;
   }
 
   // Leaves the field a reader is typing in alone, so the caret stays where it is.
@@ -222,15 +225,12 @@
   // Keys typed in the layer must not move the slides.
   function quiet(el) { el.addEventListener("keydown", function (event) { event.stopPropagation(); }); }
 
-  function buildItem(text) {
-    var id = text.getAttribute("data-d"), d = decisions.get(id);
-    if (!d) return;
-    var wrap = make("div", "brf-wrap");
-    text.parentNode.insertBefore(wrap, text);
-    wrap.appendChild(text);
-    var item = { id: id, text: text, details: make("details", "brf-item"), comment: area(2) };
-    item.details.appendChild(make("summary", "", id + " · " + L.feedback));
+  // The one form of a decision, shown in the dialog whichever tag of the decision opened it.
+  function buildForm(id) {
+    var d = decisions.get(id);
+    var item = { id: id, comment: area(2) };
     var box = make("div", "brf-box");
+    item.box = box;
     item.stale = make("div", "brf-stale");
     item.staleText = make("p");
     item.staleProposal = make("p");
@@ -290,10 +290,86 @@
       changed(id);
     });
     box.appendChild(field(L.comment, item.comment));
-    item.details.appendChild(box);
-    wrap.appendChild(item.details);
-    quiet(item.details);
-    items.push(item);
+    forms.set(id, item);
+  }
+
+  function buildItem(text) {
+    var id = text.getAttribute("data-d");
+    if (!decisions.get(id)) return;
+    var wrap = make("div", "brf-wrap");
+    text.parentNode.insertBefore(wrap, text);
+    wrap.appendChild(text);
+    var tag = button(id + " · " + L.feedback, function () { openDialog(id, tag); });
+    tag.className = "brf-tag";
+    tag.setAttribute("aria-haspopup", "dialog");
+    wrap.appendChild(tag);
+    quiet(tag);
+    if (!forms.has(id)) {
+      buildForm(id);
+      order.push(id);
+    }
+    items.push({ id: id, text: text, tag: tag });
+  }
+
+  // One dialog for every decision: the form of the decision on show, and previous and next through the rest.
+  function show(index) {
+    current = (index + order.length) % order.length;
+    var id = order[current], d = decisions.get(id), form = forms.get(id);
+    parts.title.textContent = id + " · " + (current + 1) + " / " + order.length;
+    parts.section.textContent = d.section;
+    parts.text.textContent = d.text;
+    parts.prev.hidden = parts.next.hidden = order.length < 2;
+    while (parts.slot.firstChild) parts.slot.removeChild(parts.slot.firstChild);
+    parts.slot.appendChild(form.box);
+    dialog.setAttribute("aria-label", L.feedback + " " + id);
+    (form.change || form.comment).focus();
+  }
+
+  function openDialog(id, tag) {
+    opener = tag;
+    if (!dialog.open) {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+    show(order.indexOf(id));
+  }
+
+  function closeDialog() {
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+    if (opener) opener.focus();
+  }
+
+  function buildDialog() {
+    dialog = make("dialog", "brf-dialog");
+    var inner = make("div", "brf-dialog-inner"), head = make("div", "brf-dialog-head");
+    parts.prev = button(L.prev, function () { show(current - 1); });
+    parts.next = button(L.next, function () { show(current + 1); });
+    parts.title = make("p", "brf-dialog-title");
+    parts.title.setAttribute("aria-live", "polite");
+    parts.close = button(L.close, closeDialog);
+    parts.section = make("p", "brf-dialog-section");
+    parts.text = make("p", "brf-dialog-text");
+    parts.slot = make("div");
+    head.appendChild(parts.prev);
+    head.appendChild(parts.title);
+    head.appendChild(parts.next);
+    head.appendChild(parts.close);
+    inner.appendChild(head);
+    inner.appendChild(parts.section);
+    inner.appendChild(parts.text);
+    inner.appendChild(parts.slot);
+    dialog.appendChild(inner);
+    // A click outside closes it; a drag that starts inside (selecting text) and ends outside does not.
+    var down = null;
+    dialog.addEventListener("mousedown", function (event) { down = event.target; });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog && down === dialog) closeDialog();
+      down = null;
+    });
+    dialog.addEventListener("cancel", function () { if (opener) setTimeout(function () { opener.focus(); }, 0); });
+    quiet(dialog);
+    document.body.appendChild(dialog);
   }
 
   function buildSlide(slide) {
@@ -396,6 +472,7 @@
   }
 
   buildBar();
+  buildDialog();
   Array.prototype.forEach.call(document.querySelectorAll("[data-d]"), buildItem);
   Array.prototype.forEach.call(document.querySelectorAll("main section[id]"), buildSlide);
   load();

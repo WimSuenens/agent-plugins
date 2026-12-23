@@ -33,8 +33,8 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 ## Brand in the page
 
 - Colours and fonts come from the front matter, held in CSS custom properties. The page's own use of them follows the Colour and Type decisions that can be measured: shares, forbidden uses, sizes, line length.
-- **Fonts.** A font with `licence: open` and a `file` is embedded as base64 `woff2`. A `licensed` font is never embedded. Every other case falls back to a system stack of the same kind, and a slide says the fonts are not embedded.
-- **Logo.** One inline `<symbol>` used with `<use>`. Wordmark text in an SVG takes its width from the font: set `textLength` so it cannot run past its `viewBox`, and look for a cut-off last letter in the render.
+- **Fonts.** A font with `licence: open` and a `file` is embedded as base64 `woff2` by `scripts/embed-fonts.mjs`, never by hand. A `licensed` font is never embedded. Every other case falls back to a system stack of the same kind, and a slide says the fonts are not embedded.
+- **Logo.** One inline `<symbol viewBox="0 0 W H">` used with `<use>`. Every `<svg>` that holds a `<use>` carries the same `viewBox="0 0 W H"`, and the `<use>` carries `width="W" height="H"`; the size comes from CSS on the `<svg>` (`width: …; height: auto`). Without the `viewBox` on the outer `<svg>`, `height: auto` falls back to the 150 px default and the logo is the wrong size; `check-showcase.mjs` fails on it. Wordmark text in an SVG takes its width from the font: set `textLength` so it cannot run past its `viewBox`, and look for a cut-off last letter in the render.
 
 ## Behaviour
 
@@ -47,6 +47,8 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 Readers propose changes in the page itself. `scripts/feedback.mjs add` puts that layer in the file; you write no editing, storing or downloading code of your own. What it needs from the page:
 
 - **Every shown decision text is its own `<span data-d="D<n>">`**, holding the whole text and no other element: on the content slide and again in the approval list. No copy of a decision text stands outside such a span.
+- **The layer wraps every `data-d` span in a `<div class="brf-wrap">`** (block, `min-width: 0`). Write the page's CSS for the final DOM: never select the span as a direct child (`.row > [data-d]`, a grid or flex rule that counts the span as an item). Give the parent a class and style that, and treat the wrapper as the item. A layout that works only without the layer breaks on the first `feedback.mjs add`.
+- **A decision tag opens one dialog** (a native `<dialog>`) with that decision's form, previous and next through all decisions in page order, and closes on a click outside or Escape. Do not give the page a stacking context or script of its own that fights a modal dialog (a `z-index` above it, a key handler that acts on keys typed in it).
 - Each slide is a `<section id="…">` inside `<main>`; it gets a comment field.
 - The page's key handler ignores keys typed in a form field, and no control of the page sits bottom left, where the feedback button is.
 - The slide counter takes the slide that crosses the middle of the screen (`rootMargin: "-50% 0px -50% 0px"`), so a slide that grows with its fields keeps counting.

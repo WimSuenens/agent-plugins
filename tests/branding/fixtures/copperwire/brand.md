@@ -25,9 +25,11 @@ fonts:
   - role: heading
     family: Fraunces
     licence: open
+    fallback: serif
   - role: body
     family: Inter
     licence: open
+    fallback: sans-serif
 logo:
   - variant: primary
     path: assets/logo.svg

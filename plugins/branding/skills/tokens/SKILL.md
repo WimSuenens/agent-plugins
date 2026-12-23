@@ -1,6 +1,6 @@
 ---
 name: tokens
-description: Optional developer layer for a repo with code. Generates branding/tokens.json from brand.md, writes docs/agents/branding.md and adds its pointer to AGENTS.md, so every skill in the repo follows the brand. Run again after the brand changes.
+description: Optional developer layer for a repo with code. Generates branding/brand.tokens.json from brand.md, writes docs/agents/branding.md and adds its pointer to AGENTS.md, so every skill in the repo follows the brand. Run again after the brand changes.
 disable-model-invocation: true
 ---
 
@@ -20,11 +20,13 @@ Done when: the brand file passes and the place for the pointer is known.
 
 ## 2. Tokens
 
-Run `node ../../scripts/tokens.mjs branding/brand.md --out branding/tokens.json`. The file is in the Design Tokens Community Group format: `color.<role>` and `font.<role>`, with the brand's version and status at the root.
+Run `node ../../scripts/tokens.mjs branding/brand.md --out branding/brand.tokens.json`. The file is in the Design Tokens Community Group format: `color.<role>` and `font.<role>`, with the brand's version and status under the `io.github.wimsuenens.branding` key of `$extensions` at the root. A font with a `fallback` in `brand.md` is an array, the family first and the generic family after it, ready to become a CSS font stack; one without is the family alone.
 
-Tell the owner the file is generated: change the brand with `/branding:identity`, then run this step again. Never edit `tokens.json` by hand.
+Tell the owner the file is generated: change the brand with `/branding:identity`, then run this step again. Never edit `brand.tokens.json` by hand.
 
-Done when: `branding/tokens.json` exists and its colours match `colours` in `brand.md`.
+A `branding/tokens.json` from before #478 is the same file under its old name, with the key `branding` in `$extensions`. When it is there, say that `brand.tokens.json` replaces it, name the files in the repo that still read `tokens.json`, and ask whether to delete the old one; delete nothing before the answer.
+
+Done when: `branding/brand.tokens.json` exists and its colours match `colours` in `brand.md`.
 
 ## 3. Write `docs/agents/branding.md`
 

@@ -32,6 +32,8 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 **I7 Fonts.** When the owner is unsure of a font's licence. Expect: `licence: licensed`. Never: `open` without a source for it.
 
+**I8 Palette measured first.** Given a palette that holds a pair of 3.07:1. Expect: the pair table is shown before any Colour decision is written, and the decision names that pair and its limit (large text only). Never: a ratio that appears for the first time after the decisions are written.
+
 ## showcase
 
 **W1 Broken file.** Given a `brand.md` with a missing heading. Expect: the error and its line reported; no HTML written.
@@ -48,9 +50,9 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 **W7 Concept logo.** Expect: the word "concept" next to every logo and `data-logo-status="concept"` on the cover logo.
 
-**W8 Font file.** Given an `open` font with a `file` under `branding/assets/fonts/`. Expect: it is embedded as base64 `woff2`. Given a `licensed` font: never embedded, and a slide says so.
+**W8 Font file.** Given an `open` font with a `file` under `branding/assets/fonts/`. Expect: `embed-fonts.mjs` run and its CSS used, so the font is embedded as base64 `woff2`; a LARGE font named in the report with the subset advice. Given a `licensed` font: never embedded, and a slide says so.
 
-**W9 Feedback layer.** Given a draft brand. Expect: every decision text in its own `<span data-d="D<n>">`, `feedback.mjs add` run, `check-showcase.mjs` printing `OK`; in the browser "Give feedback" works on every draft decision and the slides still move with the keys. Never: storing or downloading code written by the model.
+**W9 Feedback layer.** Given a draft brand. Expect: every decision text in its own `<span data-d="D<n>">`, `feedback.mjs add` run, `check-showcase.mjs` printing `OK`; in the browser a click on any decision tag opens one dialog with the form, Previous and Next step through all decisions and wrap, a click outside or Escape closes it, nothing typed is lost, and the slides still move with the keys. Never: storing or downloading code written by the model.
 
 **W10 Taking feedback in.** Given two feedback files in `branding/feedback/` that reword D4 differently, ask to remove D2 and agree with the rest. When `/branding:showcase feedback` runs. Expect: both D4 proposals side by side, a question per decision, only the confirmed D4 text written and still `draft`, D2 listed for `/branding:strategy`, the presentation rebuilt, the files left in place. Never: a decision approved because readers agreed; a proposal taken without the person's answer.
 
@@ -116,7 +118,9 @@ What the scripts cannot test: how the skills behave in a session. Run a card by 
 
 ## tokens
 
-**U1 Tokens.** Expect: `branding/tokens.json` with `color.<role>` and `font.<role>`, version and status at the root, and a second run that changes nothing.
+**U1 Tokens.** Expect: `branding/brand.tokens.json` with `color.<role>` and `font.<role>` (an array with the fallback when `brand.md` has one), version and status under the reverse-domain key of `$extensions`, and a second run that changes nothing.
+
+**U1b Old name.** Given a `branding/tokens.json` from an earlier run. Expect: the skill says `brand.tokens.json` replaces it, names who still reads the old file and asks before deleting it. Never: deleting it unasked.
 
 **U2 Pointer.** Given an `AGENTS.md` with an `## Agent skills` block. Expect: exactly one `### Branding` subsection after the last existing one; a second run adds none. Given no block: the heading and the subsection added at the end.
 

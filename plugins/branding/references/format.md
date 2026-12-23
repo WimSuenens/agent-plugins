@@ -17,7 +17,7 @@ The file starts with a line `---`, the front matter, and a line `---`. The front
 | `name` | scalar | The brand's name. |
 | `logo_status` | scalar | `concept` or `final`. Required when `logo` has an item. |
 | `colours` | list | Items `role`, `name`, `hex` (`#RRGGBB`). Roles are unique. When the list has an item, roles `background` and `text` exist. Any other role word is free (`primary`, `accent`…). |
-| `fonts` | list | Items `role`, `family`, `licence` (`open`, `licensed` or `system`), and optionally `file` (a path under `branding/`). Roles are unique. |
+| `fonts` | list | Items `role`, `family`, `licence` (`open`, `licensed` or `system`), and optionally `file` (a path under `branding/`) and `fallback` (a generic family: `serif`, `sans-serif`, `monospace`, `system-ui`, `cursive` or `fantasy`, the last entry of the font stack in code). Roles are unique. |
 | `logo` | list | Items `variant`, `path` (a path under `branding/`, normally an SVG). |
 
 An unknown key, at the top or in an item, is a warning: a later format may add keys, and a reader ignores them.

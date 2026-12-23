@@ -15,7 +15,7 @@ Paths below are relative to this skill's folder; the scripts are in `../../scrip
 In the person's project, see what `branding/` holds:
 
 - `brand.md`: run `node ../../scripts/brand.mjs check branding/brand.md` and read its status, its version and which headings hold no decision. Without Node, read the file.
-- `presentation.html`, `style-guide.html` (its `data-brand-version`), `templates/templates.md` and the template files, `tokens.json` (its version).
+- `presentation.html`, `style-guide.html` (its `data-brand-version`), `templates/templates.md` and the template files, `brand.tokens.json` (its version; a `tokens.json` from before #478 is the old name of the same file).
 - `feedback/`, when it holds files: run `node ../../scripts/feedback.mjs read branding/brand.md branding/feedback/`; a proposal marked `new` or `stale` is not taken in yet.
 
 ## 2. Explain
@@ -51,6 +51,6 @@ Say where the project stands in a few lines, then name one next step: the first 
 | no templates | `/branding:templates` |
 | all of it | `/branding:review` on new work |
 
-Also name what is out of date: templates or `tokens.json` made from an older version of the brand.
+Also name what is out of date: templates or `brand.tokens.json` made from an older version of the brand.
 
 Done when: the person has the explanation, their state and one next step.

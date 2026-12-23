@@ -1,4 +1,4 @@
-// tokens.mjs: branding/tokens.json from brand.md. Run: node --test tests/branding/*.test.mjs
+// tokens.mjs: branding/brand.tokens.json from brand.md. Run: node --test tests/branding/*.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseBrand } from "../../plugins/branding/scripts/brand.mjs";
-import { tokens } from "../../plugins/branding/scripts/tokens.mjs";
+import { tokens, EXTENSION_KEY } from "../../plugins/branding/scripts/tokens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(here, "fixtures/copperwire/brand.md");
@@ -22,12 +22,21 @@ test("every colour of brand.md is a DTCG color token under its role, with an exa
 });
 
 test("every font is a fontFamily token under its role, and carries its licence", () => {
-  assert.deepEqual(t.font.heading, { $type: "fontFamily", $value: "Fraunces", $description: "licence: open" });
-  assert.equal(t.font.body.$value, "Inter");
+  assert.deepEqual(t.font.heading, { $type: "fontFamily", $value: ["Fraunces", "serif"], $description: "licence: open" });
+  assert.deepEqual(t.font.body.$value, ["Inter", "sans-serif"]);
+});
+
+test("a font without a fallback stays the family alone; a fallback outside the generic families is an error", () => {
+  const plain = tokens(parseBrand(text.replace("    fallback: serif\n", "")).brand);
+  assert.equal(plain.font.heading.$value, "Fraunces");
+  const bad = parseBrand(text.replace("fallback: serif", "fallback: Georgia"));
+  assert.ok(bad.errors.some((e) => /fallback must be one of/.test(e.message)));
 });
 
 test("the root says where the tokens came from, with status and version", () => {
-  assert.deepEqual(t.$extensions.branding, { name: "Copperwire", version: 1, status: "draft", source: "branding/brand.md" });
+  assert.equal(EXTENSION_KEY, "io.github.wimsuenens.branding");
+  assert.deepEqual(t.$extensions[EXTENSION_KEY], { name: "Copperwire", version: 1, status: "draft", source: "branding/brand.md" });
+  assert.deepEqual(Object.keys(t.$extensions), [EXTENSION_KEY]);
   assert.match(t.$description, /Do not edit/);
 });
 
@@ -47,7 +56,7 @@ test("a brand without colours or fonts gives a file without those groups", () =>
 
 test("--out writes the file; a brand.md with an error writes nothing and exits 2", () => {
   const d = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "tokens-"));
-  const out = path.join(d, "tokens.json");
+  const out = path.join(d, "brand.tokens.json");
   assert.equal(spawnSync(process.execPath, [CLI, FIX, "--out", out]).status, 0);
   assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).color.text.$value.hex, "#1d1b16");
   const bad = path.join(d, "brand.md");

@@ -27,6 +27,24 @@ test("a wrong lang attribute is found", () => {
   assert.deepEqual(checkShowcase(example.replace('<html lang="en">', "<html>"), brand), ["the <html> element has no lang attribute"]);
 });
 
+test("a CSS rule that takes a data-d span as a direct child is found, because the layer wraps it", () => {
+  const bad = example.replace("</style>", ".slide > [data-d] { display: grid; }\n</style>");
+  assert.notEqual(bad, example);
+  const problems = checkShowcase(bad, brand);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /data-d span as a direct child/);
+  assert.deepEqual(checkShowcase(example.replace("</style>", ".slide [data-d] { color: inherit; }\n</style>"), brand), []);
+});
+
+test("a logo <svg> without a viewBox, or a <use> without width and height, is found", () => {
+  const noBox = example.replace('<svg class="logo" viewBox="0 0 420 96" role="img" aria-label="Copperwire">', '<svg class="logo" role="img" aria-label="Copperwire">');
+  assert.notEqual(noBox, example);
+  assert.ok(checkShowcase(noBox, brand).some((p) => /has no viewBox/.test(p)));
+  const noSize = example.replace('<use href="#logo" width="420" height="96"/>', '<use href="#logo"/>');
+  assert.notEqual(noSize, example);
+  assert.ok(checkShowcase(noSize, brand).some((p) => /no width and height/.test(p)));
+});
+
 test("a missing viewport tag and a missing print rule are found", () => {
   assert.deepEqual(checkShowcase(example.replace(/<meta name="viewport"[^>]*>/, ""), brand), ["there is no viewport meta tag"]);
   assert.deepEqual(checkShowcase(example.replace("@media print", "@media screen"), brand), ["there is no @media print rule"]);

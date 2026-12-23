@@ -36,7 +36,7 @@ Front matter written by the rounds: `name` after Naming; `colours` after Colour;
 ## 3. Check
 
 - `node ../../scripts/brand.mjs check branding/brand.md`, fixed until it passes.
-- `node ../../scripts/contrast.mjs branding/brand.md`: body text on background reaches 4.5:1. A pair that fails gets a decision that names its allowed use, or is changed.
+- `node ../../scripts/contrast.mjs branding/brand.md`: body text on background reaches 4.5:1. The pairs were measured in the Colour round (`references/interview.md`), so this run confirms the table: every pair under 4.5:1 is already named in a decision with its allowed use or size, or was changed.
 - `node ../../scripts/check-logo.mjs <svg> branding/brand.md` for each logo you wrote, with `--mono` for the one-colour version.
 - Render each logo you wrote at its minimum screen width and look at it when a browser tool is available. Without one, tell the owner the logo was not rendered.
 

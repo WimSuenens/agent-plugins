@@ -15,4 +15,8 @@ It may add rules, checks and knowledge. It never lifts a protocol guard, an owne
 - A field list that repeats a value in most entries (a type that equals the label, "none") is noise at growth: drop the row when the label already says it.
 - Sibling reference pages (Skills, Agents) are nearly unstyled: add structure with tokens only, never a new colour or size.
 
+- A prototype copied from a built page loses Astro's scoped attributes (`data-astro-cid-*`): scoped styles (the page tree's row height) then differ from the real site. Keep them in `build.mjs`, or say in the hand-over what changes.
+- Ship the growth, empty and minimal states as a folder of real plugin files, not only as objects in `build.mjs`: the developer's tests and the second pass then build from the same data (`PLUGINS_DIR`, `SITE_OUT_DIR` build the site against it).
+- Second pass: pixel-compare built screenshots with the prototype's (sharp, from `apps/site/node_modules`); identical phone captures leave only the desktop to read by eye. An `addInitScript` that sets `localStorage` runs on every load, so it hides whether the Look is remembered: test that without it. A focus-ring contrast heuristic gives false alarms on elements with their own fill; look at a focus screenshot before reporting.
+
 ## Skills used

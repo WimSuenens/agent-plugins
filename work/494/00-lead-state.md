@@ -1,7 +1,7 @@
 # Lead state: #494 Site: Hooks and Manifests reference pages
 
 - board item id: PVTI_lAHOBIbaa84BqOBFzhVgnN4
-- next step: brief the ux-designer (design task), then the person judges the prototype before the build
+- next step: ux-designer second pass, then QA (10 stale tests in tests/site are QA's to update), then the PR (ask the person before pushing)
 - open questions: none
 - frozen on: factory 3.19.0
 - ADR number: none
@@ -23,7 +23,7 @@ none
 
 ## Label
 
-- plugin root: /Users/wimsuenens/.claude/plugins/cache/wimsuenens/factory/3.19.0
+- plugin root: ~/.claude/plugins/cache/wimsuenens/factory/3.19.0
 - release: 3.19.0
 - standard: 0d1f57b3222c3587523b026581beb16b6085371df4b5ed4f040347921d722d9f
 - tooling: f0a61d5bc072eb8c69c9eb159a0d8cfcb5f1e9df5346a78e900036f74de4db89

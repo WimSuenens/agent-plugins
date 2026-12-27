@@ -1,7 +1,7 @@
 # Lead state: #509
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhVoalM
-- next step: 6 (docs-writer f07 running; then one QA re-verify (suite, F1 fix, C3 README), runtime proof)
+- next step: 6 (developer wording rework f09 running; then one QA re-verify (suite, F1 fix, C3 README), runtime proof)
 - open questions: none
 - frozen on: factory 3.19.0
 - ADR number: none
@@ -9,7 +9,7 @@
 
 ## Running agents
 
-role task f07: docs-writer a68a99958cacd7e0e
+role task f09: developer acdc99263aca0a079
 
 ## Interrupted
 

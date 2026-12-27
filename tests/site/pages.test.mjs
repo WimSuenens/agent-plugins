@@ -30,9 +30,9 @@ test("AC-3 the built pages are exactly the pages of the page tree, at the URLs o
   const o = oracle(await loadEntries());
   assert.deepEqual(htmlFiles(dist).map((f) => routeOf(f)).sort(), o.pages.map((p) => p.route).sort());
   // the requirement names the five URLs; the data file must agree with them
-  assert.deepEqual([...ROUTES].sort(), o.pages.map((p) => p.route).sort(), "225: the real page tree is Home, Getting started, Reference, Skills, Agents, each in English and in Dutch");
+  assert.deepEqual([...ROUTES].sort(), o.pages.map((p) => p.route).sort(), "the real page tree is Home, Getting started, Branding (471), Reference, Skills, Agents, Hooks and Manifests (494), each in English and in Dutch");
   for (const bad of ["404.html"]) assert.ok(!fs.existsSync(path.join(dist, bad)), `${bad} must not be built`);
-  for (const good of ["reference", "skills", "agents"]) for (const pre of ["", "nl/"]) assert.ok(fs.existsSync(path.join(dist, pre + good, "index.html")), `${pre}${good} is built`);
+  for (const good of ["reference", "skills", "agents", "hooks", "manifests", "branding"]) for (const pre of ["", "nl/"]) assert.ok(fs.existsSync(path.join(dist, pre + good, "index.html")), `${pre}${good} is built`);
   for (const r of ROUTES) assert.ok(r.startsWith(`${BASE}/`) && r.endsWith("/"));
 });
 
@@ -57,7 +57,7 @@ test("AC-1 no catch-all route, and no component or page file keeps its own list 
       const t = fs.readFileSync(p, "utf8");
       // a URL written out for another page: a quoted string holding "<slug>/" (url("reference/")), "/<slug>/", or the base path itself.
       // Slugs as data keys (a component key, a model call such as href("reference", "en")) are not URLs and are not flagged.
-      if (/["'`]\/?(nl\/)?(getting-started|reference|skills|agents)\//.test(t) || /\/agent-plugins\//.test(t)) offenders.push(rel);
+      if (/["'`]\/?(nl\/)?(getting-started|branding|reference|skills|agents|hooks|manifests)\//.test(t) || /\/agent-plugins\//.test(t)) offenders.push(rel);
     }
   })(path.join(SITE, "src"));
   assert.deepEqual(offenders, [], "page slugs or page URLs written outside data/pages.mjs and the registry");

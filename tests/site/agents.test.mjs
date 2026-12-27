@@ -99,7 +99,7 @@ function assertCounts(p, dir, names, where) {
 }
 
 const ROUTE = { en: { agents: `${BASE}/agents/`, skills: `${BASE}/skills/`, reference: `${BASE}/reference/` }, nl: { agents: `${BASE}/nl/agents/`, skills: `${BASE}/nl/skills/`, reference: `${BASE}/nl/reference/` } };
-const COUNTS = { agents: ["agents", "agent-plugins"], skills: ["skills", "skill-plugins"], reference: ["skills", "skill-plugins", "agents", "agent-plugins"] };
+const COUNTS = { agents: ["agents", "agent-plugins"], skills: ["skills", "skill-plugins"], reference: ["skills", "skill-plugins", "agents", "agent-plugins", "hooks", "hook-plugins", "plugins"] };
 
 // ---------- the real repository: AC-1 to AC-4, AC-6, AC-8, AC-14, AC-15 ----------
 test("AC-1/2/3/4 real plugins: the build succeeds and the Agents page lists every plugins/*/agents/*.md once, with its parsed fields, in order", async () => {
@@ -478,7 +478,7 @@ test("AC-8 no page source (pages.mjs, a content file, a UI string) holds a typed
     assert.ok(!COUNT_WORDS.test(text), `${f}: a count typed next to skills, agents or plugins`);
   }
   const { ui } = await import(`${pathToFileURL(path.join(src, "i18n/ui.mjs")).href}?q=${Math.random()}`);
-  for (const lang of ["en", "nl"]) for (const k of ["referenceOverviewIntro", "skillsIntro", "agentsIntro", "skillsDesc", "agentsDesc", "skillsCountSentence", "agentsCountSentence", "referenceP"]) {
+  for (const lang of ["en", "nl"]) for (const k of ["referenceOverviewIntro", "skillsIntro", "agentsIntro", "skillsDesc", "agentsDesc", "skillsCountSentence", "agentsCountSentence", "referenceP", "hooksIntro", "manifestsIntro", "hooksDesc", "manifestsDesc", "hooksCountSentence", "manifestsCountSentence", "hooksEmpty"]) {
     assert.equal(typeof ui[lang][k], "string", `ui.${lang}.${k} exists`);
     assert.doesNotMatch(ui[lang][k], /\d/, `ui.${lang}.${k} carries no digit`);
   }

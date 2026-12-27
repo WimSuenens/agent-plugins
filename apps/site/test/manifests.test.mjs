@@ -112,7 +112,6 @@ test("a manifest of the wrong shape fails and names the file and the field", () 
   fails({ name: "p", description: "d", license: ["MIT"] }, 'field "license" must be a string');
 });
 
-test("no manifest at all is an error", () => {
-  const root = tree({ "p/README.md": "x" });
-  assert.throws(() => loadManifests(root), { message: `reference: no plugin.json files found under ${root}` });
+test("no manifest at all is the empty list, not an error", () => {
+  assert.deepEqual(loadManifests(tree({ "p/README.md": "x" })), []);
 });

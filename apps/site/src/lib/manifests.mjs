@@ -1,5 +1,6 @@
 // Manifest loader: reads plugins/<plugin>/.claude-plugin/plugin.json. Built in memory at build time; nothing generated is written or committed.
-// A file that cannot be read or parsed fails the build and names the file. Empty strings and empty lists count as absent.
+// A file that cannot be read or parsed fails the build and names the file; no manifest at all is the empty list, so a plugins folder
+// that has only skills or agents still builds. Empty strings and empty lists count as absent.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -74,7 +75,6 @@ export function loadManifests(pluginsDir = process.env.PLUGINS_DIR ?? path.resol
     const m = readManifest(file, `${p.name}/.claude-plugin/plugin.json`);
     out.push({ plugin: p.name, ...m });
   }
-  if (out.length === 0) throw new Error(`reference: no plugin.json files found under ${pluginsDir}`);
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   return out.sort((a, b) => cmp(a.name, b.name) || cmp(a.plugin, b.plugin));
 }

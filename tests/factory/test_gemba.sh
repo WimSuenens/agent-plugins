@@ -505,7 +505,7 @@ ck t9-b-refused "REFUSED: sentence-form actor-word actor-or-model swap-without-4
 ck t9-c-accepted ACCEPTED "$(refuse 'Done item 3 named no output path, process object: the brief' "$T/ch-c.txt")"
 # controls the word list alone would miss: an actor named with no banned word is refused by the sentence form; a good sentence on a chain that names an actor is refused by the chain
 ck t9-control-actor-without-banned-word-refused "REFUSED: sentence-form" "$(refuse 'the developer left Done item 3 untouched, process object: the brief' "$T/ch-c.txt")"
-cp "$T/ch-c.txt" "$T/ch-d.txt"; sed -i '' 's/^process item to change: .*/process item to change: the developer should have asked/' "$T/ch-d.txt"
+cp "$T/ch-c.txt" "$T/ch-d.txt"; sedi 's/^process item to change: .*/process item to change: the developer should have asked/' "$T/ch-d.txt"
 ck t9-control-good-sentence-bad-chain-refused "REFUSED: actor-or-model" "$(refuse 'Done item 3 named no output path, process object: the brief' "$T/ch-d.txt")"
 ck t9-control-chain-without-process-item-refused "REFUSED: no-process-item-last" "$(head -2 "$T/ch-c.txt" > "$T/ch-e.txt"; refuse 'Done item 3 named no output path, process object: the brief' "$T/ch-e.txt")"
 ck t9-control-semicolon-refused "REFUSED: semicolon" "$(refuse 'Done item 3 has no trace; it is empty, process object: the brief' "$T/ch-c.txt")"

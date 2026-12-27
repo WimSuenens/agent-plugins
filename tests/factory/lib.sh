@@ -37,6 +37,16 @@ has() {
 hasnt() {
   if grep -qF -- "$3" "$2"; then echo "FAIL $1: '$3' found in ${2#$REPO/}"; fail=1; else echo "ok   $1"; passed=$((passed + 1)); fi
 }
+# Portable forms, so one test file runs under bash 3.2 on macOS and bash 5 on Linux (GNU tools): no `sed -i`, `stat -f`, `tail -r` or `bc`.
+# sedi <sed script> <file>: edit a file in place (BSD `sed -i ''` and GNU `sed -i` differ).
+sedi() { local _t; _t="$(mktemp)" && sed "$1" "$2" >"$_t" && cat "$_t" >"$2"; rm -f "$_t"; }
+# filemode <path>: the permission bits in octal (`stat -f` is BSD, `stat -c` is GNU, and GNU `stat -f` also succeeds with other output).
+filemode() { if [ "$(uname -s)" = Darwin ]; then stat -f '%Lp' "$1"; else stat -c '%a' "$1"; fi; }
+# revlines: the lines of stdin in reverse order (BSD `tail -r`, GNU `tac`).
+revlines() { awk '{ l[NR] = $0 } END { for (i = NR; i > 0; i--) print l[i] }'; }
+# sum4: the sum of four whitespace-separated integers on stdin (instead of `bc`).
+sum4() { awk '{ printf "%d\n", $1 + $2 + $3 + $4 }'; }
+
 done_() { echo "-- $(basename "$0"): $passed passed, $skipped skipped, fail=$fail"; exit $fail; }
 
 T="$(mktemp -d "${TMPDIR:-/tmp}/factory-test.XXXXXX")"

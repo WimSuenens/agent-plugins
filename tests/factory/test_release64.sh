@@ -53,7 +53,7 @@ for s in board paths factory-config post-text; do
   ck "ac45-script-$s-parses-under-bash" 0 "$(bash -n "$SCRIPTS/$s.sh" 2>&1 >/dev/null; echo $?)"
   [ -x /bin/bash ] && ck "ac45-script-$s-parses-under-/bin/bash" 0 "$(/bin/bash -n "$SCRIPTS/$s.sh" 2>&1 >/dev/null; echo $?)"
 done
-ck ac45-scripts-have-a-shebang 4 "$(for s in board paths factory-config post-text; do head -1 "$SCRIPTS/$s.sh" | grep -c '^#!'; done | paste -sd+ - | bc)"
+ck ac45-scripts-have-a-shebang 4 "$(for s in board paths factory-config post-text; do head -1 "$SCRIPTS/$s.sh" | grep -c '^#!'; done | awk '{ s += $1 } END { print s }')"
 # the wayfinding plugin stays unversioned
 ck ac45-wayfinding-still-unversioned 0 "$(grep -c '"version"' "$REPO/plugins/wayfinding/.claude-plugin/plugin.json" 2>/dev/null)"
 skip ac45-check-bump-unchanged-by-the-build "retired by slice 112 (2.7.0 changes guard-memory.sh by design); the release delta is test_integrator.sh"

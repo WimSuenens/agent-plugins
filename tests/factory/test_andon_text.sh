@@ -132,7 +132,7 @@ examined: the tooling — adequate — evidence: scripts/check-bump.sh
 countermeasure: a row in ## Role models
 X
 ck ac13-swap-after-four-examined-accepted "ACCEPTED" "$(lint5 "$T/d.txt")"
-sed -i '' '/^examined: the tooling/d' "$T/d.txt"
+sedi '/^examined: the tooling/d' "$T/d.txt"
 ck ac13-swap-after-three-examined-refused "REFUSED: swap-without-4-examined" "$(lint5 "$T/d.txt")"
 
 # ---------- AC-15, 16, 17: overrides ----------

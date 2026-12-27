@@ -22,7 +22,7 @@ ck window-inclusive "spend 340 (input 3, cache write 30, cache read 300, output 
 # the <tok> slot is the spend part verbatim, and total = i + w + r + o
 line1="$(bash "$TS" "$T/one.jsonl")"
 tot="$(printf '%s' "$line1" | sed -E 's/^spend ([0-9]+) .*/\1/')"
-sum="$(printf '%s' "$line1" | sed -E 's/.*input ([0-9]+), cache write ([0-9]+), cache read ([0-9]+), output ([0-9]+)\).*/\1+\2+\3+\4/' | bc)"
+sum="$(printf '%s' "$line1" | sed -E 's/.*input ([0-9]+), cache write ([0-9]+), cache read ([0-9]+), output ([0-9]+)\).*/\1 \2 \3 \4/' | sum4)"
 ck tok-total-is-sum "$tot" "$sum"
 
 # a message id seen in two files of one role counts once

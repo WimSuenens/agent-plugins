@@ -25,3 +25,10 @@ test("count sentences are templates with a slot and no digit", () => {
     for (const [k, v] of Object.entries(ui[lang])) assert.doesNotMatch(v, /\d/, `${lang}.${k}`);
   }
 });
+
+test("the hooks and manifests count sentences have their slots and no digit", () => {
+  for (const lang of ["en", "nl"]) {
+    assert.match(ui[lang].hooksCountSentence, /\{hooks\}.*\{plugins\}/);
+    assert.match(ui[lang].manifestsCountSentence, /\{plugins\}/);
+  }
+});

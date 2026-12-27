@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PLUGINS, skillSources, parseFrontmatter } from "./lib.mjs";
+import { expectedHookCounts } from "./oracle-plugins.mjs";
 
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
@@ -29,6 +30,6 @@ export function expectedAgents(dir = PLUGINS) {
 }
 export function expectedCounts(dir = PLUGINS) {
   const a = expectedAgents(dir), s = skillSources(dir);
-  return { skills: s.length, "skill-plugins": new Set(s.map((x) => x.plugin)).size, agents: a.length, "agent-plugins": new Set(a.map((x) => x.plugin)).size };
+  return { skills: s.length, "skill-plugins": new Set(s.map((x) => x.plugin)).size, agents: a.length, "agent-plugins": new Set(a.map((x) => x.plugin)).size, ...expectedHookCounts(dir) };
 }
 

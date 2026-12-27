@@ -117,11 +117,11 @@ test("the hast step prefixes site-root links", () => {
   assert.deepEqual(calls, [["a", "href", "/b/x/"]]);
 });
 
-test("the real page tree: every page has both languages, Reference groups Skills and Agents, all Dutch drafts", async () => {
+test("the real page tree: every page has both languages, Reference groups Skills, Agents, Hooks and Manifests, all Dutch drafts", async () => {
   const { pages } = await import("../src/data/pages.mjs");
-  const m = loadPages(pages, { base: "/b", componentKeys: ["home", "reference", "skills", "agents"] });
+  const m = loadPages(pages, { base: "/b", componentKeys: ["home", "reference", "skills", "agents", "hooks", "manifests"] });
   const group = sidebarOf(pages).find((i) => i.items);
-  assert.deepEqual([group.label, group.translations.nl, group.items.map((i) => i.link)], ["Reference", "Naslag", ["/reference/", "/skills/", "/agents/"]]);
+  assert.deepEqual([group.label, group.translations.nl, group.items.map((i) => i.link)], ["Reference", "Naslag", ["/reference/", "/skills/", "/agents/", "/hooks/", "/manifests/"]]);
   assert.deepEqual(m.breadcrumb("skills", "nl").map((c) => c.label), ["Thuis", "Naslag", "Vaardigheden"]);
   assert.equal(m.drafts().length, pages.length);
 });

@@ -4,21 +4,20 @@ import { getModel } from "../lib/pages.mjs";
 const { lang, counts } = Astro.props;
 const t = ui[lang];
 const model = getModel();
-const skills = model.link("skills", lang);
-const agents = model.link("agents", lang);
-const skillsSentence = t.skillsCountSentence.split(/(\{skills\}|\{plugins\})/);
-const agentsSentence = t.agentsCountSentence.split(/(\{agents\}|\{plugins\})/);
+// One section per reference page: its description, its count sentence (slots filled from the data) and a link.
+const sections = [
+  { key: "skills", desc: t.skillsDesc, sentence: t.skillsCountSentence, slots: { "{skills}": ["skills", counts.skills], "{plugins}": ["skill-plugins", counts.skillPlugins] } },
+  { key: "agents", desc: t.agentsDesc, sentence: t.agentsCountSentence, slots: { "{agents}": ["agents", counts.agents], "{plugins}": ["agent-plugins", counts.agentPlugins] } },
+  { key: "hooks", desc: t.hooksDesc, sentence: t.hooksCountSentence, slots: { "{hooks}": ["hooks", counts.hooks], "{plugins}": ["hook-plugins", counts.hookPlugins] } },
+  { key: "manifests", desc: t.manifestsDesc, sentence: t.manifestsCountSentence, slots: { "{plugins}": ["plugins", counts.manifests] } },
+].map((s) => ({ ...s, link: model.link(s.key, lang), parts: s.sentence.split(/(\{[a-z]+\})/) }));
 ---
 <p data-lede>{t.referenceOverviewIntro}</p>
-<section>
-  <h2 id="skills">{model.title("skills", lang)}</h2>
-  <p>{t.skillsDesc}</p>
-  <p data-field="count-sentence">{skillsSentence.map((part) => part === "{skills}" ? <span data-count="skills">{counts.skills}</span> : part === "{plugins}" ? <span data-count="skill-plugins">{counts.skillPlugins}</span> : part)}</p>
-  <p><a href={skills.href}>{skills.label}</a></p>
-</section>
-<section>
-  <h2 id="agents">{model.title("agents", lang)}</h2>
-  <p>{t.agentsDesc}</p>
-  <p data-field="count-sentence">{agentsSentence.map((part) => part === "{agents}" ? <span data-count="agents">{counts.agents}</span> : part === "{plugins}" ? <span data-count="agent-plugins">{counts.agentPlugins}</span> : part)}</p>
-  <p><a href={agents.href}>{agents.label}</a></p>
-</section>
+{sections.map((s) => (
+  <section>
+    <h2 id={s.key}>{model.title(s.key, lang)}</h2>
+    <p>{s.desc}</p>
+    <p data-field="count-sentence">{s.parts.map((part) => s.slots[part] ? <span data-count={s.slots[part][0]}>{s.slots[part][1]}</span> : part)}</p>
+    <p><a href={s.link.href}>{s.link.label}</a></p>
+  </section>
+))}

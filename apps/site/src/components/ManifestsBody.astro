@@ -1,0 +1,49 @@
+---
+import { ui } from "../i18n/ui.mjs";
+import { isHttpUrl, urlText, slugify } from "../lib/text.mjs";
+const { lang, groups, counts } = Astro.props;
+const t = ui[lang];
+const en = lang === "nl" ? "en" : undefined;
+const sentence = t.manifestsCountSentence.split(/(\{plugins\})/);
+const ids = new Set(groups.map((m) => m.id));
+const link = (url) => (isHttpUrl(url) ? url : null);
+---
+<p data-lede>{t.manifestsIntro}</p>
+<p data-field="count-sentence">{sentence.map((part) => part === "{plugins}" ? <span data-count="plugins">{counts.manifests}</span> : part)}</p>
+{lang === "nl" && <p data-field="english-note">{t.englishNote}</p>}
+{groups.map((m) => (
+  <section data-plugin-section data-manifest-entry data-plugin={m.plugin}>
+    <h2 id={m.id} lang={en}>{m.name}</h2>
+    {m.description !== null && <p data-field="description" lang={en}>{m.description.trim()}</p>}
+    {(m.version || m.domain || m.author || m.homepage || m.repository || m.license || m.dependencies.length > 0 || m.keywords.length > 0 || m.extra.length > 0) && (
+      <dl data-fields>
+        {m.version && <><dt>{t.fVersion}</dt><dd><code data-value lang={en}>{m.version}</code></dd></>}
+        {m.domain && <><dt>{t.fDomain}</dt><dd><span data-field="domain" lang={en}>{m.domain}</span></dd></>}
+        {m.author && (
+          <>
+            <dt>{t.fAuthor}</dt>
+            <dd>
+              {m.author.url && link(m.author.url) ? <a href={m.author.url} data-field="author-name" lang={en}>{m.author.name}</a> : <span data-field="author-name" lang={en}>{m.author.name}</span>}
+              {m.author.email && <> <a href={`mailto:${m.author.email}`} data-field="author-email" lang={en}>{m.author.email}</a></>}
+            </dd>
+          </>
+        )}
+        {m.homepage && <><dt>{t.fHomepage}</dt><dd>{link(m.homepage) ? <a href={m.homepage} data-field="link" lang={en}>{urlText(m.homepage)}</a> : <span data-field="link" lang={en}>{m.homepage}</span>}</dd></>}
+        {m.repository && <><dt>{t.fRepository}</dt><dd>{link(m.repository) ? <a href={m.repository} data-field="link" lang={en}>{urlText(m.repository)}</a> : <span data-field="link" lang={en}>{m.repository}</span>}</dd></>}
+        {m.license && <><dt>{t.fLicense}</dt><dd><code data-value lang={en}>{m.license}</code></dd></>}
+        {m.dependencies.length > 0 && (
+          <>
+            <dt>{t.fDepends}</dt>
+            <dd>
+              <ul data-chips>
+                {m.dependencies.map((d) => <li>{ids.has(slugify(d)) ? <a href={`#${slugify(d)}`}><code data-value lang={en}>{d}</code></a> : <code data-value lang={en}>{d}</code>}</li>)}
+              </ul>
+            </dd>
+          </>
+        )}
+        {m.keywords.length > 0 && <><dt>{t.fKeywords}</dt><dd><ul data-chips>{m.keywords.map((k) => <li><code data-value lang={en}>{k}</code></li>)}</ul></dd></>}
+        {m.extra.map((x) => <><dt lang="en"><code>{x.key}</code></dt><dd><span lang={en}>{x.value}</span></dd></>)}
+      </dl>
+    )}
+  </section>
+))}

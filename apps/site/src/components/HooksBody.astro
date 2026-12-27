@@ -1,0 +1,68 @@
+---
+import { ui } from "../i18n/ui.mjs";
+import { commandTokens, breakable } from "../lib/command.mjs";
+const { lang, groups, counts } = Astro.props;
+const t = ui[lang];
+const en = lang === "nl" ? "en" : undefined;
+const sentence = t.hooksCountSentence.split(/(\{hooks\}|\{plugins\})/);
+---
+<p data-lede>{t.hooksIntro}</p>
+<p data-field="count-sentence">{sentence.map((part) => part === "{hooks}" ? <span data-count="hooks">{counts.hooks}</span> : part === "{plugins}" ? <span data-count="hook-plugins">{counts.hookPlugins}</span> : part)}</p>
+{lang === "nl" && <p data-field="english-note">{t.englishNote}</p>}
+{groups.length === 0 && <p data-field="empty">{t.hooksEmpty}</p>}
+{groups.map((g) => (
+  <section data-plugin-section>
+    <h2 id={g.id} lang={en}>{g.plugin}</h2>
+    {g.entries.map((e) => (
+      <article data-hook-event data-plugin={g.plugin} data-event={e.event}>
+        <h3 id={e.id} lang={en}>{e.event}</h3>
+        {e.groups.map((group) => (
+          <div data-hook-group data-matcher={group.matcher ?? ""}>
+            <dl data-fields>
+              <dt>{t.fMatcher}</dt>
+              <dd>
+                {group.chips
+                  ? <ul data-chips>{group.chips.map((name) => <li><code data-value lang={en}>{name}</code></li>)}</ul>
+                  : group.matcher !== null
+                    ? <code data-value lang={en}>{group.matcher}</code>
+                    : <span data-value-none>{t.fMatcherNone}</span>}
+              </dd>
+            </dl>
+            <ul data-hooks>
+              {group.hooks.map((h) => (
+                <li data-hook data-type={h.type}>
+                  <dl data-fields>
+                    {h.type === "command" && h.command !== null && (
+                      <>
+                        <dt>{t.fCommand}</dt>
+                        <dd><code data-field="command" lang={en}>{commandTokens(h.command).map(([kind, text]) => kind === null ? text : <span data-tok={kind}>{breakable(text).map((piece, i) => i === 0 ? piece : <><wbr />{piece}</>)}</span>)}</code></dd>
+                      </>
+                    )}
+                    {h.type === "prompt" && h.prompt !== null && (
+                      <>
+                        <dt>{t.fPrompt}</dt>
+                        <dd><span data-field="prompt" lang={en}>{h.prompt}</span></dd>
+                      </>
+                    )}
+                    {!((h.type === "command" && h.command !== null) || (h.type === "prompt" && h.prompt !== null)) && (
+                      <>
+                        <dt>{t.fType}</dt>
+                        <dd><code data-value lang={en}>{h.type}</code></dd>
+                      </>
+                    )}
+                    {h.timeout !== null && (
+                      <>
+                        <dt>{t.fTimeout}</dt>
+                        <dd><span data-field="timeout">{h.timeout} {t.seconds}</span></dd>
+                      </>
+                    )}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </article>
+    ))}
+  </section>
+))}

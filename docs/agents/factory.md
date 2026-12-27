@@ -109,6 +109,7 @@ Resolved ids for the GitHub Project:
 |---|---|
 | product-owner | 893b6258 |
 | architect | 1fc8203f |
+| ux-designer | bdbad3c2 |
 | developer | 5754670b |
 | qa-engineer | 749d6144 |
 | security-reviewer | f858a981 |

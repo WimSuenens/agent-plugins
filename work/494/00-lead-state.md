@@ -1,7 +1,7 @@
 # Lead state: #494 Site: Hooks and Manifests reference pages
 
 - board item id: PVTI_lAHOBIbaa84BqOBFzhVgnN4
-- next step: ux-designer second pass, then QA (10 stale tests in tests/site are QA's to update), then the PR (ask the person before pushing)
+- next step: close-item, push, merge train (approved), then the lessons on #490 and the run close
 - open questions: none
 - frozen on: factory 3.19.0
 - ADR number: none

@@ -11,7 +11,7 @@ Summary:
 - Focus: visible on every element in G, D, A on both pages, tab order equals document order, nothing hidden behind the sticky bar.
 - Hand-over use: followed in full; lacked the states as plugin-file fixtures and a note that the prototype shell lacks scoped styles; the tree looks 4 px per row taller in the prototype.
 - 28 screenshots in design/screens/494/second-pass/ (limit 30).
-Artifacts: reviews/ui-494.md, design/screens/494/second-pass, design/screens/494/second-pass.mjs, design/screens/494/second-pass-fixtures.mjs, design/screens/494/second-pass-drive.mjs, design/screens/494/second-pass-focus.mjs, docs/agents/roles/ux-designer.md, work/494/03-result-ux-designer.md
+Artifacts: reviews/ui-494.md, design/screens/494/second-pass.mjs, design/screens/494/second-pass-fixtures.mjs, design/screens/494/second-pass-drive.mjs, design/screens/494/second-pass-focus.mjs, docs/agents/roles/ux-designer.md, work/494/03-result-ux-designer.md
 Decisions:
 - Growth, empty and minimal states built from fixtures made out of the prototype's sample data / developer's own fixtures rejected (different data) / none to undo.
 - Weak-ring heuristic hits judged from focus screenshots, not reported / reporting them rejected / none.

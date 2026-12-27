@@ -12,7 +12,7 @@ Summary:
 - No error screen: an unreadable plugin file fails the build (stated in States).
 - Weak points: repeated "Matcher: none"; tools list on Agents differs from the new chips; mid-word break of very long paths on phone.
 - Hand-over has all seven headings plus Data map; Fixed and Free filled.
-Artifacts: design/screens/494/handover.md, design/screens/494/build.mjs, design/screens/494/proto.css, design/screens/494/shots.mjs, design/screens/494/check.mjs, design/screens/494/prototype/index.html, design/screens/494/shots, docs/agents/roles/ux-designer.md
+Artifacts: design/screens/494/handover.md, design/screens/494/build.mjs, design/screens/494/proto.css, design/screens/494/shots.mjs, design/screens/494/check.mjs, docs/agents/roles/ux-designer.md
 Decisions:
 - Hooks "real" and "thin" are the same data (one hook today): one set of screenshots serves both / separate fixture rejected / none to undo.
 - Empty hooks = no plugin has hooks (note, no On this page); a plugin without hooks among others is not listed / listing it with "no hooks" rejected / cheap to change.

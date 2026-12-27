@@ -2,6 +2,54 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## factory unreleased (#500)
+
+The ux-designer can call the skills its text names. Decided with the owner on 2026-12-27, after the first real item with the role (#494).
+
+**What changes for the person who runs it:**
+
+- **The `ux-designer` agent has the Skill tool.** Its standard text says once, in *The design plugin*, that it depends on the design plugin's `screen` and `ux-review` skills and on nothing else outside the factory. Without the plugin the lead still does not brief it.
+
+**Tests.** `tests/factory/test_ux_fixes_500_503.sh` (new) pins the tool and the sentence.
+
+**Unverified.** No run has called the skills through the tool yet.
+
+## factory unreleased (#501)
+
+The ux-designer owns its paths.
+
+**What changes for the person who runs it:**
+
+- **The ownership table gives `design/` (its hand-over and prototype folders; `design/direction.md` stays the person's) and `reviews/ui-*` to the ux-designer**, in this repository's table and in the table that setup writes for a new project.
+
+**Tests.** `tests/factory/test_ux_fixes_500_503.sh` (new) checks that the ux-designer's commits there are not flagged and another role's are.
+
+**Unverified.** Projects that set up the factory earlier keep their table until they add the two rows.
+
+## factory unreleased (#502)
+
+Where hand-over assets live.
+
+**What changes for the person who runs it:**
+
+- **The ux-designer keeps the scripts that build the prototype and take the screenshots in the repository; the built prototype and the screenshots go on the ticket or stay outside it.** The hand-over's `Screenshots` heading lists where each can be found.
+
+**Tests.** `tests/factory/test_ux_fixes_500_503.sh` (new) pins the rule sentence.
+
+**Unverified.** The lead has no step yet that posts the screenshots on the ticket by itself; it does so when it shows the screen to the person.
+
+## factory unreleased (#503)
+
+The label template no longer asks for an absolute path.
+
+**What changes for the person who runs it:**
+
+- **The `plugin root` line of the hansei label is written with a leading `~/`** in place of the home directory, as the protocol's path rule says. The lead state no longer trips the home-path check of the test run.
+
+**Tests.** `tests/factory/test_ux_fixes_500_503.sh` (new) pins the line.
+
+**Unverified.** The earlier check of the home-path scan is not part of this change.
+
 ## factory 3.19.0 (#490)
 
 Release: `3.19.0`, a **minor** release cut at the close of run #490 (standard work changed).

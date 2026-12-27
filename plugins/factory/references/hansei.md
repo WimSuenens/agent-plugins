@@ -19,7 +19,7 @@ Written once at item start, never changed.
 ```
 ## Label
 
-- plugin root: <the path on the `Plugin root:` line of skills/run/SKILL.md>
+- plugin root: <the path on the `Plugin root:` line of skills/run/SKILL.md, written with a leading `~/` in place of the home directory (the protocol's path rule holds for every file the lead writes)>
 - release: <semver, or "<dir name> (pre-release install, no semver)">
 - standard: <64 hex>
 - tooling: <64 hex>

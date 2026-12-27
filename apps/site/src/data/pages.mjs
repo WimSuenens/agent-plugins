@@ -55,4 +55,22 @@ export const pages = [
     seeAlso: ["skills", "reference"],
     review: { nl: "draft" },
   },
+  {
+    slug: "hooks",
+    parent: "reference",
+    title: { en: "Hooks", nl: "Hooks" },
+    source: "component",
+    component: "hooks",
+    seeAlso: ["manifests", "reference"],
+    review: { nl: "draft" },
+  },
+  {
+    slug: "manifests",
+    parent: "reference",
+    title: { en: "Manifests", nl: "Manifesten" },
+    source: "component",
+    component: "manifests",
+    seeAlso: ["hooks", "reference"],
+    review: { nl: "draft" },
+  },
 ];

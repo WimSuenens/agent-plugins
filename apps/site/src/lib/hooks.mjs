@@ -58,3 +58,6 @@ export function loadHooks(pluginsDir = process.env.PLUGINS_DIR ?? path.resolve(p
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   return out.sort((a, b) => cmp(a.plugin, b.plugin));
 }
+
+// The number of hooks in total: every hook of every matcher group of every event of every plugin.
+export const countHooks = (plugins) => plugins.reduce((n, p) => n + p.events.reduce((m, e) => m + e.groups.reduce((k, g) => k + g.hooks.length, 0), 0), 0);

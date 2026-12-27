@@ -58,6 +58,18 @@
   [data-page-body] h3 { font-size: 17px; }
   [data-page-body] :not(pre) > code { border-radius: 4px; }
   [data-field="manual"] { font-size: 14px; }
+  /* Hooks and Manifests: an open page, no boxes */
+  [data-page-body] section[data-plugin-section] + section[data-plugin-section] { margin-top: 48px; padding-top: 8px; }
+  [data-page-body] [data-field="empty"] { border: 0; border-radius: 12px; }
+  [data-fields] dt { font-size: 14px; letter-spacing: 0; text-transform: none; }
+  [data-hook-group] { padding: 0 0 0 20px; border: 0; border-left: 2px solid var(--line); }
+  [data-page-body] code[data-field="command"] { border: 0; border-radius: 10px; font-size: 14.8px; }
+  [data-hook-group] [data-tok] { color: var(--fg); font-weight: 400; }
+  [data-page-body] article[data-hook-event] > h3 { margin-top: 32px; font-size: 19px; }
+  @media (width < 40rem) {
+    [data-hook-group] { padding-left: 14px; }
+    [data-page-body] code[data-field="command"] { font-size: 13px; }
+  }
   details[data-toc] { margin: 24px 0 0; padding: 10px 16px; border-radius: 12px; }
   details[data-toc] summary { font-size: 14px; letter-spacing: 0; }
 

@@ -114,3 +114,14 @@ test("a hooks file that cannot be read fails and names the file", () => {
   fs.mkdirSync(path.join(root, "p/hooks/hooks.json"));
   assert.throws(() => loadHooks(root), /^Error: reference: p\/hooks\/hooks\.json: cannot read/);
 });
+
+test("the count of hooks adds every hook of every group of every event", async () => {
+  const { countHooks } = await import("../src/lib/hooks.mjs");
+  const h = { type: "command", command: "x" };
+  const root = tree({
+    ...file("a", { Stop: [{ hooks: [h, h] }, { hooks: [h] }], Start: [{ hooks: [h] }] }),
+    ...file("b", { Stop: [{ hooks: [h] }] }),
+  });
+  assert.equal(countHooks(loadHooks(root)), 5);
+  assert.equal(countHooks([]), 0);
+});

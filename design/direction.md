@@ -4,7 +4,7 @@ Looks chosen by the owner on 2026-12-05 (#432), one markup with a layout per loo
 
 **This binds:** every screen of the site follows these lines in all three looks, light and dark. A screen that needs to break one asks the owner first.
 
-Numbers are measured from the prototypes on `prototype/432` (b49bf45: `prototype/432/{G,D,A}/`, read-only, never merged). *(new)* marks a choice the prototypes do not settle. Where a prototype and this file differ, this file wins.
+Numbers were measured from the three prototypes of #432, which were never merged and have since been deleted; this file is now their only record. *(new)* marks a choice the prototypes did not settle. Where a screen and this file differ, this file wins.
 
 ## One markup, three looks
 

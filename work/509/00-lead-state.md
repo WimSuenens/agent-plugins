@@ -1,7 +1,7 @@
 # Lead state: #509
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhVoalM
-- next step: 6 (developer file task 1 running; then QA, runtime proof, docs-writer)
+- next step: 6 (QA file task 1 running; then QA task 2 after the docs-writer, runtime proof, docs-writer)
 - open questions: none
 - frozen on: factory 3.19.0
 - ADR number: none
@@ -9,7 +9,7 @@
 
 ## Running agents
 
-role task f01: developer a87c3b20ac7b15c7a
+role task f03: qa-engineer aa49de5306368e0b1
 
 ## Interrupted
 
@@ -28,7 +28,7 @@ none
 
 ## Findings
 
-none yet
+developer f01 done: no abnormality; 5 stale tests/site tests handed to QA; README stale before the item (docs-writer); AC-9 test already removed in #436, so #384 is closed at the end with a line saying that
 
 ## Abnormalities
 

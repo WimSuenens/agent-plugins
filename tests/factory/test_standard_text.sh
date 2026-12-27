@@ -223,7 +223,7 @@ ck example-done-then-stalled-row 1 "$(printf '%s\n' "$SL1" | awk -F'|' '$4 ~ /Do
 bad=0
 while IFS= read -r l; do
   t="$(printf '%s' "$l" | sed -E 's/.*spend ([0-9]+) \(.*/\1/')"
-  s="$(printf '%s' "$l" | sed -E 's/.*input ([0-9]+), cache write ([0-9]+), cache read ([0-9]+), output ([0-9]+)\).*/\1+\2+\3+\4/' | bc)"
+  s="$(printf '%s' "$l" | sed -E 's/.*input ([0-9]+), cache write ([0-9]+), cache read ([0-9]+), output ([0-9]+)\).*/\1 \2 \3 \4/' | sum4)"
   [ "$t" = "$s" ] || { bad=$((bad + 1)); echo "     $l: $t vs $s"; }
 done <<EOT
 $(printf '%s\n' "$EXAMPLE" | grep -E 'spend [0-9]+ \(input')

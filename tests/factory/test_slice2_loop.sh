@@ -42,7 +42,7 @@ ck item3-open-count "9" "$(bash "$IN" filed-since $START $END | wc -l | tr -d ' 
 ck item3-line-form "new issues since $START: 9 open: #158 factory: a frontier round that only records answered decision cards should not need a second approval;" "$(bash "$IN" filed-since $START $END --line | sed 's/ #159.*//')"
 has item3-line-names-sources-label <(bash "$IN" filed-since $START $END --line) '(sources: label needs-triage, marker factory:improvement)'
 # the label is the project's own: a different vocabulary changes what is counted
-sed -i '' 's/| `needs-triage` | `needs-triage` |/| `needs-triage` | `inbox` |/' "$R/docs/agents/triage-labels.md"
+sedi 's/| `needs-triage` | `needs-triage` |/| `needs-triage` | `inbox` |/' "$R/docs/agents/triage-labels.md"
 ck item3-reads-the-label-from-the-table 0 "$(bash "$IN" filed-since $START $END --state all | wc -l | tr -d ' ')"
 # the marker source counts an issue that has no triage label at all
 jq '. + [{number:900,title:"marked",createdAt:"2026-11-13T10:00:00Z",state:"OPEN",labels:[],body:"<!-- factory:improvement abc -->\n\nbody"}]' "$FX/issues-window.json" > "$T/with-marker.json"

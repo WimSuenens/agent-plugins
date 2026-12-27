@@ -248,7 +248,7 @@ ck series-replay-lines-were-checked 1 "$([ "$(grep -c . "$T/series-results")" -g
 blk312() { awk '/^### Series 3\.12 / { f = 1; next } /^### |^## / { f = 0 } f && !/^- previous series/' "$1"; }
 ck series-start-moves-no-earlier-record "$(blk312 "$T/out-S1n.md")" "$(blk312 "$T/out-S1.md")"
 # a pure function of the records: the update run twice, and on the records in another order, gives the same text
-tail -r "$T/r-S1.jsonl" > "$T/r-S1-rev.jsonl"
+revlines < "$T/r-S1.jsonl" > "$T/r-S1-rev.jsonl"
 ck series-record-order-does-not-matter "$(cat "$T/out-S1.md")" "$(python3 -I "$PY" body "$T/r-S1-rev.jsonl" 4.2.0 - "$T/a-S1.jsonl" "$(hex S42)")"
 # every record named in a series block is named once in its items by release line (excluded, skipped and calibration records never)
 ck series-items-by-release-covers-every-item "$(grep -E '^- items: [1-9]' "$T/out-S1e.md" | grep -oE '#[0-9]+ ' | tr -d ' ' | sort | paste -sd' ' -)" "$(grep '^- items by release: ' "$T/out-S1e.md" | grep -oE '#[0-9]+' | sort | paste -sd' ' -)"

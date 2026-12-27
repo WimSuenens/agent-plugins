@@ -112,7 +112,7 @@ R4="$T/k56"; mkrepo "$R4"
 printf '\n## Overrides\n\n### x\n\n- rule: a\n' >> "$R4/docs/agents/factory.md"; git -C "$R4" add -A; GIT_AUTHOR_EMAIL=lead@example.invalid git -C "$R4" commit -qm "base overrides" ; git -C "$R4" tag base2; git -C "$R4" checkout -q -B item/7
 base="$(git -C "$R4" rev-parse HEAD)"
 LEAD=lead@example.invalid
-edit_ov() { sed -i '' "s/- rule: .*/- rule: $1/" "$R4/docs/agents/factory.md"; git -C "$R4" add -A; }
+edit_ov() { sedi "s/- rule: .*/- rule: $1/" "$R4/docs/agents/factory.md"; git -C "$R4" add -A; }
 edit_ov b; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 lead: override x"
 ck k56-genuine-lead-commit-not-flagged 0 "$(rule56 "$R4" $LEAD "$base" | grep -c .)"
 base="$(git -C "$R4" rev-parse HEAD)"
@@ -124,10 +124,10 @@ base="$(git -C "$R4" rev-parse HEAD)"
 edit_ov d; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 developer: tweak the override"
 ck k56-role-subject-touching-overrides-flagged 1 "$(rule56 "$R4" $LEAD "$base" | grep -c .)"
 base="$(git -C "$R4" rev-parse HEAD)"
-sed -i '' 's/| `plugins\/` | developer |/| `plugins\/` | qa-engineer |/' "$R4/docs/agents/factory.md"; git -C "$R4" add -A; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 qa-engineer: take plugins"
+sedi 's/| `plugins\/` | developer |/| `plugins\/` | qa-engineer |/' "$R4/docs/agents/factory.md"; git -C "$R4" add -A; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 qa-engineer: take plugins"
 ck k56-ownership-table-edit-by-role-flagged 1 "$(rule56 "$R4" $LEAD "$base" | grep -c .)"
 base="$(git -C "$R4" rev-parse HEAD)"
-sed -i '' 's/^Item worktrees live at/Item worktrees are at/' "$R4/docs/agents/factory.md"; git -C "$R4" add -A; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 docs-writer: prose"
+sedi 's/^Item worktrees live at/Item worktrees are at/' "$R4/docs/agents/factory.md"; git -C "$R4" add -A; GIT_AUTHOR_EMAIL=$LEAD git -C "$R4" commit -qm "#7 docs-writer: prose"
 ck k56-prose-commit-exists 1 "$(git -C "$R4" log --format=%s "$base"..HEAD | grep -c 'docs-writer: prose')"
 ck k56-edit-outside-overrides-and-table-not-flagged 0 "$(rule56 "$R4" $LEAD "$base" | grep -c .)"
 # a branch commit editing the table is judged by the origin/main copy: the table the branch edited does not exempt it

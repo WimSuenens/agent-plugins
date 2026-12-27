@@ -85,7 +85,7 @@ differ ac4-rename-moves-standard "$(line "$base" 2)" "$(line "$(bash "$FP" "$T/c
 # outside standard work and tooling: neither moves
 cp -R "$R" "$T/c4"
 echo x >> "$T/c4/README.md" 2>/dev/null || echo x > "$T/c4/README.md"
-sed -i '' 's/"description": "/"description": "x/' "$T/c4/.claude-plugin/plugin.json"
+sedi 's/"description": "/"description": "x/' "$T/c4/.claude-plugin/plugin.json"
 for s in "$T"/c4/skills/setup-factory-skill/*; do [ -f "$s" ] && echo x >> "$s"; done
 mkdir -p "$T/c4/.in_use" "$T/c4/references/sub"; touch "$T/c4/.orphaned_at" "$T/c4/scripts/.DS_Store" "$T/c4/references/.a.md.swp" "$T/c4/hooks/.x"
 echo q > "$T/c4/references/sub/nested.md"; echo q > "$T/c4/references/notes.txt"
@@ -93,7 +93,7 @@ out="$(bash "$FP" "$T/c4")"
 ck ac4-outside-keeps-standard "$(line "$base" 2)" "$(line "$out" 2)"
 ck ac4-outside-keeps-tooling "$(line "$base" 3)" "$(line "$out" 3)"
 # plugin.json version change alone: release moves, fingerprints don't
-sed -i '' 's/"version": "[^"]*"/"version": "9.9.9"/' "$T/c4/.claude-plugin/plugin.json"
+sedi 's/"version": "[^"]*"/"version": "9.9.9"/' "$T/c4/.claude-plugin/plugin.json"
 out="$(bash "$FP" "$T/c4")"
 ck ac4-version-moves-release "release: 9.9.9" "$(line "$out" 1)"
 ck ac4-version-keeps-standard "$(line "$base" 2)" "$(line "$out" 2)"

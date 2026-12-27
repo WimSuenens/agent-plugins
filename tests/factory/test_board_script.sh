@@ -116,8 +116,8 @@ ck ac20-fcreate-text-fields-use-data-type-TEXT 5 "$(jq -s '[.[] | select(.op == 
 # AC-36: the snapshot
 ck ac36-snapshot-1-exists 1 "$([ -f "$SD/snapshot-1.json" ] && echo 1 || echo 0)"
 snapshot="$SD/snapshot-1.json"
-ck ac36-snapshot-mode-0600 "600" "$(stat -f '%Lp' "$snapshot" 2>/dev/null || stat -c '%a' "$snapshot")"
-ck ac36-state-dir-mode-0700 "700" "$(stat -f '%Lp' "$SD" 2>/dev/null || stat -c '%a' "$SD")"
+ck ac36-snapshot-mode-0600 "600" "$(filemode "$snapshot")"
+ck ac36-state-dir-mode-0700 "700" "$(filemode "$SD")"
 ck ac36-snapshot-holds-every-item 12 "$(jq '.items | length' "$snapshot")"
 ck ac36-snapshot-item-holds-id-number-title '["PVTI_8",108,"In review one"]' "$(jq -c '.items[] | select(.id == "PVTI_8") | [.id, .number, .title]' "$snapshot")"
 ck ac36-snapshot-status-has-id-and-name '{"id":"o_inreview","name":"In review"}' "$(jq -c '.items[] | select(.id == "PVTI_8") | .status' "$snapshot")"

@@ -105,7 +105,7 @@ ck ac2-no-item-in-two-series 0 "$(grep -E '^- items:' "$T/out-A.md" | grep -o '#
 python3 -I "$PY" body "$T/r-A.jsonl" 1.2.0 - "$T/a-A.jsonl" > "$T/again-A.md"
 ck ac7-recompute-is-identical "$(cat "$T/out-A.md")" "$(cat "$T/again-A.md")"
 # the same records in another order give the same text
-tail -r "$T/r-A.jsonl" > "$T/r-A-rev.jsonl"
+revlines < "$T/r-A.jsonl" > "$T/r-A-rev.jsonl"
 python3 -I "$PY" body "$T/r-A-rev.jsonl" 1.2.0 - "$T/a-A.jsonl" > "$T/rev-A.md"
 ck ac7-record-order-does-not-matter "$(cat "$T/out-A.md")" "$(cat "$T/rev-A.md")"
 

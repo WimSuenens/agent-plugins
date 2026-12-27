@@ -2,6 +2,18 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## factory unreleased (#506)
+
+The merge gate says when a check never got a runner.
+
+**What changes for the person who runs it:**
+
+- **A check that is not green because GitHub assigned it no runner now says so.** The gate's reason reads "runner not assigned, so no test ran, for: <check>" and names the way out (re-run the check, or record a local full run for the PR head). The verdict does not change: such a check still blocks the merge, and the gate never turns it green or skips it. When the lookup fails, or the check failed for another reason, the reason reads as before.
+
+**Tests.** `tests/factory/test_gate_runner_506.sh` (new, 14 checks).
+
+**Unverified.** The wording of GitHub's message ("not acquired by Runner") is what the gate looks for; if GitHub changes it, the reason falls back to the old line.
+
 ## factory 3.20.0 (#500, #501, #502, #503)
 
 Release: `3.20.0`, a **minor** release cut by hand after the merge of #504, outside a run (standard work changed).

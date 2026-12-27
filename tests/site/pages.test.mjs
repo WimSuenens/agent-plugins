@@ -30,9 +30,9 @@ test("AC-3 the built pages are exactly the pages of the page tree, at the URLs o
   const o = oracle(await loadEntries());
   assert.deepEqual(htmlFiles(dist).map((f) => routeOf(f)).sort(), o.pages.map((p) => p.route).sort());
   // the requirement names the five URLs; the data file must agree with them
-  assert.deepEqual([...ROUTES].sort(), o.pages.map((p) => p.route).sort(), "the real page tree is Home, Getting started, Branding (471), Reference, Skills, Agents, Hooks and Manifests (494), each in English and in Dutch");
+  assert.deepEqual([...ROUTES].sort(), o.pages.map((p) => p.route).sort(), "the real page tree is Home, Getting started, Branding (471), How the factory works, Wayfinding, Design, Toolkit and Discover (509), Reference, Skills, Agents, Hooks and Manifests (494), each in English and in Dutch");
   for (const bad of ["404.html"]) assert.ok(!fs.existsSync(path.join(dist, bad)), `${bad} must not be built`);
-  for (const good of ["reference", "skills", "agents", "hooks", "manifests", "branding"]) for (const pre of ["", "nl/"]) assert.ok(fs.existsSync(path.join(dist, pre + good, "index.html")), `${pre}${good} is built`);
+  for (const good of ["reference", "skills", "agents", "hooks", "manifests", "branding", "how-the-factory-works", "wayfinding", "design", "toolkit-and-discover"]) for (const pre of ["", "nl/"]) assert.ok(fs.existsSync(path.join(dist, pre + good, "index.html")), `${pre}${good} is built`);
   for (const r of ROUTES) assert.ok(r.startsWith(`${BASE}/`) && r.endsWith("/"));
 });
 

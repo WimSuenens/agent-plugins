@@ -32,7 +32,7 @@ test("AC-10/12/13 page tree data: Reference translated, no alsoListedIn, Skills,
   for (const s of ["reference", "skills", "agents", "hooks", "manifests"]) assert.equal(by[s].review?.nl, "draft", `${s}: the Dutch page ships as a draft`);
   assert.deepEqual(by.hooks.seeAlso, ["manifests", "reference"], "Hooks shows Manifests and Reference");
   assert.deepEqual(by.manifests.seeAlso, ["hooks", "reference"], "Manifests shows Hooks and Reference");
-  assert.deepEqual(entries.filter((e) => e.slug).map((e) => e.slug).sort(), ["agents", "branding", "getting-started", "hooks", "manifests", "reference", "skills"]);
+  assert.deepEqual(entries.filter((e) => e.slug).map((e) => e.slug).sort(), ["agents", "branding", "design", "getting-started", "hooks", "how-the-factory-works", "manifests", "reference", "skills", "toolkit-and-discover", "wayfinding"]);
 });
 
 // ---------- every page of the build against the model (AC-10, AC-11 see-also, AC-12, AC-13, AC-18) ----------
@@ -50,7 +50,7 @@ async function readAll(dist, routes) {
 
 test("AC-10 explicit: Reference is a group holding Reference, Skills, Agents, Hooks and Manifests; breadcrumbs and current entries per language", async () => {
   const dist = realBuild();
-  const want = { en: { home: "Home", start: "Getting started", brand: "Branding", ref: "Reference", skills: "Skills", agents: "Agents", hooks: "Hooks", manifests: "Manifests", pre: "" }, nl: { home: "Thuis", start: "Aan de slag", brand: "Branding", ref: "Naslag", skills: "Vaardigheden", agents: "Agenten", hooks: "Hooks", manifests: "Manifesten", pre: "nl/" } };
+  const want = { en: { home: "Home", start: "Getting started", brand: "Branding", how: "How the factory works", way: "Wayfinding", design: "Design", toolkit: "Toolkit and Discover", ref: "Reference", skills: "Skills", agents: "Agents", hooks: "Hooks", manifests: "Manifests", pre: "" }, nl: { home: "Thuis", start: "Aan de slag", brand: "Branding", how: "Zo werkt de fabriek", way: "De weg vinden", design: "Ontwerp", toolkit: "Toolkit en Discover", ref: "Naslag", skills: "Vaardigheden", agents: "Agenten", hooks: "Hooks", manifests: "Manifesten", pre: "nl/" } };
   const pages = await readAll(dist, ["", "nl/"].flatMap((p) => ["reference/", "skills/", "agents/", "hooks/", "manifests/"].map((s) => `${BASE}/${p}${s}`)));
   for (const [route, d] of Object.entries(pages)) {
     const l = route.startsWith(`${BASE}/nl/`) ? "nl" : "en", w = want[l];
@@ -59,6 +59,7 @@ test("AC-10 explicit: Reference is a group holding Reference, Skills, Agents, Ho
     const at = (s) => `${BASE}/${w.pre}${s}`;
     assert.deepEqual(d.treeLinks.map((a) => [a.text, a.href, a.group]), [
       [w.home, at(""), null], [w.start, at("getting-started/"), null], [w.brand, at("branding/"), null],
+      [w.how, at("how-the-factory-works/"), null], [w.way, at("wayfinding/"), null], [w.design, at("design/"), null], [w.toolkit, at("toolkit-and-discover/"), null],
       [w.ref, at("reference/"), w.ref], [w.skills, at("skills/"), w.ref], [w.agents, at("agents/"), w.ref], [w.hooks, at("hooks/"), w.ref], [w.manifests, at("manifests/"), w.ref],
     ], `${route}: the tree`);
     assert.ok(d.treeLinks.every((a) => a.hreflang === null && a.lang === null), `${route}: no tree link is marked as foreign (no lang or hreflang)`);

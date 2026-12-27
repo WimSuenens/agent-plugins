@@ -180,7 +180,7 @@ const base = (dir) => {
   write(dir, "alpha/skills/one/SKILL.md", "---\nname: one\ndescription: Skill one.\n---\n# body\n");
   write(dir, "alpha/agents/a.md", "---\nname: a\ndescription: Agent a.\n---\n# body\n");
 };
-const LONG = `bash "\${CLAUDE_PLUGIN_ROOT}"/scripts/some-very-long-script-name-for-the-check.sh --config /Users/someone/Projects/portfolio/agent-plugins/plugins/factory/config/settings-long-name.json --output "/tmp/some long output folder/result-file-name-that-is-long.txt"`;
+const LONG = `bash "\${CLAUDE_PLUGIN_ROOT}"/scripts/some-very-long-script-name-for-the-check.sh --config /srv/someone/projects/portfolio/agent-plugins/plugins/factory/config/settings-long-name.json --output "/tmp/some long output folder/result-file-name-that-is-long.txt"`;
 const GROWTH_HOOKS = {
   hooks: {
     PreToolUse: [

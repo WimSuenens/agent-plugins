@@ -25,6 +25,7 @@ Until now an item with a visual result got a demo: the developer built the scree
   - The hansei record keeps its per-role lines for the seven earlier roles (`feedback briefs …`, `spend …`). A ux-designer task is counted in the ledger and the stage walk, but has no line of its own until the record's next version. Trigger: the first run record that contains a ux-designer task.
   - A visual item that fires only the Visual result row is a light item (1 point) and runs without the designer. Whether the row should carry more points is read from the first real items. Trigger: a visual item that should have had a designer and was sized light.
   - The setup does not detect a user-scope install of the design plugin.
+- **Amended 2026-12-27 (#500).** The role has the Skill tool. Its dependency is on the design plugin's `screen` and `ux-review` skills, never on a framework; without the plugin the Visual result row stays a demo.
 - **Unverified** until a run uses the role on a real item: the hand-over is enough for the developer to build from; the second pass finds what the build lost; the two rounds are the right number. Slice #490 puts these under test with the Hooks and Manifests reference pages of the documentation site.
 
 ## Considered options

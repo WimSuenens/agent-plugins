@@ -25,6 +25,7 @@ Overrides replace a role's default model in this repo, one row per role: `| <rol
 | `src/` | developer |
 | `tests/`, `reviews/qa-*` | qa-engineer |
 | `reviews/security-*` | security-reviewer |
+| `design/` (the role's hand-over and prototype folders; `design/direction.md` stays the person's, written by the design plugin's `direction` skill), `reviews/ui-*` | ux-designer |
 | pipeline, infra, deploy scripts, runbooks | devops |
 | `docs/` (rest), `README.md`, `CHANGELOG.md` | docs-writer |
 | `docs/agents/factory.md` section `## Overrides` | lead |

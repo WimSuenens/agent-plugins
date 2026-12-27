@@ -2,7 +2,11 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
-## factory unreleased (#506)
+## factory 3.20.1 (#506)
+
+Release: `3.20.1`, a **patch** release cut by hand after the merge of #507, outside a run (factory files changed).
+
+### #506
 
 The merge gate says when a check never got a runner.
 
@@ -13,6 +17,8 @@ The merge gate says when a check never got a runner.
 **Tests.** `tests/factory/test_gate_runner_506.sh` (new, 14 checks).
 
 **Unverified.** The wording of GitHub's message ("not acquired by Runner") is what the gate looks for; if GitHub changes it, the reason falls back to the old line.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-27: standard `26f84d9f6709e89e80477d6966309a929e8e322ffa90cbed4d48f9ea88353aa8`, tooling `e50ec9ced0d73fb04320794ea8ee9f8541132f3f5f3c48ef562af41618a19551`.
 
 ## factory 3.20.0 (#500, #501, #502, #503)
 

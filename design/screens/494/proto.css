@@ -1,0 +1,73 @@
+/* What the Hooks and Manifests pages add to the site's styles (#494). Loaded after the site's own CSS.
+   Everything uses the site's tokens and sits next to the rules of base.css, look-d.css and look-a.css; no colour or size is new.
+   Developer: this block moves into the three site style files, each part beside its look. */
+
+/* ---------- shared (look G is the base) ---------- */
+/* A plugin's section on the two pages: a rule between plugins, so that a long page keeps its places. */
+[data-page-body] section[data-plugin-section] + section[data-plugin-section] { margin-top: 36px; padding-top: 4px; border-top: 1px solid var(--line); }
+[data-page-body] section[data-plugin-section] + section[data-plugin-section] > h2 { margin-top: 20px; }
+[data-page-body] [data-field="empty"] { margin-top: 24px; padding: 16px; background: var(--code); border: 1px solid var(--line); }
+
+/* Fields: a label and its value, in two columns from 40rem, stacked below. */
+[data-page-body] dl[data-fields] { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 10px 16px; margin: 12px 0 0; }
+[data-fields] dt { padding-top: .25em; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+[data-fields] dt code { padding: 0; font-size: inherit; letter-spacing: 0; text-transform: none; background: none; }
+[data-fields] dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+[data-value-none] { color: var(--muted); }
+
+/* A list of short values on one wrapping line (matcher, keywords, dependencies). The tools list of Agents is still a column. */
+[data-page-body] ul[data-chips] { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; list-style: none; }
+[data-chips] li { margin: 0; }
+[data-chips] a { text-decoration: none; }
+[data-chips] a code { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Hooks: one box per matcher group, the hooks of the group inside it. */
+[data-page-body] article[data-hook-event] > h3 { margin-top: 28px; }
+[data-hook-group] { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line); }
+[data-hook-group] > dl[data-fields] { margin-top: 0; }
+[data-page-body] ul[data-hooks] { margin: 14px 0 0; list-style: none; }
+[data-hooks] > li { margin: 0; }
+[data-hooks] > li + li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+[data-hooks] dl[data-fields] { margin-top: 0; }
+[data-page-body] code[data-field="command"] { display: block; padding: 8px 12px 8px calc(12px + 2ch); font-size: 13.5px; line-height: 1.8; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: break-word; background: var(--code); border: 1px solid var(--line); }
+[data-hook-group] [data-tok="cmd"] { color: var(--link); font-weight: 500; }
+[data-hook-group] [data-tok="arg"] { color: var(--fg); }
+[data-hook-group] [data-tok="str"] { color: var(--you); }
+[data-field="prompt"] { display: block; }
+
+/* Manifests */
+[data-page-body] p[data-field="description"] { margin-top: 4px; }
+[data-manifest-entry] > h2 { overflow-wrap: anywhere; }
+
+@media (width < 40rem) {
+  [data-page-body] dl[data-fields] { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  [data-fields] dd { margin-bottom: 10px; }
+  [data-fields] dd:last-child { margin-bottom: 0; }
+  [data-hook-group] { padding: 12px; }
+  [data-page-body] code[data-field="command"] { font-size: 12.5px; }
+}
+
+/* ---------- look D: an open page, no boxes ---------- */
+:root[data-look="d"] {
+  [data-page-body] section[data-plugin-section] + section[data-plugin-section] { margin-top: 48px; padding-top: 8px; }
+  [data-page-body] [data-field="empty"] { border: 0; border-radius: 12px; }
+  [data-fields] dt { font-size: 14px; letter-spacing: 0; text-transform: none; }
+  [data-hook-group] { padding: 0 0 0 20px; border: 0; border-left: 2px solid var(--line); }
+  [data-page-body] code[data-field="command"] { border: 0; border-radius: 10px; font-size: 14.8px; }
+  [data-hook-group] [data-tok] { color: var(--fg); font-weight: 400; }
+  [data-page-body] article[data-hook-event] > h3 { margin-top: 32px; font-size: 19px; }
+  @media (width < 40rem) {
+    [data-hook-group] { padding-left: 14px; }
+    [data-page-body] code[data-field="command"] { font-size: 13px; }
+  }
+}
+
+/* ---------- look A: a ruled sheet ---------- */
+:root[data-look="a"] {
+  [data-page-body] section[data-plugin-section] + section[data-plugin-section] { padding-top: 0; }
+  [data-fields] dt { font: 400 11px/1.6 var(--font-code); letter-spacing: .1em; }
+  [data-hook-group] { border-color: var(--line); }
+  [data-page-body] code[data-field="command"] { border-color: var(--line-strong); }
+  [data-hook-group] [data-tok="str"] { color: var(--muted); }
+  [data-page-body] [data-field="empty"] { background: var(--surface); }
+}

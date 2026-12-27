@@ -382,6 +382,11 @@ test("the three looks apply to both pages: the markup is the same, the look attr
     for (const [i, what] of [[0, "the hook box"], [2, "the plugin heading"]]) {
       assert.equal(new Set(Object.values(s).map((x) => x[i])).size, 3, `${theme}: ${what} is styled differently in each look: ${JSON.stringify(Object.values(s).map((x) => x[i]))}`);
     }
+    // the direction: G and A draw the box, D draws no box, only a rule at its left edge
+    const top = (x) => x[0].split(" | ")[1], left = (x) => x[0].split(" | ")[4];
+    assert.deepEqual([top(s.g), top(s.a)], ["1px", "1px"], `${theme}: G and A draw a box around a hook group`);
+    assert.equal(top(s.d), "0px", `${theme}: D draws no box`);
+    assert.notEqual(left(s.d), "0px", `${theme}: D rules the left edge`);
     assert.equal(new Set(Object.values(s).map((x) => x[1])).size >= 2, true, `${theme}: the command is styled differently in at least one look`);
   }
 });

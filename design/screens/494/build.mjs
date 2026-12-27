@@ -123,10 +123,10 @@ function tokens(cmd) {
   let first = true;
   return cmd.replace(/"[^"]*"|'[^']*'|[^\s"']+|\s+/g, (m) => {
     if (/^\s+$/.test(m)) return m;
-    if (m[0] === '"' || m[0] === "'") return `<span data-tok="str">${esc(m)}</span>`;
+    if (m[0] === '"' || m[0] === "'") return `<span data-tok="str">${esc(m).replace(/\//g, "/<wbr>")}</span>`;
     const kind = first ? "cmd" : "arg";
     first = false;
-    return `<span data-tok="${kind}">${esc(m)}</span>`;
+    return `<span data-tok="${kind}">${esc(m).replace(/\//g, "/<wbr>")}</span>`;
   });
 }
 
@@ -142,9 +142,11 @@ function hooksBody(lang, data) {
     : SIMPLE_MATCHER.test(m)
       ? `<ul data-chips>${m.split("|").map((x) => `<li><code data-value${en}>${esc(x)}</code></li>`).join("")}</ul>`
       : `<code data-value${en}>${esc(m)}</code>`;
-  const hook = (h) => `<li data-hook><dl data-fields>${row(t.fType, `<code data-value${en}>${esc(h.type)}</code>`)}${
+  // The label of the value is the hook's type: "Command" for command, "Prompt" for prompt, the raw type otherwise.
+  const hook = (h) => `<li data-hook data-type="${esc(h.type)}"><dl data-fields>${
     h.command !== undefined ? row(t.fCommand, `<code data-field="command"${en}>${tokens(h.command)}</code>`) : ""}${
     h.prompt !== undefined ? row(t.fPrompt, `<span data-field="prompt"${en}>${esc(h.prompt)}</span>`) : ""}${
+    h.command === undefined && h.prompt === undefined ? row(t.fType, `<code data-value${en}>${esc(h.type)}</code>`) : ""}${
     h.timeout !== undefined ? row(t.fTimeout, `<span data-field="timeout">${h.timeout} ${t.seconds}</span>`) : ""}</dl></li>`;
   const group = (g) => `<div data-hook-group data-matcher="${esc(g.matcher ?? "")}"><dl data-fields>${row(t.fMatcher, matcher(g.matcher))}</dl><ul data-hooks>${g.hooks.map(hook).join("")}</ul></div>`;
   const html = `<p data-lede>${esc(t.hooksIntro)}</p>

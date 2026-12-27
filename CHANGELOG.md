@@ -2,7 +2,11 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
-## factory unreleased (#500)
+## factory 3.20.0 (#500, #501, #502, #503)
+
+Release: `3.20.0`, a **minor** release cut by hand after the merge of #504, outside a run (standard work changed).
+
+### #500
 
 The ux-designer can call the skills its text names. Decided with the owner on 2026-12-27, after the first real item with the role (#494).
 
@@ -14,7 +18,7 @@ The ux-designer can call the skills its text names. Decided with the owner on 20
 
 **Unverified.** No run has called the skills through the tool yet.
 
-## factory unreleased (#501)
+### #501
 
 The ux-designer owns its paths.
 
@@ -26,7 +30,7 @@ The ux-designer owns its paths.
 
 **Unverified.** Projects that set up the factory earlier keep their table until they add the two rows.
 
-## factory unreleased (#502)
+### #502
 
 Where hand-over assets live.
 
@@ -38,7 +42,7 @@ Where hand-over assets live.
 
 **Unverified.** The lead has no step yet that posts the screenshots on the ticket by itself; it does so when it shows the screen to the person.
 
-## factory unreleased (#503)
+### #503
 
 The label template no longer asks for an absolute path.
 
@@ -49,6 +53,8 @@ The label template no longer asks for an absolute path.
 **Tests.** `tests/factory/test_ux_fixes_500_503.sh` (new) pins the line.
 
 **Unverified.** The earlier check of the home-path scan is not part of this change.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-27: standard `26f84d9f6709e89e80477d6966309a929e8e322ffa90cbed4d48f9ea88353aa8`, tooling `f0a61d5bc072eb8c69c9eb159a0d8cfcb5f1e9df5346a78e900036f74de4db89`.
 
 ## factory 3.19.0 (#490)
 

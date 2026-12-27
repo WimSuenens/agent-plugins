@@ -2,7 +2,11 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
-## factory unreleased (#490)
+## factory 3.19.0 (#490)
+
+Release: `3.19.0`, a **minor** release cut at the close of run #490 (standard work changed).
+
+### #490
 
 A UX designer role for items with a visual result, decided with the owner on 2026-12-27 (ADR 0033).
 
@@ -16,6 +20,8 @@ A UX designer role for items with a visual result, decided with the owner on 202
 **Tests.** `tests/factory/test_ux_designer_490.sh` (new).
 
 **Unverified.** No run has used the role yet; slice #490 puts it under test with the Hooks and Manifests reference pages of the documentation site. The hansei record has no per-role line for it yet.
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-27: standard `0d1f57b3222c3587523b026581beb16b6085371df4b5ed4f040347921d722d9f`, tooling `f0a61d5bc072eb8c69c9eb159a0d8cfcb5f1e9df5346a78e900036f74de4db89`.
 
 ## branding (#485 to #488)
 

@@ -16,6 +16,7 @@
 # Output: `gate <pr>: auto-merge | pause | blocked`, then `reason: ...` lines. A pause is followed by `validation script:`
 # and plain-language steps for the person; the lead posts them and sets the card `Waiting on you` (`Cause: validation`).
 # Exit: 0 auto-merge (a light item); 10 pause (a human must decide: an always-human area, or a standard item); 11 blocked (a gate is not met; the reasons say which); 2 usage or no PR.
+# A check that is not green and whose annotation says the job was not acquired by a runner (no test ran) is named in the CI reason (#506); the verdict is the same.
 # Checks: every outcome prints `checks read: <name>=<state>, ...` (or `none`) after the first line, so the reader sees which checks the gate read.
 # `ci:` line (column 0 of docs/agents/factory.md, read from origin/main so a branch cannot declare it for itself; the working tree's copy only where there is no origin/main): with `ci: none` a PR with no
 #   check at all is accepted on a recorded local run on its head: a `## Local run` section in the description with `sha:`, `command:`,
@@ -99,7 +100,19 @@ if [ "$notgreen" = none ]; then
     *) addb "CI is not green (no checks reported); two ways out: a workflow that runs the test command on pull requests, or declare \`ci: none\` in docs/agents/factory.md (setup-factory-skill writes the line) and record a local run on the PR head in a \`## Local run\` section" ;;
   esac
 elif [ "$notgreen" != 0 ]; then
-  addb "CI is not green ($notgreen checks not passing)"
+  # a check that never got a runner ran no test: say so next to the verdict, which stays blocked (the notice never turns a check green)
+  norunner=""
+  while IFS=$'\t' read -r cname curl; do
+    cid="$(printf '%s' "$curl" | sed -n 's|.*/job/\([0-9][0-9]*\)$|\1|p')"
+    [ -n "$cid" ] || continue
+    cmsg="$(gh api "repos/{owner}/{repo}/check-runs/$cid/annotations" --jq '.[].message' 2>/dev/null)" || continue
+    case "$cmsg" in *"not acquired by Runner"*) norunner="${norunner:+$norunner, }$(printf '%s' "$cname" | tr -d '[:cntrl:]')" ;; esac
+  done < <(jq -r '(.statusCheckRollup // [])[] | select(((.conclusion // .state // "") | ascii_upcase) as $k | ($k=="SUCCESS" or $k=="NEUTRAL" or $k=="SKIPPED") | not) | [(.name // .context // "check"), (.detailsUrl // "")] | @tsv' <<<"$json")
+  if [ -n "$norunner" ]; then
+    addb "CI is not green ($notgreen checks not passing); runner not assigned, so no test ran, for: $norunner; re-run the check, or record a local full run for the PR head in a \`## Local run\` section"
+  else
+    addb "CI is not green ($notgreen checks not passing)"
+  fi
 fi
 
 # proof: a `## Proof` section holding an image or a fenced log block

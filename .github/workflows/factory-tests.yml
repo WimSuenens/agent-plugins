@@ -1,5 +1,5 @@
-# Runs the factory test suite (bash tests/run.sh) on every pull request, on main and by hand, on macOS.
-# macOS because the scripts are written for bash 3.2 and the awk and sed of a Mac. The runner is macos-26: the sed of macos-15 does not end the text of `c\` and `i\` with a newline, which two tests rely on.
+# Runs the factory test suite (bash tests/run.sh) on every pull request, on main and by hand, on macOS and on Linux.
+# The factory supports macOS 26 and newer and Linux (decision of #221, 2026-11-29); macOS 15 is not supported. The macOS job is the one the scripts' bash 3.2 and BSD awk and sed are written for; the Linux job runs the same suite against bash 5 and the GNU tools, and does not depend on the scarce macOS runners.
 name: factory-tests
 
 on:
@@ -24,10 +24,30 @@ env:
   GIT_COMMITTER_EMAIL: ci@example.invalid
 
 jobs:
-  # No ubuntu job for now: 16 checks assume BSD tools (see #221).
+  tests-linux:
+    name: factory tests (linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Show the tool versions the suite runs against
+        run: |
+          bash --version | head -1
+          awk --version 2>&1 | head -1
+          sed --version 2>&1 | head -1
+          git --version
+          jq --version
+          python3 --version
+          ruby --version
+          locale | head -3
+      - name: Run the factory test suite
+        run: bash tests/run.sh
+
   tests-macos:
     name: factory tests (macos)
-    # macos-26 on purpose: macos-15 fails on sed behaviour, see #221. Reconsider when GitHub retires the image or the platform decision of #221 changes.
+    # macos-26 on purpose: macos-15 is not supported (its sed does not end the text of `c\` and `i\` with a newline, see #221). Reconsider when GitHub retires the image.
     runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

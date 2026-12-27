@@ -1,5 +1,5 @@
 # Shared helpers for the factory script tests. Source it; do not run it.
-# Each test file runs under bash 3.2 (macOS /bin/bash) and needs git, jq and a sha256 tool.
+# Each test file runs under bash 3.2 (macOS /bin/bash) and bash 5 (Linux) and needs git, jq, awk, sed, python3, ruby and a sha256 tool.
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PLUGIN="${FACTORY_ROOT:-$REPO/plugins/factory}"

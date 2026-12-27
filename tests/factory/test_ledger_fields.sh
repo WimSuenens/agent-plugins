@@ -156,7 +156,7 @@ hasnt ac24-hansei-section-4-no-stage-log-title "$HA" '## 4. Stage-log worked exa
 has ac24-setup-skill-1x-example-labelled "$SK" 'The worked example of the stage log that factory 1.3.0 wrote into the lead state'
 
 # ---------- AC-25: every reader names its new source ----------
-has ac25-run-kind-4-source "$RUN" 'when you add a Tasks row whose `Role` is one of the seven roles'
+has ac25-run-kind-4-source "$RUN" 'when you add a Tasks row whose `Role` is one of the eight roles'
 has ac25-run-close-scan-source "$RUN" "Complete the ledger's Waits table with the close scan, then cross-check the Tasks table against git and the tracker"
 has ac25-run-close-scan-lead-window "$RUN" "with \`--since\` the ledger's \`started\` and \`--until\` the approval time"
 has ac25-hansei-cutoffs-agents-column "$HA" "Tasks table"

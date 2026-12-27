@@ -108,7 +108,7 @@ ck ac38-priority-of-item-108-kept "high" "$(jq -r '.items[] | select(.id == "PVT
 ck ac38-estimate-of-done-item-kept "3" "$(jq -r '.items[] | select(.id == "PVTI_11") | .values.estimate' "$T/board.json")"
 # AC-20 / AC-2: the fields exist with the fixed options, none twice
 ck ac2-kind-options '["map","slice","item","role task","frontier ticket","idea"]' "$(jq -c '[.fields[] | select(.name == "Kind") | .options[].name]' "$T/board.json")"
-ck ac2-role-options '["product-owner","architect","developer","qa-engineer","security-reviewer","devops","docs-writer"]' "$(jq -c '[.fields[] | select(.name == "Role") | .options[].name]' "$T/board.json")"
+ck ac2-role-options '["product-owner","architect","ux-designer","developer","qa-engineer","security-reviewer","devops","docs-writer"]' "$(jq -c '[.fields[] | select(.name == "Role") | .options[].name]' "$T/board.json")"
 for f in Tokens Minutes Hours "Rework rounds" "Person touches"; do
   ck "ac20-field-$f-created-once-as-text" "ProjectV2Field 1" "$(jq -r --arg f "$f" '[.fields[] | select(.name == $f)] | "\(.[0].type) \(length)"' "$T/board.json")"
 done
@@ -345,7 +345,7 @@ for k in Designed "In progress" "In review" "Ready to deploy"; do
 done
 ck ac1-status-table-has-six-rows 6 "$(awk '/^\| Status \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
 ck ac2-kind-table-six-rows 6 "$(awk '/^\| Kind \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
-ck ac2-role-table-seven-rows 7 "$(awk '/^\| Role \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
+ck ac2-role-table-eight-rows 8 "$(awk '/^\| Role \| Option id \|/{f=1;next} f&&/^\|-/{next} f&&/^\|/{n++} f&&!/^\|/{f=0} END{print n+0}' "$T/factory.md")"
 for f in "Factory status" Kind Role Tokens Minutes Hours "Rework rounds" "Person touches"; do
   want="$(jq -r --arg f "$f" '.fields[] | select(.name == $f) | .id' "$T/board-final.json")"
   got="$(awk -F'|' -v k="field id (\`$f\`)" '/^\| Key \| Value \|/{f=1;next} f&&/^\|/{a=$2;b=$3;gsub(/^ +| +$/,"",a);gsub(/^ +| +$/,"",b); if(a==k){print b;exit}} f&&!/^\|/{f=0}' "$T/factory.md")"

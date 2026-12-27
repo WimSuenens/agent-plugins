@@ -4,7 +4,7 @@
 # Prints the number of `Overturns:` lines that are not `none`, summed over the files: one line per overturned two-way decision, so a
 # task that overturns two decisions adds 2. The task's `Source` plays no part: it says only who routed the work.
 # Each body must hold the line (references/protocol.md, the feedback template): `Overturns: none`, alone, or one or more lines
-# `Overturns: <role> — <decision>`, <role> one of the seven roles, before the `Findings:` line (the rest is not read). Anything else is a
+# `Overturns: <role> — <decision>`, <role> one of the eight roles, before the `Findings:` line (the rest is not read). Anything else is a
 # template error, never a zero.
 # Exit: 0 printed; 2 a file unreadable; 3 a body breaks the template (stderr names the file, and the line when there is one;
 # nothing printed). Needs awk only; reads the files it is given and nothing else.
@@ -29,7 +29,7 @@ for f in "$@"; do
       lines++
       v = $0; sub(/^Overturns:[ \t]*/, "", v); sub(/[ \t]+$/, "", v)
       if (v == "none") { none++; next }
-      if (v ~ /^(product-owner|architect|developer|qa-engineer|security-reviewer|devops|docs-writer) \342\200\224 [^ \t]/) { k++; next }
+      if (v ~ /^(product-owner|architect|ux-designer|developer|qa-engineer|security-reviewer|devops|docs-writer) \342\200\224 [^ \t]/) { k++; next }
       print "overturns: " b ":" NR ": not `none` and not `<role> — <decision>`" > "/dev/stderr"; bad = 1
     }
     END {

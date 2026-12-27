@@ -5,7 +5,7 @@
 # Usage:
 #   andon-detect.sh kind3 [--in <dir>] [--base <ref>] [--head <ref>] [--table <file>]
 #       Commits <base>..<head>, not merges. Defaults: repo = the current directory, head = HEAD, base = `git merge-base origin/main <head>`.
-#       The role is read from the subject `^#[0-9]+ ([a-z-]+): `; only the seven roles are read. The ownership table is
+#       The role is read from the subject `^#[0-9]+ ([a-z-]+): `; only the eight roles are read. The ownership table is
 #       `git show origin/main:docs/agents/factory.md` unless --table names a file (a table of the branch must never judge the branch).
 #       A role's own `docs/agents/roles/<role>.md` and `docs/agents/skills/<role>/` are never flagged (protocol, *Role knowledge*), a symlink (mode 120000) there excepted; nothing else is excused.
 #       Prints `role-outside-role: <sha7> <role> changed <path> (owner <owner>)`, or `... changed an unclassifiable path (name escaped: <%q form>)`.

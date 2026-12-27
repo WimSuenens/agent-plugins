@@ -109,6 +109,7 @@ Resolved ids for the GitHub Project:
 |---|---|
 | product-owner | 893b6258 |
 | architect | 1fc8203f |
+| ux-designer | bdbad3c2 |
 | developer | 5754670b |
 | qa-engineer | 749d6144 |
 | security-reviewer | f858a981 |
@@ -149,7 +150,7 @@ floor: never removed by the table: the independent QA verdict, runtime proof, se
 | Protected area touched | 3 | security review, test depth at least targeted, the person's merge approval | the scan found: contracts/ (53 files), contracts/obeya/ (8 files) | provisional |
 | Contract or interface used by others | 2 | architect, contract file | the scan found: contracts/ (53 files), contracts/obeya/ (8 files) | provisional |
 | New logic or data behaviour in a code project | 2 | tests-first (targeted) | this repository also holds code apps with their own tests (`apps/obeya/`, `apps/site/`): the row fires for a slice that touches `apps/`; elsewhere in the repository it does not | provisional |
-| Visual result | 1 | demo | the scan found: apps/obeya/app/app.vue, apps/obeya/app/components/ (9 files), apps/obeya/app/pages/index.vue, apps/obeya/app/themes/base/index.vue, apps/obeya/app/themes/orbit/index.vue, apps/obeya/app/themes/transit/Station.vue | provisional |
+| Visual result | 1 | demo, designer | the scan found: apps/obeya/app/app.vue, apps/obeya/app/components/ (9 files), apps/obeya/app/pages/index.vue, apps/obeya/app/themes/base/index.vue, apps/obeya/app/themes/orbit/index.vue, apps/obeya/app/themes/transit/Station.vue | provisional |
 | Deploy, pipeline or production config (project row) | 3 | devops role, environment stage | the scan found: .github/workflows/obeya-image.yml, .github/workflows/site.yml, apps/obeya/Dockerfile, plugins/toolkit/skills/source-to-pptx/assets/docker/Dockerfile | provisional |
 
 ## CI

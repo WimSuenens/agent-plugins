@@ -10,7 +10,7 @@
 # migrate scans each memory file first (post-text.sh scan: home paths, secrets, work paths). A flagged file is not migrated:
 # it is reported ("skipped <file>: flagged by the scan (<kinds>)"), exit stays 0, and --remove-source never removes it.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-roles="product-owner architect developer qa-engineer security-reviewer devops docs-writer integrator"
+roles="product-owner architect ux-designer developer qa-engineer security-reviewer devops docs-writer integrator"
 rdir="docs/agents/roles"; sdir="docs/agents/skills"
 cmd="${1:-}"; [ $# -gt 0 ] && shift
 

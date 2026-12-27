@@ -14,7 +14,7 @@
 #   bands: <the bands line>            the lead records it in the plan, so a change of the boundaries applies to new slices only
 #   route: direct | map                map when a fired row's Adds name a `map`, otherwise direct
 #   role path: <role>, <role>, ...     the roles that run, in the canonical order (slice 5): developer, qa-engineer and runtime-proof always (the floor), plus a role
-#                                      each fired row's Adds name (decision card -> product-owner; architect or ADR -> architect; devops; security review ->
+#                                      each fired row's Adds name (decision card -> product-owner; architect or ADR -> architect; designer -> ux-designer; devops; security review ->
 #                                      security-reviewer; docs-writer). The row `$protrow` below adds security-reviewer and depth targeted whatever its Adds say
 #   test depth: proof-only | targeted  the table's `test-depth:` line (targeted when it has none), raised to targeted by a fired row whose Adds say `targeted`.
 #                                      `full` is never derived: it follows an escalation or an escaped defect, and the lead writes it into the plan
@@ -129,6 +129,7 @@ while IFS=$'\037' read -r n p a; do
   case " $fired " in *" $i "*) ;; *) continue ;; esac
   printf '%s' "$a" | grep -qiE 'decision card|product.owner|requirement' && roles="$roles product-owner "
   printf '%s' "$a" | grep -qiE 'architect|(^|[^A-Za-z])ADR([^A-Za-z]|$)' && roles="$roles architect "
+  printf '%s' "$a" | grep -qiE '(^|[^a-z])designer([^a-z]|$)' && roles="$roles ux-designer "
   printf '%s' "$a" | grep -qiE 'devops' && roles="$roles devops "
   printf '%s' "$a" | grep -qiE 'security review' && roles="$roles security-reviewer "
   printf '%s' "$a" | grep -qiE 'docs-writer|documentation' && roles="$roles docs-writer "
@@ -175,7 +176,7 @@ echo "band: $band"
 echo "bands: $bandsline"
 echo "route: $route"
 rp=""
-for r in product-owner architect devops developer qa-engineer runtime-proof security-reviewer docs-writer; do
+for r in product-owner architect ux-designer devops developer qa-engineer runtime-proof security-reviewer docs-writer; do
   case "$roles" in *" $r "*) rp="${rp:+$rp, }$r" ;; esac
 done
 echo "role path: $rp"

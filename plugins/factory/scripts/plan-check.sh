@@ -24,7 +24,7 @@
 # Exit: 0 ok; 1 the plan is wrong; 2 usage, or the plan or the table file is unreadable (`release`: or the plugin root is not a factory plugin root).
 # Item band (#350, ADR 0029): plan-check.sh item <plan file> reads the band, bands and role path lines and prints one line, exit 0:
 #   `item: light (band <band>)` when each of the three lines appears once, the band is the first band of the plan's own bands line, the role path
-#   is a comma list of the eight role names (exact case, no empty part) and names none of product-owner, architect, devops; otherwise
+#   is a comma list of the nine role names (exact case, no empty part) and names none of product-owner, architect, ux-designer, devops; otherwise
 #   `item: standard (<why>)`. It fails closed: a repeated line, a missing role path, or a part that is not a role reads standard. The output quotes
 #   no plan text except a band that passed the name pattern. Exit 2 with the usage on stderr: no plan file, an unreadable file, or a further argument.
 #   merge-gate.sh reads the same command: one definition of a light item.
@@ -52,12 +52,12 @@ if [ "${1:-}" = item ]; then
       namere = "^[A-Za-z][A-Za-z0-9-]*$"
       if (band !~ namere || length(band) > 31 || lightest !~ namere || length(lightest) > 31) { print "item: standard (the plan\047s band is not a name)"; exit 0 }
       if (band != lightest) { print "item: standard (band " band "; the lightest is " lightest ")"; exit 0 }
-      split("product-owner architect devops developer qa-engineer runtime-proof security-reviewer docs-writer", cn, " ")
+      split("product-owner architect ux-designer devops developer qa-engineer runtime-proof security-reviewer docs-writer", cn, " ")
       for (i in cn) canon[cn[i]] = 1
       k = split(rp, parts, ",")
       for (i = 1; i <= k; i++) { r = trim(parts[i]); if (!(r in canon)) { print "item: standard (its role path is not a list of roles)"; exit 0 }; has[r] = 1 }
-      split("product-owner architect devops", heavy, " ")
-      for (i = 1; i <= 3; i++) if (heavy[i] in has) { print "item: standard (band " band ", but its role path names " heavy[i] ")"; exit 0 }
+      split("product-owner architect ux-designer devops", heavy, " ")
+      for (i = 1; i <= 4; i++) if (heavy[i] in has) { print "item: standard (band " band ", but its role path names " heavy[i] ")"; exit 0 }
       print "item: light (band " band ")"
     }
   ' "$2"
@@ -157,7 +157,7 @@ if true; then
 fi
 
 # the role path, the test depth and the artefact against the sizing of the plan's triggers
-canon="product-owner architect devops developer qa-engineer runtime-proof security-reviewer docs-writer"
+canon="product-owner architect ux-designer devops developer qa-engineer runtime-proof security-reviewer docs-writer"
 dpath="$(printf '%s\n' "$got" | sed -n 's/^role path: //p')"
 ddepth="$(printf '%s\n' "$got" | sed -n 's/^test depth: //p')"
 pfloor=0; printf '%s\n' "$got" | grep -q '^floor: protected' && pfloor=1

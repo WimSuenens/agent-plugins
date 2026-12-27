@@ -2,6 +2,21 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## factory unreleased (#490)
+
+A UX designer role for items with a visual result, decided with the owner on 2026-12-27 (ADR 0033).
+
+**What changes for the person who runs it:**
+
+- **New role: `factory:ux-designer`.** For an item whose flow-table row says `designer`, it designs the screen as a code prototype in the project's stack before the build, with screenshots at phone and desktop width of every state, and hands it to the developer. After the build it compares the result with the approved screen; `blocker` and `major` deviations hold the merge.
+- **It works inside `design/direction.md` and stops without one**, asking you to run the design plugin's `direction` skill first. It never approves its own screen: you judge it from the screenshots and the prototype.
+- **`setup-factory-skill` writes `demo, designer` into the Visual result row** when the project carries or enables the design plugin; otherwise the row stays a demo. A light item never has a designer.
+- **The scripts that list roles know `ux-designer`** (role path order, skip, the memory guard, role knowledge, board `Role` options, overturns, calibration).
+
+**Tests.** `tests/factory/test_ux_designer_490.sh` (new).
+
+**Unverified.** No run has used the role yet; slice #490 puts it under test with the Hooks and Manifests reference pages of the documentation site. The hansei record has no per-role line for it yet.
+
 ## branding (#485 to #488)
 
 Icons, decided in a grilling session on 2026-12-23: a library set as the base, 6 to 12 own brand icons, open licences only.

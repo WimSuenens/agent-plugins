@@ -148,6 +148,11 @@ write() {
     if [ "$prot" = none ]; then prot="the scan found no path the built-in patterns hit; contracts, authentication, secrets and migrations still count when they appear"; else prot="the scan found: $prot"; fi
     if [ "$con" = none ]; then con="the scan found none; the row fires when a change touches an interface others use"; else con="the scan found: $con"; fi
     if [ "$vis" = no ]; then vis="the scan found no visual output; the row fires when a change has one"; else vis="${vis#yes (}"; vis="the scan found: ${vis%)}"; fi
+    visadds="demo"
+    # the ux-designer joins the row only when the project itself carries or enables the design plugin; a user-scope install is added by hand
+    if [ -d "$dir/plugins/design/skills" ] || grep -qs '"design@' "$dir/.claude/settings.json" "$dir/.claude/settings.local.json"; then
+      visadds="demo, designer"; vis="$vis; the design plugin is present, so the ux-designer designs the screen before the build"
+    fi
     if [ "$dep" = none ]; then dep="the scan found no pipeline, deploy or production config; the row fires when a change touches one"; else dep="the scan found: $dep"; fi
     if [ "$type" = "code app" ]; then logic="this is a code app: new logic or data behaviour gets tests first"; else logic="this is a $type, not a code app: the row fires only where code with logic exists"; fi
     {
@@ -167,7 +172,7 @@ write() {
       row "Protected area touched" 3 "security review, test depth at least targeted, the person's merge approval" "$prot"
       row "Contract or interface used by others" 2 "architect, contract file" "$con"
       row "New logic or data behaviour in a code project" 2 "tests-first (targeted)" "$logic"
-      row "Visual result" 1 "demo" "$vis"
+      row "Visual result" 1 "$visadds" "$vis"
       row "Deploy, pipeline or production config (project row)" 3 "devops role, environment stage" "$dep"
     } >>"$file"
     echo "added: flow table ($file)"

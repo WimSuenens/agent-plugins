@@ -7,11 +7,13 @@
 FX="$REPO/tests/factory/fixtures/split"
 OLD="$FX/run-skill-3.0.0.md"      # plugins/factory/skills/run/SKILL.md of origin/main at 19d1df3 (factory 3.0.0), before the split
 ALLOW="$T/allowed-all.txt"        # old lines that may be missing from router and references (a line a pointer replaced, or slice 4 changed); verbatim, one per line
-cat "$FX/allowed-missing.txt" "$FX/slice309-replaced.txt" "$FX/slice350-replaced.txt" >"$ALLOW"   # #309/#310: the three run-skill lines slice309-added.txt replaces, line for line; #350: the 25 lines slice350-added.txt replaces, line for line
+cat "$FX/allowed-missing.txt" "$FX/slice309-replaced.txt" "$FX/slice350-replaced.txt" "$FX/slice490-replaced.txt" >"$ALLOW"   # #309/#310: the three run-skill lines slice309-added.txt replaces, line for line; #350: the 25 lines slice350-added.txt replaces, line for line
 ADDOK="$T/added-all.txt"          # lines slice 4 (factory 3.2.0), #230 (3.3.0), #231 (3.4.0), slices 6, 7 and #286 (3.10.0) added to the router and the moved references: the only additions besides pointers, stubs and headers
 cat "$FX/slice4-added.txt" "$FX/slice230-added.txt" "$FX/slice231-added.txt" "$FX/bundle-a-added.txt" "$FX/slice6-added.txt" "$FX/slice7-added.txt" "$FX/slice286-added.txt" "$FX/slice309-added.txt" "$FX/slice326-added.txt" "$FX/slice347-added.txt" >"$T/added-before-350.txt"
 # #350 rewords 25 router lines in place (contracts 350-router-items section 3, 350-merge-gate section 3): a line an earlier slice added and #350 rewords leaves the earlier list (one occurrence each), and the new lines join
-awk -v r="$FX/slice350-replaced.txt" 'BEGIN { while ((getline l < r) > 0) if (l != "") gone[l]++ } (gone[$0] > 0) { gone[$0]--; next } { print }' "$T/added-before-350.txt" | cat - "$FX/slice350-added.txt" >"$ADDOK"
+awk -v r="$FX/slice350-replaced.txt" 'BEGIN { while ((getline l < r) > 0) if (l != "") gone[l]++ } (gone[$0] > 0) { gone[$0]--; next } { print }' "$T/added-before-350.txt" | cat - "$FX/slice350-added.txt" >"$T/added-before-490.txt"
+# #490 rewords 4 lines in place (the role count in the opening, the two role-name rows, one line of run-andon-detect.md): the same move
+awk -v r="$FX/slice490-replaced.txt" 'BEGIN { while ((getline l < r) > 0) if (l != "") gone[l]++ } (gone[$0] > 0) { gone[$0]--; next } { print }' "$T/added-before-490.txt" | cat - "$FX/slice490-added.txt" >"$ADDOK"
 ROUTER="$RUN_ROUTER"
 refs="$(run_refs)"
 nrefs="$(printf '%s\n' "$refs" | grep -c .)"
@@ -23,7 +25,7 @@ bytes() { wc -c <"$1" | tr -d ' '; }
 # ---- A. no rule lost; nothing added except pointer lines, stub headings and the three header lines of a reference
 ck a0-fixture-is-the-old-skill 115665 "$(bytes "$OLD")"
 ck a0-references-exist yes "$([ "$nrefs" -ge 5 ] && echo yes || echo no)"
-ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 78 ] && echo yes || echo no)"  # #350 rewords 25 lines in place (slice350-added.txt; three of them leave slice4-added.txt and slice309-added.txt, so the list grows by 22; cap raised as the lead decided on #350); #347 adds 1 (step 9.3a, the run's release, slice347-added.txt); #326 adds 1 (run-parallel's CI dependency paragraph; its reworded check line moved from bundle-a-added.txt to slice326-added.txt); #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
+ck a0-slice4-added-lines-are-few yes "$([ "$(grep -c . "$ADDOK")" -le 82 ] && echo yes || echo no)"  # #490 rewords 4 lines for the eighth role (slice490-added.txt; they were not on the list before, so it grows by 4; cap raised by 4 for them, as #350 did); # #350 rewords 25 lines in place (slice350-added.txt; three of them leave slice4-added.txt and slice309-added.txt, so the list grows by 22; cap raised as the lead decided on #350); #347 adds 1 (step 9.3a, the run's release, slice347-added.txt); #326 adds 1 (run-parallel's CI dependency paragraph; its reworded check line moved from bundle-a-added.txt to slice326-added.txt); #309/#310 add 3 (each replaces one line, slice309-replaced.txt); slice 4, #230 and #231 together (#231 adds the reference run-publish.md: 14 lines); #286 adds 17 (session line and sentence, the run template's 4 lines and sentence, step 9.0 and 9.2 a to e, Run identity reworded: its #230 line moved to slice286-added.txt)
 # shellcheck disable=SC2086
 rep="$(awk -v allow="$ALLOW" -v addok="$ADDOK" -v nref="$narefs" '
   BEGIN { while ((getline l < allow) > 0) if (l != "") { ok[l]++; nallow++ }
@@ -49,7 +51,7 @@ num() { printf '%s\n' "$sum" | sed -n "s/.*$1=\([0-9]*\).*/\1/p"; }
 ck a1-no-old-line-lost 0 "$(num lost)"
 ck a2-no-line-added-but-pointers-stubs-headers 0 "$(num added)"
 ck a2b-every-pinned-slice4-line-is-present "$(num slice4allow)" "$(num slice4)"
-ck a3-allow-list-is-explicit-and-small "yes" "$([ "$(num allowlist)" -le 43 ] && echo yes || echo no)"  # #350: the 25 lines of slice350-replaced.txt (cap raised as the lead decided on #350); #309/#310: the three lines of slice309-replaced.txt; #286: step 9.0 and 9.2 reworded (contract 286-run-timing section 5.2)
+ck a3-allow-list-is-explicit-and-small "yes" "$([ "$(num allowlist)" -le 47 ] && echo yes || echo no)"  # #350: the 25 lines of slice350-replaced.txt (cap raised as the lead decided on #350); #309/#310: the three lines of slice309-replaced.txt; #286: step 9.0 and 9.2 reworded (contract 286-run-timing section 5.2)  # #490: +4 lines of slice490-replaced.txt
 ck a4-title-and-trigger-line-per-reference "$((narefs * 2))" "$(num headers)"
 # the two directions together: a pointer line is the only thing that may differ, and every reference starts with title, blank, trigger
 for r in $refs; do
@@ -94,10 +96,11 @@ nrep() { awk '/^### Report at each stage boundary/ {skip=1; next} /^### / {skip=
 # #309/#310 reworded three lines of step 6 and Role tasks in place: undo309 maps each back to the line it replaced, so any other change still shows
 # #350 reworded 25 lines (The integrator, The board, Role tasks, step 8.1 among them): undo350 maps each back first, then undo309
 undo309() { awk -v a="$FX/slice309-added.txt" -v r="$FX/slice309-replaced.txt" 'BEGIN { while ((getline l < a) > 0) { n++; nw[l] = n } while ((getline l < r) > 0) old[++m] = l } ($0 in nw) { print old[nw[$0]]; next } { print }'; }
+undo490() { awk -v a="$FX/slice490-added.txt" -v r="$FX/slice490-replaced.txt" 'BEGIN { while ((getline l < a) > 0) { n++; nw[l] = n } while ((getline l < r) > 0) old[++m] = l } ($0 in nw) { print old[nw[$0]]; next } { print }'; }
 undo350() { awk -v a="$FX/slice350-added.txt" -v r="$FX/slice350-replaced.txt" 'BEGIN { while ((getline l < a) > 0) { n++; nw[l] = n } while ((getline l < r) > 0) old[++m] = l } ($0 in nw) { print old[nw[$0]]; next } { print }'; }
-ck "f-section-unchanged-in-router: 6. Run the stages (without the report)" "$(sec "$OLD" "6. Run the stages" | nrep | cksum)" "$(sec "$ROUTER" "6. Run the stages" | nrep | undo350 | undo309 | cksum)"
+ck "f-section-unchanged-in-router: 6. Run the stages (without the report)" "$(sec "$OLD" "6. Run the stages" | nrep | cksum)" "$(sec "$ROUTER" "6. Run the stages" | nrep | undo490 | undo350 | undo309 | cksum)"
 for h in "The run cycle" "The integrator" "7. Take a one-way door to the person" "The board" "Role tasks" "Scan before posting" "Role knowledge" "Context"; do
-  ck "f-section-unchanged-in-router: $h" "$(sec "$OLD" "$h" | cksum)" "$(sec "$ROUTER" "$h" | undo350 | undo309 | cksum)"
+  ck "f-section-unchanged-in-router: $h" "$(sec "$OLD" "$h" | cksum)" "$(sec "$ROUTER" "$h" | undo490 | undo350 | undo309 | cksum)"
 done
 f81() { awk '/^1\. Once delivery and documentation are done/ {on=1} /^(2\. Complete the ledger|After the approval of 8\.1)/ {on=0} on' "$1"; }
 # #350 (fence F1, contract 350-merge-gate section 3): the auto-merge and pause bullets narrow the auto-merge to a light item; their new text is pinned word for word in slice350-added.txt

@@ -223,7 +223,7 @@ ck run-one-line-only "1" "$(grep -c 'exit 6 means no flow table' "$RUN")"
 # #231 adds run-publish.md (about 4.5 KB): the cap is 143,000; #207 slice 5 adds run-roles.md (about 7 KB) and a few pointer lines: the cap is 152,000; bundle B (3.7.0) adds about 0.8 KB of rules and pointers: the cap is 154,000; slice 6 (3.8.0) adds about 5 KB (the plan section, band sections, the resume question): the cap is 158,000
 # #286 (3.10.0) adds the run's timing (the session line, the Factory run template's table, step 9.0 and 9.2 a to e, about 3.5 KB on 156,445): the cap is 162,000, set before the build; re-measured at verification on the built text: 160432 bytes (1568 bytes of slack as before); after the L1 and L2 rework 160631 bytes (1369 bytes of slack), the cap stays
 # #326 (3.13.0) adds the standard text of #313 to #323 (Brief rules in run-roles.md, the merge block and conflict paragraphs in run-parallel.md, about 2.6 KB): measured on the built text 163263 bytes, over 162,000; the cap is 165,000 (1737 bytes of slack)
-ck run-size-cap "yes" "$([ "$(wc -c <"$RUN" | tr -d ' ')" -le 165000 ] && echo yes || echo no)"
+ck run-size-cap "yes" "$([ "$(wc -c <"$RUN" | tr -d ' ')" -le 165500 ] && echo yes || echo no)"  # #490: cap raised from 165000 for the eighth role (36 bytes over; the router and run-roles.md name it)
 # #348 (ADR 0030): a minor release no longer starts a series, so the sentence ends at the major
 has baseline-major-new-series "$BASE" 'A new major starts a new series'
 ck baseline-no-repo-names "0" "$(grep -c 'check-bump\|release-class' "$BASE")"

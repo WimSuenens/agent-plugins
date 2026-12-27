@@ -6,7 +6,7 @@ A personal Claude Code marketplace. Its main plugins:
 - **`wayfinding`** — the planning overlay: `wayfinder`, `beachhead`, `reversibility`, `setup-wayfinding-skill`, `ask-me`.
 - **`design`** — the design overlay: `ux-psychology`, `ux-review`, `screen`, `design-system`, `direction`, `setup-design-skill`. See [The design overlay](#the-design-overlay).
 - **`branding`** — a company's brand and the files made from it: `strategy`, `identity`, `showcase`, `templates`, `review`, `principles`, `tokens`, `help`. See [The branding plugin](#the-branding-plugin).
-- **`factory`** — a lead, seven role agents and the integrator (the dispatch plan) that take an idea to a destination, slice by slice: `run`, `setup-factory-skill`. See [The factory](#the-factory).
+- **`factory`** — a lead, eight role agents and the integrator (the dispatch plan) that take an idea to a destination, slice by slice: `run`, `setup-factory-skill`. See [The factory](#the-factory).
 
 It also lists `toolkit` (`source-to-pptx`) and `discover` (`debrief`).
 
@@ -85,7 +85,7 @@ The factory decides *what* the destination is and cuts the slices; wayfinding ch
 |---|---|
 | `run` (user) | The lead. Clarifies the destination, has wayfinding chart the map, clears its one-way doors in a frontier round merged as one PR of ADRs (research and prototypes AFK, the decision to the person), cuts each slice, starts a branch and worktree per item, runs every slice whose path list does not overlap another's at once, briefs each role as a sub-issue, reviews their two-way decisions, moves each card across the `Factory status` board, and resurveys after each merge. A run is one cycle over the map's standing backlog: it starts with intake and ends when the backlog is empty, the optional `run-budget` is reached or you stop it. |
 | `setup-factory-skill` (user) | Writes `docs/agents/factory.md` (decision-maker level, role model overrides, path ownership, worktree location, optional run budget, release mode, tracker ids), patches the tracker doc, and prepares the GitHub Project board. On a 1.x project it runs the migration to 2.0.0, after the person's yes. |
-| 7 role agents | `factory:<role>`, each with checkable *Inputs needed* and *Done* lists, sharing one [protocol](plugins/factory/references/protocol.md). |
+| 8 role agents | `factory:<role>`, each with checkable *Inputs needed* and *Done* lists, sharing one [protocol](plugins/factory/references/protocol.md). |
 | Role models | Each role picks a model by the cost of its mistakes: product owner, architect, QA engineer, and security reviewer `inherit` the lead's model; developer and DevOps run on `sonnet`; the docs writer on `haiku`. A repo overrides any role in the `## Role models` table of `docs/agents/factory.md`, with `haiku`, `sonnet`, `opus`, or `fable`. |
 | Private role memory | Each role keeps craft notes in its own memory; a plugin hook stops one role reading another's. |
 | Decision cards | A one-way door never gets decided by an agent. The product owner writes a [card](plugins/factory/references/decision-card.md) in everyday words — consequences, cost, effort to undo, a recommendation — and the lead offers ways to dig deeper (`/research`, `/prototype`, `/grilling`). |

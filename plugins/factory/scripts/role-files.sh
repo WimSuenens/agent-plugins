@@ -1,7 +1,7 @@
 #!/bin/bash
 # The one definition of a role's OWN knowledge files (protocol, *Role knowledge*), shared by andon-detect.sh and paths.sh.
 # A role's own files are `docs/agents/roles/<role>.md` and everything under `docs/agents/skills/<role>/`. A commit's role is read from its subject
-# `^#[0-9]+ ([a-z-]+): ` and only the seven roles count. A symlink (mode 120000) there never counts: it can point anywhere. Nothing else is excused.
+# `^#[0-9]+ ([a-z-]+): ` and only the eight roles count. A symlink (mode 120000) there never counts: it can point anywhere. Nothing else is excused.
 # Source it for the functions; run it for `allowed`.
 # Usage: bash role-files.sh allowed [--in <dir>] [--base <ref>] [--head <ref>]
 #   Commits <base>..<head>, not merges (defaults: dir = the current directory, head = HEAD, base = `git merge-base origin/main <head>`).
@@ -10,9 +10,9 @@
 # Exit: 0 done; 2 usage or no merge base.
 # bash 3.2 compatible; needs git.
 
-RF_ROLES="product-owner architect developer qa-engineer security-reviewer devops docs-writer"
+RF_ROLES="product-owner architect ux-designer developer qa-engineer security-reviewer devops docs-writer"
 
-# rf_role_of_subject <subject>: the role named by a commit subject, empty when none of the seven
+# rf_role_of_subject <subject>: the role named by a commit subject, empty when none of the eight
 rf_role_of_subject() {
   local r
   r="$(printf '%s' "$1" | sed -nE 's/^#[0-9]+ ([a-z-]+): .*/\1/p')"

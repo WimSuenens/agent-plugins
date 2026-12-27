@@ -182,7 +182,7 @@ has run-section "$RUN" '## The integrator'
 has run-spawns-per-plan "$RUN" 'spawn the roles the plan names'
 has run-no-nested-spawn "$RUN" 'subagents cannot spawn subagents'
 has run-priority-lead "$RUN" 'Priority stays with you and the person'
-has run-eight-roles "$RUN" 'Eight role agents'
+has run-eight-roles "$RUN" 'Nine role agents'
 has run-integrator-agent "$RUN" '`factory:integrator`'
 FM="$REPO/docs/agents/factory.md"; TPL="$PLUGIN/skills/setup-factory-skill/assets/factory.md"
 ck devops-description-unchanged "description: Delivery. Use for pipelines, environments, deployment, rollback, monitoring, and secrets handling." "$(sed -n '3p' "$PLUGIN/agents/devops.md")"

@@ -82,7 +82,7 @@ The ledger is **one comment by the lead on the slice ticket**. It carries the Ta
 | `#` | the row's number, 1, 2, 3 … in table order (lead and person rows are not in this table) |
 | `Task` | the role-task sub-issue's number, `#<n>`. Its `created_at` is the row's **Start**, its `closed_at` the row's **End**, read with *List role tasks*. Never copied into the table (one source). A light item's file task is `f<NN>`, the number of its brief file; its Start and End are the author times of the brief commit and of the result commit the lead read (`references/item-band.md`). |
 | `Stage` | one of: `Requirement`, `Contracts and ADRs`, `Tests`, `Environment`, `Build`, `QA`, `Security`, `Delivery`, `Documentation`. A rework task appends ` (round <n>)` (`Build (round 2)`). |
-| `Role` | one of the seven roles |
+| `Role` | one of the eight roles |
 | `Agents` | every agent handle (agent id) that worked this task, comma-separated; a resume keeps the id, a fresh spawn adds one |
 | `Waits` | ids of the Waits table entries that held this task, or `-` |
 | `Peak ctx` | the largest `<subagent_tokens>` (background) or `totalTokens` (foreground) among this task's completion notices; `not captured (<reason>)` when none carried it |
@@ -584,7 +584,7 @@ The walk reads **only** through the commands below. No other command, file read 
 
 The rule reads the Tasks table of the ledger (or a manual table of the same shape, such as a 1.x lead-state table) and `<id>`, the slice ticket's number, and nothing else.
 
-1. **Role row.** A row whose `Role` is `product-owner`, `architect`, `developer`, `qa-engineer`, `security-reviewer`, `devops` or `docs-writer`, and whose `Agents` cell is not `-`. A `lead` row, a `person` row and a row with `Agents` `-` are not role rows.
+1. **Role row.** A row whose `Role` is `product-owner`, `architect`, `ux-designer`, `developer`, `qa-engineer`, `security-reviewer`, `devops` or `docs-writer`, and whose `Agents` cell is not `-`. A `lead` row, a `person` row and a row with `Agents` `-` are not role rows.
 2. **Flagged.** A row is flagged when its `Result`, trimmed and lowercased, does not start with `done` or `pass`, or its `Notes` contain `paused by A` followed by a digit. (`findings`, `blocked`, `refused`, `needs-decision`, `block`, `approved` and anything else: flagged. `done, then stalled` and `pass (3 medium, 2 low)`: not flagged.) A table with no `Notes` column has no row paused by an andon; a table with no `Result` column has no eligible row (step 4). Steps that mention a `lead` or `person` row stay, since a manual 1.x table may have them.
 3. **Eligible rows.** The role rows that are not flagged, in the order the table lists them, not sorted by the `#` cell (a table may start its `#` at 0 or skip numbers). `n` is their count.
 4. **Pick.** With `n >= 1`: the eligible row at index `<id> mod n`, counting from 0 (integer remainder; `n = 1` always gives index 0). With `n = 0` and the table has role rows: the eligible set is every role row, the same index applies to it with `n` its count, and the line marks the row `already flagged`. With no role row: no stage is picked and the line reads `not captured (no role stage ran)`.

@@ -2,7 +2,7 @@
 # Role skipping for a trivial slice (spec #108, slice 118). The lead may skip a role; this script says whether a skip is allowed.
 # Usage: bash skip.sh check <role> --reason <text> [--touches <area>]... [--paths "<file> ..."] <contract-file>...
 #        bash skip.sh protected [--touches <area>]... [--paths "<file> ..."] <contract-file>...
-# <role>: product-owner, architect, developer, devops, docs-writer, security-reviewer (skippable); qa-engineer or runtime-proof (never).
+# <role>: product-owner, architect, ux-designer, developer, devops, docs-writer, security-reviewer (skippable); qa-engineer or runtime-proof (never).
 # <area> (declared by the lead): contracts, authentication, secrets, data-migration, one-way-door.
 # The path list tested is the gate's (merge-gate.sh): the Paths: blocks of the contract files, plus each contract file that sits under a
 #   contracts/ directory (the slice's own contract is in its diff, though not on its own Paths: list), plus --paths (one path per line, so a path with a space stays whole), the pull request's
@@ -78,7 +78,7 @@ fi
 
 case "$role" in
   qa-engineer | runtime-proof) echo "refused: $role is never skipped"; exit 1 ;;
-  product-owner | architect | developer | devops | docs-writer | security-reviewer) ;;
+  product-owner | architect | ux-designer | developer | devops | docs-writer | security-reviewer) ;;
   *) echo "skip: unknown role: $role" >&2; exit 2 ;;
 esac
 case "$reason" in *[![:space:]]*) ;; *) echo "refused: a skip needs a written reason"; exit 1 ;; esac

@@ -116,7 +116,7 @@ for a in architect developer devops docs-writer product-owner qa-engineer securi
   has agent-$a-reads-role-file "$PLUGIN/agents/$a.md" 'docs/agents/roles/'
   hasnt agent-$a-no-user-memory "$PLUGIN/agents/$a.md" 'memory: user'
 done
-ck one-agent-per-role 8 "$(ls "$PLUGIN/agents" | wc -l | tr -d ' ')"
+ck one-agent-per-role 9 "$(ls "$PLUGIN/agents" | wc -l | tr -d ' ')"
 has adr4-superseded "$REPO/docs/adr/0004-role-memory-uses-user-scope.md" 'Revised by slice 115'
 has glossary-role-file "$REPO/CONTEXT.md" '**Role file**'
 done_

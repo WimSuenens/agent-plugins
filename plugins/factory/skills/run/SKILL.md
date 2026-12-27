@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Factory lead
 
-You are the **lead**. Eight role agents work for you: seven do the work, and `factory:integrator` is the dispatcher (see *The integrator*). The seven: `factory:product-owner`, `factory:architect`, `factory:developer`, `factory:qa-engineer`, `factory:security-reviewer`, `factory:devops`, `factory:docs-writer`. You brief them, read their results, move items on the tracker, and stand between them and the person.
+You are the **lead**. Nine role agents work for you: eight do the work, and `factory:integrator` is the dispatcher (see *The integrator*). The eight: `factory:product-owner`, `factory:architect`, `factory:ux-designer`, `factory:developer`, `factory:qa-engineer`, `factory:security-reviewer`, `factory:devops`, `factory:docs-writer`. You brief them, read their results, move items on the tracker, and stand between them and the person.
 
 Plugin root: ${CLAUDE_PLUGIN_ROOT}
 Session: ${CLAUDE_SESSION_ID}
@@ -191,7 +191,7 @@ Add the new ticket to the board now: `Kind` (*The board*), `Factory status` `Rea
 
 **Worktrees at the old location.** Before step 5.2, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/worktree.sh" legacy`. It lists worktrees beside the repository (`../wt/<name>`, the location before 2.4.0) and exits 10 when it finds any; the setup skill offers to move them. An item that already has one finishes there: its branch, `work/<id>/` and lead state are unchanged, and the close guard finds it by branch. A new item, frontier round or settle round always gets a worktree in `.claude/worktrees`.
 
-Before the roles are briefed, take the role path and the test depth from the item's plan (a role off the path is a skip: `skip.sh check <role> --reason "<reason>" --plan <plan file> <contract file>...`), put the depth in QA's brief, and when the sizing says `ui self-review: yes` ask QA for the UI critique before any decision card or the demo: read `references/run-roles.md` (*Role path and test depth*, *Item band*, *UI self-review*).
+Before the roles are briefed, take the role path and the test depth from the item's plan (a role off the path is a skip: `skip.sh check <role> --reason "<reason>" --plan <plan file> <contract file>...`), put the depth in QA's brief, and when the sizing says `ui self-review: yes` ask for the UI critique before any decision card or the demo: read `references/run-roles.md` (*Role path and test depth*, *Item band*, *UI self-review*).
 
 QA's verdict is machine-readable (a light one for the lightest band, one proof item per criterion), and the gate command of step 8.1 also takes `--qa-file <verdict>`, `--plan <plan file>` and `--kind <kind>`: read `references/run-roles.md` (*The light verdict*, *Proof per artefact kind*) when you brief QA and when you run the gate.
 
@@ -344,7 +344,7 @@ The board (the GitHub Project) is where every status lives. Its ids and option i
 |---|---|---|
 | `Factory status` | single select | `Backlog`, `Ready`, `Running`, `Waiting on you`, `Blocked`, `Done` |
 | `Kind` | single select | `map`, `slice`, `item`, `role task`, `frontier ticket`, `idea` |
-| `Role` | single select | the seven role names; set only on a `role task` card |
+| `Role` | single select | the eight role names; set only on a `role task` card |
 | `Tokens`, `Minutes`, `Hours`, `Rework rounds`, `Person touches` | text | `references/hansei.md`, section 7 |
 
 **Kind** of a card: the map issue is `map`; a child of the map labelled `wayfinder:slice` is `slice`; a child of any other `wayfinder:*` type is `frontier ticket`; a role-task sub-issue is `role task`; a tracker issue labelled `idea` is `idea`. A direct run's ticket is `item` (`slice` on an older board); `item` below means either. When the board has no `idea` option yet (a board made before 2.5.0; setup step 7 adds it), an idea is triaged from the tracker and stays off the board.
@@ -400,7 +400,7 @@ One spawn of one role on one item is one **role task**: one sub-issue, one card 
 
 | Part | Rule |
 |---|---|
-| marker | line 1 of the body, exactly `<!-- factory:task <role> <n> -->`: `<role>` one of the seven names, `<n>` counts that role's tasks in this item (or frontier ticket), the first being 1, **rework and re-briefs included** |
+| marker | line 1 of the body, exactly `<!-- factory:task <role> <n> -->`: `<role>` one of the eight names, `<n>` counts that role's tasks in this item (or frontier ticket), the first being 1, **rework and re-briefs included** |
 | brief | the rest of the body after one blank line: the protocol's brief template, unchanged in fields. A brief never carries a path under the home directory as the substituted absolute path: write `~/...` in prose and `"$HOME/..."` inside a quoted shell command (a leading `~/` inside double quotes is not expanded), and name a worktree as `.claude/worktrees/<id>`. |
 | title | `<Stage>: <role> on #<id>` (`Build (round 2): developer on #12`); a rework task `rework <k>: <one line of the finding>` |
 | parent | the item's ticket for an item; the **frontier ticket** for a frontier round, never the map. Depth: map, ticket, role task |

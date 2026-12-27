@@ -377,7 +377,7 @@ has k4-no-baseline "$AN" '`no baseline: fewer than 3 earlier rows` (write it in 
 has k3-script-reads-origin-main "$PLUGIN/scripts/andon-detect.sh" 'git -C "$repo" show origin/main:docs/agents/factory.md'
 has k3-script-diff-tree-z "$PLUGIN/scripts/andon-detect.sh" 'diff-tree -z --no-commit-id --name-only -r --no-renames'
 has k4-script-strict-2x "$PLUGIN/scripts/andon-detect.sh" 'if (own > 2*m)'
-has k4-lead-person-never "$AN" 'when you add a Tasks row whose `Role` is one of the seven roles'
+has k4-lead-person-never "$AN" 'when you add a Tasks row whose `Role` is one of the eight roles'
 has k6-fingerprint-compare "$AN" 'Compare `standard` and `tooling`.'
 has k6-freeze "$AN" 'Read the map'"'"'s Factory run section for a line holding `FREEZE:`.'
 

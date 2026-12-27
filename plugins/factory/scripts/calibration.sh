@@ -91,7 +91,7 @@ BEGIN {
   close(tablefile)
   if (nrow == 0) { print "calibration: " tablefile " has no trigger rows" > "/dev/stderr"; bad = 1; exit 2 }
   nreo = split(ENVIRON["REOPEN"], RL, "\n")
-  nroles = split("product-owner architect developer qa-engineer security-reviewer devops docs-writer", roles, " ")
+  nroles = split("product-owner architect ux-designer developer qa-engineer security-reviewer devops docs-writer", roles, " ")
   cur = ""
 }
 FNR == 1 { fin(); startrec() }

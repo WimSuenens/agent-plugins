@@ -249,7 +249,7 @@ The contract-by-contract reference and the steps for changing the factory are in
 
 The documentation site is in `apps/site/` (Astro, static output). It is published to GitHub Pages at https://wimsuenens.github.io/agent-plugins/.
 
-The site has twelve pages, six in English at the root and six in Dutch under `/nl/`:
+The site has twelve pages in each language, twenty-four in all: twelve in English at the root and twelve in Dutch under `/nl/`:
 
 - **Home** (`/agent-plugins/`, Dutch `/agent-plugins/nl/`): the front page: the command that adds the marketplace, with a Copy button; the link to Getting started; a diagram of how a factory run goes; the four plugins; and the links into the reference. Its Dutch version is an agent draft awaiting the owner's review.
 - **Getting started** (`/agent-plugins/getting-started/`, Dutch `/agent-plugins/nl/getting-started/`): the four steps from nothing to a first command. Its Dutch version is a draft too.

@@ -1,5 +1,7 @@
 # Hand-over: Hooks and Manifests pages (#494)
 
+> Note from the lead, before merge: the built prototype (`prototype/`) and the screenshots (`shots/`, `second-pass/`, about 10 MB) were left out of the repository. The generator and check scripts in this folder rebuild them (`cd apps/site && npx astro build`, then `node design/screens/494/build.mjs`, `shots.mjs`, `check.mjs`). The Screenshots table below names files that no longer exist; `reviews/qa-494-proof/` holds the proof of the build.
+
 Two new pages under Reference on the documentation site, in English and Dutch, in looks G, D and A, light and dark. Design only: nothing under `apps/site/` or `plugins/` was edited.
 
 ## Prototype

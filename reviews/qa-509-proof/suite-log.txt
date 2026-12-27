@@ -1,0 +1,20 @@
+ℹ tests 457
+ℹ pass 455
+ℹ fail 1
+ℹ skipped 1
+✖ failing tests:
+
+test at tests/site/look.test.mjs:618:3
+✖ motion, no-preference: no animation outside Home and a transition is at most 0.3s (375.323834ms)
+  AssertionError [ERR_ASSERTION]: /agent-plugins/how-the-factory-works/ DIV::after animation
+  + actual - expected
+  
+  + 'draw-right'
+  - 'none'
+  
+      at TestContext.<anonymous> (file://~/Projects/portfolio/agent-plugins/.claude/worktrees/509/tests/site/look.test.mjs:622:92)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,

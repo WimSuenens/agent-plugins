@@ -1,7 +1,7 @@
 # Lead state: #509
 
 - board item: PVTI_lAHOBIbaa84BqOBFzhVoalM
-- next step: 6 (brief the developer, file task 1; then QA and docs-writer)
+- next step: 6 (developer file task 1 running; then QA, runtime proof, docs-writer)
 - open questions: none
 - frozen on: factory 3.19.0
 - ADR number: none
@@ -9,7 +9,7 @@
 
 ## Running agents
 
-none
+role task f01: developer a87c3b20ac7b15c7a
 
 ## Interrupted
 

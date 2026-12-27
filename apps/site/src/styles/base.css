@@ -178,6 +178,9 @@ figure[data-run] li:last-child { padding-bottom: 0; }
 svg[data-drawing="door"] { display: block; width: 72px; height: 96px; fill: var(--code); }
 svg[data-drawing] [data-frame] { stroke: var(--you); stroke-width: 4; }
 svg[data-drawing] [data-leaf] { fill: var(--you); }
+/* The Lean loop of "How the factory works" takes the run diagram's form; its marks are the agents' (line colour), none is yours. */
+figure[data-loop] [data-node] { background: var(--link); }
+figure[data-loop] [data-art="done"] [data-node] { background: var(--code); }
 /* Four columns where the figure has room for them. */
 @container (width >= 34rem) {
   figure[data-run] ol { display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; }

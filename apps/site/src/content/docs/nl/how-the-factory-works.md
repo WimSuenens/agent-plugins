@@ -6,13 +6,13 @@ De fabriek is een team van agenten dat je idee van een paar vragen naar samengev
 
 ## Het idee
 
-Je start met één commando, `/factory:run`, en beantwoordt een paar vragen over waar je wilt uitkomen. Daarna plannen, bouwen, testen, beoordelen en documenteren de agenten het werk, telkens één dun stuk (een slice) tegelijk.
+Je start met één commando, `/factory:run`, en beantwoordt een paar vragen over waar je wilt uitkomen. Daarna plannen, bouwen, testen, beoordelen en documenteren de agenten het werk in dunne stukken (slices), en meerdere slices kunnen naast elkaar lopen als ze andere bestanden raken.
 
 De fabriek komt bij je terug voor een **eenrichtingsdeur**: een beslissing die een herbouw zou kosten om terug te draaien. Een agent beslist daar nooit zelf over. De product owner schrijft zo'n beslissing op als beslissingskaart in gewone woorden, met de gevolgen, de kosten, de moeite om haar terug te draaien en een aanbeveling, en jij geeft het antwoord.
 
 Al het andere is een **tweerichtingsdeur**: een beslissing die je kunt terugdraaien voor de prijs van een gewone wijziging. De agenten nemen die zelf en leggen ze je voor bij de volgende overgang tussen twee fasen. Je kunt er een terugdraaien, en het werk stopt daar niet voor.
 
-Ook een merge heeft jouw ja nodig, behalve bij een kleine slice: die wordt samengevoegd als de controles slagen.
+Ook een merge vraagt om jouw ja. Alleen een kleine (lichte) slice wordt zonder vragen samengevoegd, en alleen als QA en security slagen, de controles groen zijn, het bewijs erbij zit en er geen eenrichtingsdeur openstaat.
 
 ## Wie doet wat
 

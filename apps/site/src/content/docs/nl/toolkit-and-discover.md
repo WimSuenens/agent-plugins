@@ -10,7 +10,7 @@ Twee kleine plugins voor klussen buiten de gewone codeerwerkwijze: `toolkit` zet
 claude plugin install toolkit@wimsuenens
 ```
 
-`/toolkit:source-to-pptx` bouwt een pdf-pagina, een schermafbeelding, een scan of een ontwerpmodel opnieuw op als een PowerPoint-presentatie die je kunt bewerken. Tekst blijft tekst, en iconen en logo's worden vormen in plaats van afbeeldingen. De skill past de lettertypen aan en sluit ze in, en meet daarna het resultaat tegen de bron om te laten zien dat die overeenkomen. Ze voert haar scripts uit in Docker als je dat hebt, en valt anders terug op een lokale Python-omgeving.
+`/toolkit:source-to-pptx` bouwt een pdf-pagina, een schermafbeelding, een scan of een ontwerpmodel opnieuw op als een PowerPoint-presentatie die je kunt bewerken. Tekst blijft tekst, en iconen en logo's worden vormen in plaats van afbeeldingen. De skill past de lettertypen aan en sluit ze in, en meet daarna het resultaat tegen de bron om te laten zien dat die overeenkomen. Ze voert haar scripts uit in Docker als Docker geïnstalleerd is, en in een lokale Python-omgeving als dat niet zo is. Is Docker geïnstalleerd maar draait het niet, dan stopt ze en vraagt het je.
 
 ## Discover
 

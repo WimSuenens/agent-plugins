@@ -10,7 +10,7 @@ The `design` plugin helps you design and review how a product looks and behaves:
 claude plugin install design@wimsuenens
 ```
 
-It is a layer over `mattpocock-skills`, so install that too (see [Getting started](/getting-started/)).
+It is a layer over the skills of `mattpocock-skills`, which you install beside it (see [Getting started](/getting-started/)).
 
 ## The skills
 

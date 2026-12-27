@@ -10,7 +10,7 @@ The `wayfinding` plugin charts a large effort as a map of the decisions that can
 claude plugin install wayfinding@wimsuenens
 ```
 
-It is a layer over `mattpocock-skills`, which its setup skill and its wayfinder call, so install that too (see [Getting started](/getting-started/)).
+It is a layer over `mattpocock-skills`: its setup skill and its wayfinder call skills of it, which you install beside it (see [Getting started](/getting-started/)).
 
 ## The idea
 
@@ -26,7 +26,7 @@ Every decision is sorted by the cost of being wrong, which is its **reversibilit
 - **Defer**: a two-way door. It gets one line and a trigger.
 - **Out of scope**: beyond the destination.
 
-A decision is **provisional** until shipped code has exercised it, and **locked** after.
+A decision is **provisional** until it is **locked**: either shipped code has exercised it, or it cannot be undone by nature and the trade-off was made on purpose.
 
 ## The skills
 

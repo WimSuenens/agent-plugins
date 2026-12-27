@@ -10,7 +10,7 @@ Two small plugins for jobs outside the usual coding flow: `toolkit` converts fil
 claude plugin install toolkit@wimsuenens
 ```
 
-`/toolkit:source-to-pptx` rebuilds a PDF page, a screenshot, a scan or a design mock-up as a PowerPoint deck you can edit. The text stays text, and icons and logos become shapes, not pictures. It matches and embeds the fonts, then measures the result against the source to show that the two agree. It runs its scripts in Docker when you have it, and falls back to a local Python environment.
+`/toolkit:source-to-pptx` rebuilds a PDF page, a screenshot, a scan or a design mock-up as a PowerPoint deck you can edit. The text stays text, and icons and logos become shapes, not pictures. It matches and embeds the fonts, then measures the result against the source to show that the two agree. It runs its scripts in Docker when Docker is installed, and in a local Python environment when it is not. If Docker is installed but not running, it stops and asks you.
 
 ## Discover
 

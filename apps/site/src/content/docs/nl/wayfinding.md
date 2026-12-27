@@ -10,7 +10,7 @@ De plugin `wayfinding` zet een grote onderneming uit als een kaart van de beslis
 claude plugin install wayfinding@wimsuenens
 ```
 
-Het is een laag boven `mattpocock-skills`, dat de setup-skill en de wayfinder aanroepen. Installeer dat dus ook (zie [Aan de slag](/nl/getting-started/)).
+Het is een laag boven `mattpocock-skills`: de setup-skill en de wayfinder roepen skills ervan aan, en dat pakket installeer je ernaast (zie [Aan de slag](/nl/getting-started/)).
 
 ## Het idee
 
@@ -26,7 +26,7 @@ Elke beslissing wordt gesorteerd op wat een misser kost, haar **omkeerbaarheid**
 - **Uitstellen**: een tweerichtingsdeur. Ze krijgt één regel en een trigger.
 - **Buiten het bereik**: voorbij de bestemming.
 
-Een beslissing is **voorlopig** zolang opgeleverde code haar niet op de proef heeft gesteld, en daarna **vastgelegd**.
+Een beslissing is **voorlopig** tot ze **vastgelegd** is: of opgeleverde code heeft haar op de proef gesteld, of ze is van nature niet terug te draaien en de afweging is bewust gemaakt.
 
 ## De skills
 

@@ -10,7 +10,7 @@ De plugin `design` helpt je het uiterlijk en het gedrag van een product te ontwe
 claude plugin install design@wimsuenens
 ```
 
-Het is een laag boven `mattpocock-skills`, installeer dat dus ook (zie [Aan de slag](/nl/getting-started/)).
+Het is een laag boven de skills van `mattpocock-skills`, dat je ernaast installeert (zie [Aan de slag](/nl/getting-started/)).
 
 ## De skills
 

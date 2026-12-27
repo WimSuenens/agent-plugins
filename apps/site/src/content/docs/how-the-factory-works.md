@@ -6,13 +6,13 @@ The factory is a team of agents that takes your idea from a few questions to mer
 
 ## The idea
 
-You start it with one command, `/factory:run`, and answer a few questions about where you want to end up. Then the agents plan, build, test, review and document the work, one thin slice at a time.
+You start it with one command, `/factory:run`, and answer a few questions about where you want to end up. Then the agents plan, build, test, review and document the work in thin slices, and several slices can run side by side when they touch different files.
 
 The factory comes back to you for a **one-way door**: a decision that would cost a rewrite to undo. An agent never decides one. The product owner writes it up as a decision card in everyday words, with the consequences, the cost, the effort to undo it and a recommendation, and you answer it.
 
 Everything else is a **two-way door**: a decision you can walk back for the price of an ordinary change. The agents decide those themselves and list them for you at the next stage boundary. You can overturn one, and the work does not stop for it.
 
-A merge needs your yes too, except for a small slice, which merges when its checks pass.
+A merge asks for your yes too. Only a small (light) slice merges without asking, and only when QA and security pass, the checks are green, the proof is attached and no one-way door is open.
 
 ## Who does what
 

@@ -4,7 +4,7 @@ One entry per item, newest first. Entries are grouped by plugin. The factory is 
 
 ## factory 3.21.0 (#511, #512)
 
-Release: `3.21.0`, a **minor** release cut at the close of run #511 (standard work changed).
+Release: `3.21.0`, a **minor** release cut by hand on the branch of #511 and #512, outside a run (standard work changed).
 
 ### #511
 

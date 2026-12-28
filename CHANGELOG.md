@@ -2,6 +2,32 @@
 
 One entry per item, newest first. Entries are grouped by plugin. The factory is the only plugin with a version so far: its releases are tagged `factory-v<semver>`, and each tag points at the release commit on `main` (ADR 0012). Other plugins install from their current commit and have no entries here, except `branding`.
 
+## factory 3.21.0 (#511, #512)
+
+Release: `3.21.0`, a **minor** release cut by hand on the branch of #511 and #512, outside a run (standard work changed).
+
+### #511
+
+### #511
+
+The developer checks what a document says against the file that owns it.
+
+**What changes for the person who runs it:**
+
+- **Claims are checked at the build.** When a change states in a document how something behaves, the developer reads each claim against the file that owns it and lists it, with that file, in the result under `Progress` as `Claims:`.
+
+### #512
+
+The verdict rule says which proof the merge gate asks for.
+
+**What changes for the person who runs it:**
+
+- **QA is told the gate's rule where it writes the verdict.** Every criterion, light or standard, links at least one proof item of the artefact's kind; other items may be linked beside it. The gate and the proof-kind table are unchanged.
+
+**Tests.** `tests/factory/test_claims_proof_511_512.sh` (new).
+
+Fingerprints for this release, from `plugins/factory/scripts/fingerprint.sh plugins/factory` on 2026-12-28: standard `ba907c618ccbbd2682ebea0fd412521ee15c4bd86e00ed2479808206b2908fb5`, tooling `e50ec9ced0d73fb04320794ea8ee9f8541132f3f5f3c48ef562af41618a19551`.
+
 ## factory 3.20.1 (#506)
 
 Release: `3.20.1`, a **patch** release cut by hand after the merge of #507, outside a run (factory files changed).

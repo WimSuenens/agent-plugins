@@ -21,7 +21,7 @@ async function open(route, opts = {}) {
   return { ctx, page };
 }
 
-test("the routes the browser tests walk are the pages of the build (computed), and every page of the page tree is among them (225, 471, 494)", () => {
+test("the routes the browser tests walk are the pages of the build (computed), and every page of the page tree is among them (225, 471, 494, 509)", () => {
   assert.deepEqual(routes().sort(), [...ROUTES].sort());
 });
 

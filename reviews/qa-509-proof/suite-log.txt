@@ -1,0 +1,5 @@
+ℹ tests 457
+ℹ pass 456
+ℹ fail 0
+ℹ skipped 1
+exit 0; motion test: ✔ motion, no-preference: no animation outside Home and a transition is at most 0.3s

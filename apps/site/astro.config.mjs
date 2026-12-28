@@ -35,7 +35,8 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "never" },
   prefetch: false,
-  markdown: { processor: satteri({ hastPlugins: [rehypePage({ base }), codeBlocks] }) },
+  // A fenced block marked `loop` is the Lean loop picture, not code: the highlighter leaves it alone so that its language survives.
+  markdown: { processor: satteri({ hastPlugins: [rehypePage({ base }), codeBlocks] }), syntaxHighlight: { type: "shiki", excludeLangs: ["math", "loop"] } },
   integrations: [
     pageTree,
     starlight({

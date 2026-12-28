@@ -1,0 +1,4 @@
+[build] 24 page(s) built in 801ms
+a11y: 24 pages checked, 0 violations
+perf: 72 page views checked, 0 over budget; heaviest 142 of 200 KB (fonts 118 of 160, script 2 of 10), slowest largest paint 944 of 2500 ms
+exit 0

@@ -178,6 +178,9 @@ figure[data-run] li:last-child { padding-bottom: 0; }
 svg[data-drawing="door"] { display: block; width: 72px; height: 96px; fill: var(--code); }
 svg[data-drawing] [data-frame] { stroke: var(--you); stroke-width: 4; }
 svg[data-drawing] [data-leaf] { fill: var(--you); }
+/* The Lean loop of "How the factory works" takes the run diagram's form; its marks are the agents' (line colour), none is yours. */
+figure[data-loop] [data-node] { background: var(--link); }
+figure[data-loop] [data-art="done"] [data-node] { background: var(--code); }
 /* Four columns where the figure has room for them. */
 @container (width >= 34rem) {
   figure[data-run] ol { display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; }
@@ -231,6 +234,11 @@ svg[data-drawing] [data-leaf] { fill: var(--you); }
 [data-hook-group] [data-tok="arg"] { color: var(--fg); }
 [data-hook-group] [data-tok="str"] { color: var(--you); }
 [data-field="prompt"] { display: block; }
+
+/* Command tables (Design, Wayfinding): a command stays on one line where there is room; a phone may still break it. */
+@media (width >= 40rem) {
+  :is([data-page="design"], [data-page="wayfinding"]) td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+}
 
 /* Manifests */
 [data-page-body] p[data-field="description"] { margin-top: 4px; }
@@ -308,14 +316,14 @@ nav[data-nav="see-also"] ul { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   [data-page="home"] [data-lede] { animation-delay: .45s !important; }
   [data-start] { animation-delay: .65s !important; }
   h1[data-home]::after { animation: blink 1.1s steps(1) 4 !important; }
-  figure[data-run] [data-art]::after { animation: draw-down .4s linear both !important; }
-  figure[data-run] li:nth-child(1) [data-art]::after { animation-delay: .3s !important; }
-  figure[data-run] li:nth-child(2) [data-art]::after { animation-delay: .7s !important; }
-  figure[data-run] li:nth-child(3) [data-art]::after { animation-delay: 2s !important; }
-  figure[data-run] li:nth-child(4) [data-art]::after { animation-delay: 2.4s !important; }
+  [data-page="home"] figure[data-run] [data-art]::after { animation: draw-down .4s linear both !important; }
+  [data-page="home"] figure[data-run] li:nth-child(1) [data-art]::after { animation-delay: .3s !important; }
+  [data-page="home"] figure[data-run] li:nth-child(2) [data-art]::after { animation-delay: .7s !important; }
+  [data-page="home"] figure[data-run] li:nth-child(3) [data-art]::after { animation-delay: 2s !important; }
+  [data-page="home"] figure[data-run] li:nth-child(4) [data-art]::after { animation-delay: 2.4s !important; }
   svg[data-drawing] [data-leaf] { animation: knock .4s ease-in-out 1.1s 2 !important; }
   @container (width >= 34rem) {
-    figure[data-run] [data-art]::after { animation-name: draw-right !important; }
+    [data-page="home"] figure[data-run] [data-art]::after { animation-name: draw-right !important; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -249,19 +249,26 @@ The contract-by-contract reference and the steps for changing the factory are in
 
 The documentation site is in `apps/site/` (Astro, static output). It is published to GitHub Pages at https://wimsuenens.github.io/agent-plugins/.
 
-The site has ten pages, five in English at the root and five in Dutch under `/nl/`:
+The site has twelve pages in each language, twenty-four in all: twelve in English at the root and twelve in Dutch under `/nl/`:
 
 - **Home** (`/agent-plugins/`, Dutch `/agent-plugins/nl/`): the front page: the command that adds the marketplace, with a Copy button; the link to Getting started; a diagram of how a factory run goes; the four plugins; and the links into the reference. Its Dutch version is an agent draft awaiting the owner's review.
 - **Getting started** (`/agent-plugins/getting-started/`, Dutch `/agent-plugins/nl/getting-started/`): the four steps from nothing to a first command. Its Dutch version is a draft too.
-- **Reference** (`/agent-plugins/reference/`, Dutch `/agent-plugins/nl/reference/`): an overview with one section for each of its two child pages, Skills and Agents. Each section has a line with the counts, computed at build time, and a link to its page. The Dutch Reference is a draft.
+- **Branding** (`/agent-plugins/branding/`, Dutch `/agent-plugins/nl/branding/`): the branding plugin, from the brand decision to the files made from it.
+- **How the factory works** (`/agent-plugins/how-the-factory-works/`, Dutch `/agent-plugins/nl/how-the-factory-works/`): the factory's roles, its one-way and two-way doors, and its Lean loop.
+- **Wayfinding** (`/agent-plugins/wayfinding/`, Dutch `/agent-plugins/nl/wayfinding/`): the wayfinding plugin: the map, the slices and its skills.
+- **Design** (`/agent-plugins/design/`, Dutch `/agent-plugins/nl/design/`): the design plugin: the visual direction, screens, design systems and reviews.
+- **Toolkit and Discover** (`/agent-plugins/toolkit-and-discover/`, Dutch `/agent-plugins/nl/toolkit-and-discover/`): the toolkit and the discover debrief, with the credit to `mattpocock-skills`.
+- **Reference** (`/agent-plugins/reference/`, Dutch `/agent-plugins/nl/reference/`): an overview with one section for each of its four child pages, Skills, Agents, Hooks and Manifests. Each section has a line with the counts, computed at build time, and a link to its page. The Dutch Reference is a draft.
 - **Skills** (`/agent-plugins/skills/`, Dutch `/agent-plugins/nl/skills/`): every skill of every plugin, generated at build time from `plugins/*/skills/*/SKILL.md`.
 - **Agents** (`/agent-plugins/agents/`, Dutch `/agent-plugins/nl/agents/`): every agent of every plugin, generated at build time from `plugins/*/agents/*.md`: its name, its description, its model when it sets one, and its tools.
+- **Hooks** (`/agent-plugins/hooks/`, Dutch `/agent-plugins/nl/hooks/`): every hook of every plugin, generated at build time from the plugins' `hooks/hooks.json` files.
+- **Manifests** (`/agent-plugins/manifests/`, Dutch `/agent-plugins/nl/manifests/`): the manifest of every plugin, generated at build time from the plugins' `.claude-plugin/plugin.json` files.
 
-The Dutch Skills and Agents pages are drafts too. The plugin text on them (names, descriptions, commands, models and tools) stays English on the Dutch pages, marked `lang="en"`; a note above the entries says so.
+Every Dutch page is a draft. On the Dutch Skills, Agents, Hooks and Manifests pages the plugin text (names, descriptions, commands, matchers, models, tools and manifest fields) stays English, marked `lang="en"`; a note above the entries says so.
 
 Every page has the same shell, built on Starlight with the site's own look in light and dark (see [ADR 0031](docs/adr/0031-the-documentation-site-is-a-starlight-site-with-its-own-theme-and-switchable-looks.md)). Search is off.
 
-- **Navigation tree**: the sidebar, nested by parent from the page tree: Home, then its children in tree order, with Reference as a group holding Skills and Agents. The current page is marked. Below 50rem the tree and the theme control sit behind one Menu button in the top bar.
+- **Navigation tree**: the sidebar, nested by parent from the page tree: Home, then its children in tree order, with Reference as a group holding Skills, Agents, Hooks and Manifests. The current page is marked. Below 50rem the tree and the theme control sit behind one Menu button in the top bar.
 - **Breadcrumb**: Home, then the ancestors, then the page.
 - **Contents**: links to the page's own `h2` and `h3` headings. From 72rem it sits beside the text; below that it is a closed "On this page" list above the first `h2`. A page without `h2` headings shows none.
 - **See also**: links to related pages in the same language, at the end of the page.
@@ -270,7 +277,7 @@ Every page has the same shell, built on Starlight with the site's own look in li
 
 The site runs Starlight's own scripts (the menu, the theme and the copy button) and one inline script in the page head that remembers the chosen language.
 
-Not built yet: narrative pages beyond Getting started, and site search.
+Not built yet: site search, and deeper factory topics as pages of their own (the README covers them).
 
 ### Adding a page
 
@@ -300,7 +307,7 @@ npx playwright install chromium   # once; the accessibility check drives Chromiu
 npm run build                     # Astro build, then the accessibility and performance checks
 ```
 
-`npm run build` writes the site to `apps/site/dist/`. It ends with `a11y: 10 pages checked, 0 violations` on today's ten pages when every page passes. The count is the number of pages built, so it moves when a page is added. A failed check exits non-zero and fails the build.
+`npm run build` writes the site to `apps/site/dist/`. It ends with `a11y: 24 pages checked, 0 violations` on today's twenty-four pages (twelve per language) when every page passes. The count is the number of pages built, so it moves when a page is added. A failed check exits non-zero and fails the build.
 
 The build then checks the performance budgets. Every page in every look is loaded on a phone-sized screen: at most 200 KB in all, 160 KB of it fonts and 10 KB script (compressed, as served). Home and Getting started must show their largest content within 2.5 s on an emulated slow 4G phone. The budgets are the constants at the top of `apps/site/scripts/perf-check.mjs`; `npm run check:perf` runs the check on its own.
 
@@ -333,9 +340,9 @@ The acceptance suite needs the steps above first (`npm ci` and the Chromium inst
 
 The workflow `site` (`.github/workflows/site.yml`) runs when a push or a pull request touches `apps/site/`, `plugins/` or the workflow file, and on a manual run from the Actions tab (`workflow_dispatch`). Every run installs, runs the unit tests and builds with the accessibility and performance checks. Only a run on `main` deploys: a push to `main` publishes the build to the `github-pages` environment. Pull requests build and check but never deploy. A failed check fails the build, so nothing deploys.
 
-Pages must use GitHub Actions as its source (repository Settings, then Pages), and the `github-pages` environment must accept `main`. A change to a SKILL.md or an agent file under `plugins/` reaches the Skills and Agents pages on the next push to `main`.
+Pages must use GitHub Actions as its source (repository Settings, then Pages), and the `github-pages` environment must accept `main`. A change to a SKILL.md, an agent file, a hooks file or a plugin.json under `plugins/` reaches the Skills, Agents, Hooks and Manifests pages on the next push to `main`.
 
-After a deploy, all ten pages answer with 200 at their addresses: `/agent-plugins/`, `/agent-plugins/getting-started/`, `/agent-plugins/reference/`, `/agent-plugins/skills/`, `/agent-plugins/agents/` and the Dutch twins under `/agent-plugins/nl/`. To check, request each address and expect 200.
+After a deploy, all twelve pages answer with 200 at their addresses: `/agent-plugins/`, `/agent-plugins/getting-started/`, `/agent-plugins/branding/`, `/agent-plugins/how-the-factory-works/`, `/agent-plugins/wayfinding/`, `/agent-plugins/design/`, `/agent-plugins/toolkit-and-discover/`, `/agent-plugins/reference/`, `/agent-plugins/skills/`, `/agent-plugins/agents/`, `/agent-plugins/hooks/`, `/agent-plugins/manifests/` and the Dutch twins under `/agent-plugins/nl/`. To check, request each address and expect 200.
 
 ---
 

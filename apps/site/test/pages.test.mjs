@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadPages, layoutFaults, headingIdFaults, slugOfHeading, sidebarOf } from "../src/lib/pages.mjs";
-import { rehypePage, tokensOfLine, codeFigure } from "../src/lib/rehypePage.mjs";
+import { rehypePage, tokensOfLine, codeFigure, loopFigure } from "../src/lib/rehypePage.mjs";
 import { markContent, splitAfterLede } from "../src/lib/contentHtml.mjs";
 
 const content = (files) => {
@@ -80,6 +80,18 @@ test("a fenced block becomes a labelled figure whose pre holds exactly the fence
   const [caption, pre] = codeFigure("/plugin add x\n\n/more\n", "nl").children;
   assert.equal(textOf(caption.children[0]), "Claude Code-sessie");
   assert.equal(textOf(pre), "/plugin add x\n\n/more");
+});
+
+test("a loop block becomes a figure of four steps: drawings hidden from readers, the meaning in text", () => {
+  const textOf = (n) => (n.type === "text" ? n.value : n.children.map(textOf).join(""));
+  const fig = loopFigure("Slice | one\nBoard | two\nHansei | three\nA3 | four\n", "en");
+  assert.equal(fig.tagName, "figure");
+  assert.equal(textOf(fig.children[0]), "The Lean loop");
+  const items = fig.children[1].children;
+  assert.deepEqual(items.map((li) => [textOf(li.children[1]), textOf(li.children[2])]), [["Slice", "one"], ["Board", "two"], ["Hansei", "three"], ["A3", "four"]]);
+  assert.deepEqual(items.map((li) => li.children[0].properties["aria-hidden"]), ["true", "true", "true", "true"]);
+  assert.equal(textOf(loopFigure("A | b\nC | d\nE | f\nG | h", "nl").children[0]), "De Lean-lus");
+  for (const bad of ["A | b", "A | b\nC | d\nE | f\nG", "A | b\nC | d\nE | f\n | h"]) assert.throws(() => loopFigure(bad, "en"), /a loop block holds 4 lines/);
 });
 
 test("marked content: lede, numbered steps and the last paragraph of the last step", () => {

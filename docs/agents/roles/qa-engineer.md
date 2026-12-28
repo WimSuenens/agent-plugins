@@ -243,4 +243,6 @@ A threshold calibrated or loosened on one case (e.g. a pixel bar judged on one s
 **Why:** in a factory harness item the revised bar (judged on one scene) passed there, but failed on 3 of 5 registered scenes, and one sub-condition was measured over 0 pixels on a whole style — both invisible in the developer's single-case test.
 
 **How to apply:** final-verdict rounds after any "revised on evidence" change. Scope the blocker by the slice's stated scope; record out-of-scope failures as a non-blocking finding with a reproducible skipped test. Build in Release (or a clean worktree) when another role's live instance runs from Debug binaries.
+- Site suite time (509): with 24 built pages `node --test --test-concurrency=1 tests/site/*.test.mjs` takes about 18 minutes, not 4; start it in the background and wait on the `exit=` line it writes. A new page that reuses the Home run diagram's markup (`figure[data-run]`) inherits its animation and fails `look.test.mjs` "motion, no-preference: no animation outside Home".
+- Proof screenshots (509): no image tool in the repo; keep each PNG under 200 KB by a viewport shot (not `fullPage`) at 1280x1000, and for a picture lower on the page scroll its heading into view first. Load `serve`/`launch` from `tests/site/lib.mjs` in a scratchpad script; set `localStorage` `site-look` and `starlight-theme` through `addInitScript`.
 

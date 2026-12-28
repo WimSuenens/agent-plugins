@@ -68,6 +68,33 @@ export function codeFigure(source, lang) {
   ]);
 }
 
+// The Lean loop picture of "How the factory works": a fenced block marked `loop` holds the four steps, one per line as
+// `name | sentence`. It takes the form of the run diagram (a figure with an ordered list; the drawings are aria-hidden, the
+// meaning is in the text). A block that is not four such lines fails the build.
+const LOOP_ART = ["work", "step", "step", "done"];
+
+export function loopFigure(source, lang) {
+  const t = ui[lang];
+  const lines = source.replace(/\n$/, "").split("\n");
+  const steps = lines.map((line) => line.split(" | ").map((part) => part.trim()));
+  if (lines.length !== LOOP_ART.length || steps.some((s) => s.length !== 2 || !s[0] || !s[1])) {
+    throw new Error(`a loop block holds ${LOOP_ART.length} lines of "name | sentence" (got ${JSON.stringify(source)})`);
+  }
+  const drawing = (art) => (art === "work" ? el("span", { "data-ticks": "" }, [el("i", {}), el("i", {}), el("i", {}), el("i", {})]) : el("i", { "data-node": "" }));
+  return el("figure", { "data-run": "", "data-loop": "" }, [
+    el("figcaption", {}, [el("span", { "data-run-title": "" }, [text(t.loopCaption)])]),
+    el("ol", {}, steps.map(([name, sentence], i) => el("li", {}, [
+      el("div", { "data-art": LOOP_ART[i], "aria-hidden": "true" }, [drawing(LOOP_ART[i])]),
+      el("p", { "data-name": "" }, [text(name)]),
+      el("p", {}, [text(sentence)]),
+    ]))),
+  ]);
+}
+
+// The fence's language is on the `code` child: `data.lang` from the Markdown parser, or a `language-` class.
+const isLoopBlock = (node) =>
+  (node.children ?? []).some((c) => c.tagName === "code" && (c.data?.lang === "loop" || [].concat(c.properties?.className ?? []).includes("language-loop")));
+
 export function codeBlocks({ fileURL } = {}) {
   const lang = fileURL && String(fileURL).includes("/src/content/docs/nl/") ? "nl" : "en";
   return {
@@ -75,7 +102,7 @@ export function codeBlocks({ fileURL } = {}) {
     element: {
       filter: ["pre"],
       visit(node, ctx) {
-        return codeFigure(ctx.textContent(node), lang);
+        return isLoopBlock(node) ? loopFigure(ctx.textContent(node), lang) : codeFigure(ctx.textContent(node), lang);
       },
     },
   };

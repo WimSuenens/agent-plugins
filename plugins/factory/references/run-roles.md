@@ -42,7 +42,7 @@ Suite: <command> pass | none                              light only
 Human-only criteria: <list> | none
 ```
 
-Every criterion links at least one proof item, every item has a link or path. A standard verdict has the same lines with `Scope: standard`; its `check` is whatever test or scenario QA derived.
+Every criterion, in a light and in a standard verdict, links at least one proof item of the artefact's kind (*Proof per artefact kind*) and may link others beside it; every item has a link or path. A standard verdict has the same lines with `Scope: standard`; its `check` is whatever test or scenario QA derived.
 
 ## Proof per artefact kind
 

@@ -57,6 +57,21 @@ Each entry: **term** (grade): mechanism → implication for a decision.
 
 - **Consistency across touchpoints** (contested as a causal claim): plausible through mere exposure and fluency; figures for its effect on revenue or growth rest on secondary sources. → Make it a rule the brand can check (the style guide's checklist), and promise no number.
 
+### What defines a brand
+
+No study found tests a minimum set of topics for a brand, and the schools disagree on whether a brand lives in the company's intention or in the buyer's memory. An interview with an owner captures intention only.
+
+- **Buying situation** (contested; Romaniuk, Sharp and Ehrenberg 2007): a company comes to mind in a situation more than in a category. → Ask what had just happened when a customer went looking.
+- **Purpose** (contested; Gartenberg and others 2019): linked to performance only together with clarity from management, without shown causality. → Keep it as a promise that can be checked; claim no return from it.
+- **Values** (contested; Guiso, Sapienza and Zingales 2015): advertised values showed no detectable link with profit; conduct that employees see did. → Ask for behaviour, not words.
+- **Audience profile** (contested; Uncles and others 2012): user profiles of competing brands seldom differ. → Know the need, place and budget; invent no persona detail.
+- **Brand relationship** (replicated as an association with loyalty; Khamitov and others 2019): → How the company treats people is part of the brand.
+
+### Deciding in an interview
+
+- **Suggestion steers** (contested; Jakesch and others 2023, on writing, not interviews): a model's proposals move what people write and then think, often unnoticed. → For purpose, values and personality, the owner answers before any proposal.
+- **Fixation on one design** (contested; Tohidi and others 2006): one design shown alone gets more polite approval than one of several. → Show alternatives before asking for a choice.
+
 ## Claims that quote a figure
 
 A figure attached to one of these claims is folklore until the person gives a primary source: "consistent branding raises revenue by N%", "a customer needs N impressions", "colour raises recognition by N%", "visitors judge a brand in N seconds". Say which claim it is, name the grade of the underlying mechanism, and leave the number out of the decision.

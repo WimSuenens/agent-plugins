@@ -50,11 +50,17 @@ Done when: the check prints `OK` and the file was looked at, or "not rendered" i
 
 Show the path and say the two things a reader can do. Feedback: "Give feedback" in the page, then "Download feedback"; the files go in `branding/feedback/` and `/branding:showcase feedback` takes them in. Approval: the owners tell you which decisions they approve ("approve all", "approve D1 to D6"); the HTML approves nothing.
 
+Before asking, run the contradiction check of `../../references/contradictions.md` and show what it finds. It is a warning: the owner may approve anyway.
+
+For each decision about customers (who buys, what had just happened, which alternatives they have), ask whether it was checked with customers or is an assumption.
+
 On their words, and only then:
 
-1. Set the named decision lines to `[approved]`.
+1. Set the named decision lines to `[approved]`, or to `[assumption]` for one the owner approves without having asked customers.
 2. Set `status: approved` when every decision is approved and every section holds one; the format's status rule decides.
 3. Run the `brand.mjs` check again, then rebuild `branding/presentation.html` so its status chip matches.
+
+When the owner says customers confirmed an `[assumption]` and its text stays, set it to `[approved]` and add `- confirmed (<date>): D<n> <how>` under `Changes`; `version` stays.
 
 Approving every decision in a file at `version` 1 keeps `version` at 1. Never approve on your own initiative. The text of a decision changes here only in the `feedback` mode; every other change goes through `/branding:strategy` or `/branding:identity`.
 

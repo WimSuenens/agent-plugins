@@ -30,7 +30,7 @@ Recommend: one candidate, with the reason. Candidates are tested on what can be 
 
 1. How many colours: one background, one text colour, and which others? Recommend at most five roles: `background`, `text`, `primary`, `secondary`, `highlight`.
 2. Which hue family carries the personality? Offer two or three palettes drawn from the traits, as hex values, and let the owner choose.
-3. Which colour may fill how much of a surface, and where may each appear?
+3. (Derived) Which colour may fill how much of a surface, and where may each appear?
 4. Which colour is never a text colour, and what is its allowed use?
 
 Measure before you write. Once the owner has chosen a palette (question 2), run `node ../../scripts/contrast.mjs --colours background=#… text=#… …` on it and show the table of every pair with its grade, before questions 3 and 4 and before any Colour decision is written. A pair under 4.5:1 is not text on that ground except as large text (3:1, state the size, 24 px or larger) or as a decoration; a pair under 3:1 is never text and never an interface part. The decisions name each such pair and its limit, so no ratio appears for the first time after the decisions are written.
@@ -43,7 +43,7 @@ Recommend: one palette, the roles, and the measured ratios from `contrast.mjs`. 
 ## Type
 
 1. Which two families: one for headings, one for body text? Offer two pairings and let the owner choose.
-2. Which licence does each carry, is there a file to embed, and which generic family (`fallback`: serif, sans-serif, monospace) stands in while it loads?
+2. (Derived) Which licence does each carry, is there a file to embed, and which generic family (`fallback`: serif, sans-serif, monospace) stands in while it loads?
 3. Which sizes: body size and line height, how many heading sizes, the longest line?
 4. Which weights, and what is never done (all capitals, letter-spacing, italics)?
 
@@ -67,7 +67,7 @@ Recommend: the direction that fits the traits best, with the reason. A generated
 ## Imagery
 
 1. Photography, illustration, or neither: which is the main image type?
-2. What do images show, and what do they never show?
+2. What do images show? (Derived) What do they never show?
 3. Which format: a ratio, how many per page, light, crop?
 4. Which icon set, size and stroke, when icons are used? See "Icons" below.
 

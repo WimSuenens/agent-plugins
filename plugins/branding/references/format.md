@@ -34,24 +34,33 @@ After the front matter: an optional `# <name>` title, then these `##` headings, 
 A section holds **decision lines** and may hold other text (a reader ignores it). A decision line is exactly:
 
 ```
-- D<n> [draft|approved] <text>
+- D<n> [draft|assumption|approved] <text>
 ```
 
 `<n>` is unique in the file and is never reused, not even after its decision is removed. The numbers need not increase down the file: a decision added later to an earlier section takes the next free number. `<text>` is in the content language and is a counted decision: a number, a name, an allowed set, or a rule with its exception. A line that starts `- D` and a digit but does not match is an error. A decision line under `Changes`, or before the first heading, is an error. An extra `##` heading is a warning.
 
-`Changes` holds change lines, exactly:
+`Changes` holds change lines, and confirmation lines for assumptions (see Status), exactly:
 
 ```
 - v<n> (<YYYY-MM-DD>): <text>
+- confirmed (<YYYY-MM-DD>): D<n> <how it was checked>
 ```
 
 ## Status
 
-A decision is `draft` or `approved`. The front matter `status` mirrors them, so a reader needs no scan: `status: approved` **if and only if** every section above `Changes` holds at least one decision and every decision is `approved`. Either mismatch is an error. A draft file with an empty section is a warning, not an error: the interview fills the sections in order.
+A decision is `draft`, `assumption` or `approved`.
+
+- `draft`: the owner has not approved it.
+- `assumption`: the owner approved it as a working assumption about customers (who buys, what had just happened, which alternatives they have), and no customer was asked. It binds like `approved` and counts as approved for the file's status. Every file that shows the decision marks it as an assumption.
+- `approved`: the owner approved it. For a statement about customers this also says it was checked with them.
+
+An `assumption` that customers confirm, with its text unchanged, becomes `approved` with a confirmation line under `Changes`; `version` stays. A text that changes follows Version and change.
+
+The front matter `status` mirrors the decisions, so a reader needs no scan: `status: approved` **if and only if** every section above `Changes` holds at least one decision and no decision is `draft`. Either mismatch is an error. A draft file with an empty section is a warning, not an error: the interview fills the sections in order.
 
 ## Version and change
 
-`version` is 1 until a decision changes **after** the file was `approved`. That change sets the decision to `draft` (so `status` becomes `draft`), raises `version` by one, and adds a line `- v<n> (<date>): D<k> changed: <why>` under `Changes`. Approving it again keeps the new version. When `version` is above 1, the last change line carries the same number, and change lines increase. The files made from the brand name the version and say "not yet approved" while any decision is `draft`.
+`version` is 1 until a decision changes **after** the file was `approved`. That change (a new, removed or reworded decision) sets the decision to `draft` (so `status` becomes `draft`), raises `version` by one, and adds a line `- v<n> (<date>): D<k> changed: <why>` under `Changes`. Approving it again keeps the new version. When `version` is above 1, the last change line carries the same number, and change lines increase. The files made from the brand name the version and say "not yet approved" while any decision is `draft`.
 
 ## Who writes what
 

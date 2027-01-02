@@ -19,12 +19,13 @@ What waits for what:
 
 ## Purpose
 
-1. What problem does the company solve, for whom, and what changes for them afterwards?
-2. What will the company refuse to do, even when asked?
-3. After 12 months, what one number shows the brand works?
-4. (Existing brand) The purpose as the brand states it today: keep it, tighten it or replace it?
+1. (Owner-first) What problem does the company solve, for whom, and what changes for them afterwards?
+2. (Owner-first) What do people here already do that they would not give up, even when it costs something? At most three, the most important first, each a behaviour and not a word like "quality".
+3. What will the company refuse to do, even when asked?
+4. After 12 months, what one number shows the brand works?
+5. (Existing brand) The purpose as the brand states it today: keep it, tighten it or replace it?
 
-Recommend: an example answer built from the owner's earlier words, never a generic mission statement. Number: a count, a percentage or a date.
+Recommend, outside the owner-first questions: an example answer built from the owner's earlier words, never a generic mission statement. Number: a count, a percentage or a date.
 
 - Mood: "We inspire people to live better."
 - Counted: "Exists to repair bicycles that can still be saved: every quote names the repair price first. Success after 12 months: 60% of customers return for a second repair."
@@ -32,9 +33,12 @@ Recommend: an example answer built from the owner's earlier words, never a gener
 ## Audience
 
 1. Who buys: one sentence with an age range, a place and a behaviour.
-2. What does that person decide, how fast, and with how much money?
-3. Who is the brand explicitly not for?
-4. Where does the audience meet the company first?
+2. What had just happened when a customer went looking for you? The situation that comes up most.
+3. What does that person decide, how fast, and with how much money?
+4. Who is the brand explicitly not for?
+5. Where does the audience meet the company first?
+
+What the owner says about customers is an assumption until customers were asked: say so, and ask whether they ever were. `/branding:showcase` records it.
 
 Recommend: an example answer; a standard audience would be a guess. Each answer carries a number or a named place.
 
@@ -55,7 +59,7 @@ Recommend: write the draft statement from the earlier rounds and ask what is wro
 
 ## Personality and tone
 
-1. Three personality traits in order of weight, and two the brand is not. Offer pairs to choose from ("honest or bold", "calm or energetic", "expert or friendly").
+1. (Owner-first) Three personality traits in order of weight, and two the brand is not. Hint: how would a regular customer describe dealing with you? Offer pairs only when the owner is stuck.
 2. Sentence rules: a maximum length, the person (you or we), the verb on buttons, exclamation marks.
 3. Up to five words the brand always uses and five it never uses.
 4. Formality in the owner's language ("tu or vous", "du or Sie", "je or u").
@@ -78,7 +82,7 @@ Recommend one of the three candidates and say why. Two questions are enough.
 ## Rules
 
 1. Where must the core line always appear, and where never?
-2. What does the brand never do: name competitors, make a claim it cannot prove, join a topic?
+2. (Derived) What does the brand never do: name competitors, make a claim it cannot prove, join a topic?
 3. Who may approve an exception to a rule?
 4. (Regulated sector only) Which claims need a legal check before use?
 

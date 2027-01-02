@@ -27,6 +27,8 @@ Call the Skill tool with `mattpocock-skills:grilling` and run the interview by i
 
 `references/interview.md` is the question bank and says which headings wait for which. The recommendation is a proposal; the owner decides. When one leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
 
+**Derived.** Lines the bank marks derived are not asked: write them from the earlier answers and show them together for one confirmation.
+
 One exception to grilling: write each answer as soon as its round is in, as `- D<n> [draft] <text>` under its heading with the next free number, and write the matching front matter. An interrupted interview then loses nothing, and a `draft` decision approves nothing.
 
 Done when: the frontier is empty, the owner confirmed the shared understanding, every decision is counted (a number, a name, an allowed set, or a rule with its exception), and a mood word got one forced-choice question.
@@ -35,6 +37,7 @@ Front matter written by the rounds: `name` after Naming; `colours` after Colour;
 
 ## 3. Check
 
+- Run the contradiction check of `../../references/contradictions.md` over the whole book and settle what it finds with the owner.
 - `node ../../scripts/brand.mjs check branding/brand.md`, fixed until it passes.
 - `node ../../scripts/contrast.mjs branding/brand.md`: body text on background reaches 4.5:1. The pairs were measured in the Colour round (`references/interview.md`), so this run confirms the table: every pair under 4.5:1 is already named in a decision with its allowed use or size, or was changed.
 - `node ../../scripts/check-logo.mjs <svg> branding/brand.md` for each logo you wrote, with `--mono` for the one-colour version.

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 export const HEADINGS = ["Purpose", "Audience", "Positioning", "Personality and tone", "Core message", "Rules", "Naming", "Logo", "Colour", "Type", "Imagery", "Changes"];
 export const STATUSES = ["draft", "approved"];
+export const DECISION_STATUSES = ["draft", "assumption", "approved"];
 export const LICENCES = ["open", "licensed", "system"];
 export const FALLBACKS = ["serif", "sans-serif", "monospace", "system-ui", "cursive", "fantasy"];
 export const LOGO_STATUSES = ["concept", "final"];
@@ -128,13 +129,17 @@ export function parseBrand(text) {
       return;
     }
     if (/^- D\d/.test(raw)) {
-      const d = raw.match(/^- D(\d+) \[(draft|approved)\] (\S.*)$/);
-      if (!d) return err(n, "malformed decision line; expected: - D<n> [draft|approved] <text>");
+      const d = raw.match(/^- D(\d+) \[(draft|assumption|approved)\] (\S.*)$/);
+      if (!d) return err(n, "malformed decision line; expected: - D<n> [draft|assumption|approved] <text>");
       if (!current || current.heading === "Changes") return err(n, `decision D${d[1]} is not under one of the ${HEADINGS.length - 1} sections above Changes`);
       const num = Number(d[1]);
       if (seenNumbers.has(num)) err(n, `decision D${num} appears twice`);
       seenNumbers.add(num);
       current.decisions.push({ n: num, status: d[2], text: d[3].trim(), line: n });
+    } else if (/^- confirmed\b/.test(raw)) {
+      const c = raw.match(/^- confirmed \((\d{4}-\d{2}-\d{2})\): D(\d+) (\S.*)$/);
+      if (!c) return err(n, "malformed confirmation line; expected: - confirmed (<YYYY-MM-DD>): D<n> <how>");
+      if (!current || current.heading !== "Changes") return err(n, "a confirmation line belongs under the Changes heading");
     } else if (/^- v\d/.test(raw)) {
       const c = raw.match(/^- v(\d+) \((\d{4}-\d{2}-\d{2})\): (\S.*)$/);
       if (!c) return err(n, "malformed change line; expected: - v<n> (<YYYY-MM-DD>): <text>");
@@ -151,7 +156,7 @@ export function parseBrand(text) {
   const body = brand.sections.filter((s) => s.heading !== "Changes");
   const decisions = body.flatMap((s) => s.decisions);
   const empty = body.filter((s) => s.decisions.length === 0).map((s) => s.heading);
-  const allApproved = decisions.length > 0 && empty.length === 0 && decisions.every((d) => d.status === "approved");
+  const allApproved = decisions.length > 0 && empty.length === 0 && decisions.every((d) => d.status !== "draft");
   if (f.status === "approved" && !allApproved) {
     for (const d of decisions.filter((d) => d.status === "draft")) err(d.line, `status is approved but D${d.n} is draft`);
     for (const h of empty) err(1, `status is approved but "${h}" has no decision`);
@@ -197,7 +202,9 @@ function main(argv) {
   const body = brand.sections.filter((s) => s.heading !== "Changes");
   const count = body.reduce((a, s) => a + s.decisions.length, 0);
   const approved = body.reduce((a, s) => a + s.decisions.filter((d) => d.status === "approved").length, 0);
-  console.log(errors.length ? `FAILED: ${errors.length} error(s)` : `OK: ${count} decisions (${approved} approved), ${body.filter((s) => s.decisions.length).length} of ${body.length} sections filled`);
+  const assumed = body.reduce((a, s) => a + s.decisions.filter((d) => d.status === "assumption").length, 0);
+  const tail = assumed ? `, ${assumed} ${assumed === 1 ? "assumption" : "assumptions"}` : "";
+  console.log(errors.length ? `FAILED: ${errors.length} error(s)` : `OK: ${count} decisions (${approved} approved${tail}), ${body.filter((s) => s.decisions.length).length} of ${body.length} sections filled`);
   return errors.length ? 1 : 0;
 }
 

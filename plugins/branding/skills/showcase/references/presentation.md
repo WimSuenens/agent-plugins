@@ -28,6 +28,7 @@ Eight slides, in this order. A slide ends on one line "To decide": the decision 
 - **A decision is never paraphrased.** Its text appears word for word in the approval list, and slides that show it show the same words.
 - **Anything else is labelled.** Example copy, example prices and example sentences say "example" and are outside the approval.
 - **Colour figures come from `contrast.mjs`** and nothing else. List the pairs the brand uses and every pair that fails, with its allowed use.
+- **Assumptions.** A decision marked `[assumption]` carries the word "assumption" in the brand's language beside it.
 - **Status.** Any `draft` decision: a chip "draft, not yet approved". Otherwise "approved, version N". A `concept` logo carries the word "concept" everywhere it is shown; the cover logo sits in an element with `data-logo-status="<logo_status>"`.
 
 ## Brand in the page

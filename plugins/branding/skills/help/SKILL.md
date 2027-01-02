@@ -20,7 +20,7 @@ In the person's project, see what `branding/` holds:
 
 ## 2. Explain
 
-One source, `branding/brand.md`, holds the brand as numbered decisions, each `draft` or `approved`. Everything else is made from it.
+One source, `branding/brand.md`, holds the brand as numbered decisions, each `draft`, `assumption` (approved, but not checked with customers) or `approved`. Everything else is made from it.
 
 | Command | What it does |
 |---|---|

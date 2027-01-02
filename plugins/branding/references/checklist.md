@@ -20,6 +20,8 @@ The one list the style guide's "Is this on-brand?" section and `/branding:review
 
 Each question ends as **pass**, **fail** or **not testable**, and a not-testable answer says why ("not rendered", "fonts not machine-checked", "no colour values, only pixels"). Never pass a check that was not made. A figure comes from a script; without Node, say it was not measured, and when you estimate from pixels say "estimated".
 
+A finding on an `[assumption]` decision says "assumption": it binds, and customers have not confirmed it.
+
 ## Severity
 
 | Severity | What |

@@ -28,15 +28,21 @@ Done when: every item has a verdict. A kept item becomes a `draft` decision in i
 
 ## 3. Rounds
 
-Call the Skill tool with `mattpocock-skills:grilling` and run the interview by its rules: each round asks the whole frontier, with no maximum, and every question carries your recommended answer.
+Call the Skill tool with `mattpocock-skills:grilling` and run the interview by its rules: each round asks the whole frontier, with no maximum, and every question carries your recommended answer, except the **owner-first** ones the bank marks.
 
 `references/interview.md` is the question bank and says which headings wait for which. Its recommendations are a standard where one can be defended and an example answer where it cannot; the recommendation is a proposal, the owner decides. When one leans on a principle, use the term and the grade of `/branding:principles`, never a figure.
+
+**Owner-first.** For a question marked so, give hints (two questions that help them think) and no answer, candidates or recommendation. After their answer, you may offer one sharper wording of their own words; they choose.
+
+**Derived.** Lines the bank marks derived are not asked: write them from the earlier answers and show them together for one confirmation.
 
 One exception to grilling: write each answer as soon as its round is in, as `- D<n> [draft] <text>` under its heading with the next free number. An interrupted interview then loses nothing, and a `draft` decision approves nothing.
 
 Done when: the frontier is empty, the owner confirmed the shared understanding, and every decision is counted: a number, a name, an allowed set, or a rule with its exception. A mood word ("modern", "friendly") gets one forced-choice question, and the counted answer is what you write.
 
 ## 4. Close
+
+Run the contradiction check of `../../references/contradictions.md` over the whole book and settle what it finds with the owner.
 
 Run `node ../../scripts/brand.mjs check branding/brand.md` and fix every error. Without Node, say the file was not machine-checked.
 

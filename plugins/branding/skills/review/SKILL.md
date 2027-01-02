@@ -1,6 +1,6 @@
 ---
 name: review
-description: Brand review — check copy, a screen, a page, a document or a social image against branding/brand.md, and report each decision it breaks with evidence and a fix. Use when asked whether something is on-brand, or to review text or visuals for a company that has a brand file.
+description: Brand review — check copy, a screen, a page, a document or a social image against branding/brand.md, and report each decision it breaks with evidence and a fix; on brand.md itself, find decisions that contradict each other. Use when asked whether something is on-brand, or to review text or visuals for a company that has a brand file.
 ---
 
 # Brand review
@@ -8,6 +8,8 @@ description: Brand review — check copy, a screen, a page, a document or a soci
 Check one piece of work against the brand's own decisions, in one pass over its words and its looks. The review is exhaustive over the decisions, not a top three, and it says what it could not test.
 
 Paths below are relative to this skill's folder. The format is `../../references/format.md`; the questions and severities are in `../../references/checklist.md`, read it first. The scripts are in `../../scripts/` and need Node.
+
+**The brand file itself.** When the subject is `branding/brand.md`, or the person asks whether the decisions agree with each other, run `../../references/contradictions.md` instead of the steps below, and change nothing: each finding names its ways out and the skill that writes them.
 
 ## 1. Capture the subject
 

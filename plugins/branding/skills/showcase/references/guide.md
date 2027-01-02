@@ -5,6 +5,7 @@ The reader applies the brand every working day: a designer, a writer, an agency,
 ## One file
 
 - The same as the presentation: one self-contained `.html`, inline CSS and JS and SVG, no external resource, `<html lang>` equal to `language`, a viewport tag, a skip link, landmarks, visible focus, reduced motion honoured, an `@media print` rule.
+- A decision marked `[assumption]` carries the word "assumption" in the brand's language wherever the guide shows it.
 - `<html>` carries `data-brand-version="<version>"` and `data-brand-status="approved"`. A guide of a draft brand does not exist.
 
 ## Sections
